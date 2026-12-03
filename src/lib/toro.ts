@@ -3,7 +3,7 @@
 // this file pins which deployment this app talks about.
 //
 // When the program is redeployed to a new address, change PROGRAM_ID here and
-// re-run `npm run idl:sync` so src/idl/toro.json matches.
+// re-run `pnpm run idl:sync` so src/idl/toro.json matches.
 
 export const PROGRAM_ID = "2cbYretd93guxpURxqhq1UedBtwSHzT2NX6MsrBc4FWc";
 export const CLUSTER = "devnet";
