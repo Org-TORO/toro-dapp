@@ -4,6 +4,152 @@ Newest first. One entry per work session: what was done, verified, and what's
 next. **Update this at the end of every session** — it's the cheapest way for
 any agent (or human) to resume without re-reading the codebase.
 
+## 2026-12-04 - Removed the ocean pause control
+
+- Removed the landing page pause button and its animation state. The ocean continues to respect reduced-motion settings.
+
+## 2026-12-04 - Restored underwater texture framing
+
+- Restored the earlier shallow-water crop and faded the artwork at its edges to prevent stretched bands. The water and tuna still share the same painted-light coordinates.
+- TypeScript passed. Sampling at four viewport sizes showed fewer rays struck the top texture edge, and edge samples fade out. Chrome was unavailable for live playback.
+
+## 2026-12-04 - Sunlight from the original artwork
+
+- Removed the procedural light shafts, flare overlay, and fallback refraction overlay. The sky, surface highlights, and underwater artwork align to sunlight from the upper right.
+- Tuna highlights sample the original shallow-water artwork and stay on the scales. TypeScript and shader wiring checks passed. Chrome was unavailable for live playback.
+
+## 2026-12-04 - Underwater sunbeams and simpler jellyfish
+
+- Added visible shafts beneath the surface. The water and tuna share the same moving light field, so fish brighten and pick up a brief glint as they cross a shaft.
+- Simplified the jellyfish to a translucent bell with a softer rim, eight trailing tentacles, and two central arms.
+- Checked that both shallow schools cross the lit areas, the light fades at depth, and the simplified model geometry is valid. Chrome was unavailable for live playback.
+
+## 2026-12-04 - Detailed jellyfish and tuna
+
+- Replaced the jellyfish with a sculpted translucent bell, scalloped rim, visible internal canals, and tapered tentacles that trail independently as the bell contracts.
+- Refined both tuna models with thicker beveled fins, a fuller snout, and modeled eyes, gills, and mouths. Schools share geometry while their tails animate independently.
+- TypeScript and model geometry checks passed. Chrome was unavailable for live playback.
+
+## 2026-12-03 - Yellowfin and bluefin tuna models
+
+- Modeled two original 3D tuna silhouettes for the underwater schools. Both have tapered bodies, dark backs, silver bellies, finlets, and animated crescent tails. Yellowfin have longer golden fins, and bluefin have fuller shoulders and shorter fins.
+- TypeScript and geometry checks passed for both models. Chrome was unavailable for live preview.
+
+## 2026-12-03 - Continuous underwater descent
+
+- Extended the camera descent beyond the Catch chapter. Tuna schools, pulsing jellyfish, and drifting particles sit at different depths and pass upward as the camera descends toward the seabed.
+- Anchored the painted water textures in the scene and darkened the water as the light fades. The illustrated fallback also shifts fish layers on scroll.
+- Verified the camera keeps descending and passes fixed world landmarks at four viewport sizes. Chrome was unavailable for live preview.
+
+## 2026-12-03 - Curved waterline rises and falls
+
+- Restored the curved waterline and added a slow vertical camera bob that fades as the camera dives. The boat and wave shading share the same curved crossing.
+- Checked the waterline motion at five viewport sizes. Chrome was unavailable for live preview.
+
+## 2026-12-03 - Level waterline camera
+
+- Leveled the ocean camera and projected the near waterline onto a flat viewing plane. The boat shader shares that same crossing, while small waves still bend the waterline as they pass.
+- Verified the flat baseline and remaining wave movement at five viewport sizes. Chrome was unavailable for live preview.
+
+## 2026-12-03 - Calm surface with passing swells
+
+- Replaced continuous rolling waves with gentle ripples and a passing swell roughly every ten seconds. The boat lifts as the swell reaches it, and foam at the hull fades as the swell passes. Matched the motion in the illustrated fallback.
+- Sampled two swells over twenty seconds at four viewport sizes and checked that the boat stays framed and partly submerged. Chrome was unavailable for live preview.
+
+## 2026-12-03 - Layered waves and painted reflections
+
+- Added a slower cross swell and smaller wind ripples. The 3D surface now carries painted sky reflections, warm sunlight strokes, and broken foam along wave crests. Fine highlights follow the waves in the illustrated fallback.
+- Checked that the boat stays framed and partly submerged over 48 wave phases at four viewport sizes. Chrome was unavailable for live preview.
+
+## 2026-12-03 - Fishing boat visibility and detail
+
+- Kept the cabin and rigging visible by applying water clipping to the submerged hull. Reframed the boat for phone and desktop widths and held the opening view a little longer before the dive.
+- Rounded the hull and added curved rails, ropes, and fenders. Gave the waves brighter crest edges and stronger brush-painted foam around the hull.
+- Checked boat framing and cabin clearance over 48 wave phases at four viewport sizes. Chrome was unavailable for live verification.
+
+## 2026-12-03 - Unslop installation attempt
+
+- Verified the upstream Codex installation path for Unslop. The installer could not reach GitHub from this session, so the skill remains uninstalled.
+
+## 2026-12-03 - Boat sits in the water
+
+- Set the boat's draft and sampled the waves at the bow, stern, and both sides. The sea now hides the submerged hull when viewed from above, and painted foam and shadow follow the hull on the water surface.
+- Synced the illustrated fallback boat to its wave animation. Checked hull immersion over 48 wave phases at four viewport sizes. Live browser playback remains unverified.
+
+## 2026-12-03 - More visible wave crests
+
+- Raised the 3D swells, widened the cream foam, and darkened the troughs. Lit the underside of crests during the dive and strengthened the wave line in the illustrated fallback.
+- Sampled the opening camera and wave geometry at four viewport sizes to verify taller swells preserve the split above and below the surface. Live preview remains unavailable without Chrome.
+
+## 2026-12-03 - Brush-painted 3D ocean
+
+- Reused the original painted boat art as a material texture on the 3D models. Added irregular brush marks to the rolling crests and foam, and brought forward the brushwork from the painted sky and shallow-water artwork.
+- Confirmed the sampled plank is fully opaque and contains tonal variation. Browser playback remains unverified because the Chrome executable is unavailable.
+
+## 2026-12-03 - Three-dimensional ocean crossing
+
+- Replaced the landing background's stacked scenes with a single scroll-driven WebGL view. The camera passes through the same animated wave field that lifts the modeled fishing boat. Painted cloud and water textures, a foamy waterline, gulls, bubbles, and schools of tuna establish the scene above and below the surface.
+- Kept the illustrated fallback for unavailable WebGL. Validated the model geometry and camera crossing at four viewport sizes and passed TypeScript and the design detector. Browser access to the local preview was blocked.
+
+## 2026-12-03 - Stronger ocean and cloud motion
+
+- Added a separate passing cloud layer, larger moving swells, faster foam, and visible ripple bands that travel through the shallows. The water texture and deeper currents move at different speeds.
+- Verified the crest, foam, and bubble positions change over time at four viewport widths. Chrome DevTools verification remains blocked by the missing Chrome executable.
+
+## 2026-12-03 - Continuous painted ocean descent
+
+- Unified the landing backdrop so the painted sky, Vietnamese fishing boat, and gulls scroll past an animated foam line into newly illustrated shallows. Rising bubbles and refracted light carry the transition into the deep-water tuna schools.
+- Added a localized pause control and a still composition for reduced-motion preferences. TypeScript, the Impeccable detector, and wave geometry checks at 390, 768, 1024, and 1440 pixels passed. Browser verification was blocked by local connection permissions and the missing Chrome executable.
+
+## 2026-12-03 - Painted waterline and bubbles
+
+- Extended the animated waterline below the opening viewport. Painted foam strokes and rising bubbles pass into the shallows, which fade into a new painted underwater backdrop behind the existing tuna schools and currents.
+- TypeScript and the Impeccable detector passed. Checked wave and bubble geometry at 390, 768, and 1440 pixels. Live browser verification remains pending because Chrome DevTools MCP could not reach the npm registry.
+
+## 2026-12-03 - Surface scrolls out before the Catch
+
+- Contained the animated sky, boat, and surface waves in the opening viewport. They scroll away with the hero, leaving the underwater currents and tuna behind the remaining chapters.
+- Verified the surface and underwater markup render independently, and that the surface uses hero-relative positioning without waiting for client-side scroll tracking.
+
+## 2026-12-03 - Continuous animated ocean scene
+
+- Made the boat, painted sky, sunlight, and gulls independent animated layers. The surface waves are drawn on canvas and the shared backdrop moves up through the waterline as the hero scrolls away, revealing the currents and tuna below.
+- TypeScript passed, and the wave renderer produced changing paths at phone, tablet, and desktop widths. Browser verification remains pending because Chrome DevTools MCP could not reach the npm registry.
+
+## 2026-12-03 - Painted surface and underwater chapters
+
+- Redesigned the opening with a bright gouache-style Vietnamese fishing boat scene. The painted water fades into the restored animated underwater backdrop at the Catch chapter.
+- Moved the interactive can beside the QR and trace action. TypeScript and CSS checks passed, and the Impeccable detector found no issues. Browser verification remains pending because Chrome DevTools MCP could not reach the npm registry.
+
+## 2026-12-03 - Above-water landing backdrop
+
+- Replaced the underwater backdrop with an open-sea dawn scene. Clouds, light beams, waves, a flock of seagulls, and a fishing boat animate across the shared backdrop. Reduced motion pauses the scene.
+- TypeScript and CSS checks passed. Chrome DevTools MCP is registered, but its npm package was unavailable in the local cache, so browser verification is pending.
+
+## 2026-12-03 - Browser debugging workflow
+
+- Recorded Chrome DevTools MCP as the UI debugging tool. Local registration was blocked by write access to the Codex config, and the execution environment could not resolve the npm registry. The landing-page can render is still unverified.
+
+## 2026-12-03 - Animated landing background
+
+- Added a shared ocean backdrop across the landing page with drifting currents and schools of tuna. The CSS animations respect the browser's reduced-motion setting.
+- TypeScript passed. Confirmed in Edge that the water and fish keep moving behind the hero and the Factory chapter.
+
+## 2026-12-03 - Landing page restored
+
+- Restored the landing page from before the cinematic redesign.
+
+## 2026-12-03 - pnpm migration
+
+- Imported the npm lockfile into pnpm 10.33.3 and retained the direct dependency versions. Updated the setup and script commands and made IDL sync work on Windows.
+- The frozen lockfile check and TypeScript check passed. A clean pnpm install is pending because the registry is unreachable and the local store lacks required packages. The production build also hit a Windows permissions error while writing Next.js output.
+
+## 2026-12-03 - Local setup check
+
+- Confirmed Node.js 24.15.0 and npm 11.13.0. The dapp uses the checked-in trace index and IDL for local development. Only contact email delivery requires RESEND_API_KEY.
+- This environment could not resolve registry.npmjs.org. Offline npm ci reported two missing lockfile entries, and offline npm install could not find zustand 5.0.13 in the cache.
+- Resume with npm install on a network-enabled machine, then run npm run dev. Local startup is pending dependency installation.
+
 ## 2026-11-16 — Repo split: dapp and contracts are now separate repos (session 13)
 
 **Problem:** one repo held the Anchor program, the Next.js dapp, and shared

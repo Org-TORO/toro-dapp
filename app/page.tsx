@@ -2,22 +2,19 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, ArrowUpRight, Anchor, Snowflake, Boxes, Trophy } from "lucide-react";
 import QRCode from "qrcode";
 import dynamic from "next/dynamic";
 import LazySection from "@/components/LazySection";
+import LandingOcean from "@/components/LandingOcean";
 
-/* Heavy visuals split into their own chunks: three.js (hero can) loads
-   async without blocking hero copy; the expansion map (d3 + topo data)
-   loads only when scrolled near, via LazySection. */
+/* Load the 3D can and expansion map as their chapters approach the viewport. */
 const Can3D = dynamic(() => import("@/components/Can3D"), {
   ssr: false,
   loading: () => (
-    <div
-      aria-hidden
-      className="w-full h-full rounded-full bg-ocean/5 blur-2xl animate-pulse"
-    />
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src="/tuna_on_can.png" alt="" className="mx-auto h-full max-w-full object-contain" />
   ),
 });
 const ExpansionMap = dynamic(() => import("@/components/ExpansionMap"), {
@@ -140,72 +137,32 @@ function Signature({ trace, label }: { trace: any; label: string }) {
 
 function Hero() {
   const { t } = useT();
-  const ref = useRef<HTMLElement>(null);
-  const reduceMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end start"],
-  });
-  const canY = useTransform(scrollYProgress, [0, 1], [0, reduceMotion ? 0 : -120]);
-  const canOpacity = useTransform(scrollYProgress, [0, 0.8], [1, reduceMotion ? 1 : 0.15]);
-  const textY = useTransform(scrollYProgress, [0, 1], [0, reduceMotion ? 0 : 60]);
-  const textOpacity = useTransform(scrollYProgress, [0, 0.5], [1, reduceMotion ? 1 : 0]);
-
   return (
-    <section
-      ref={ref}
-      className="relative flex flex-col justify-center overflow-hidden"
-      style={{
-        backgroundImage: "url(/Dark_bg.png)",
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        minHeight: "100svh",
-      }}
-    >
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0a1628]/60 via-transparent to-[#0a1628] pointer-events-none" />
-
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-10 pt-28 pb-24 flex-1 flex flex-col lg:flex-row items-center gap-8 lg:gap-4">
-        {/* Story */}
-        <motion.div style={{ y: textY, opacity: textOpacity }} className="flex-1 lg:max-w-2xl">
-          <p className="font-mono-data text-xs tracking-[0.35em] uppercase text-ocean mb-6">
-            {t.landing.hero.kicker(STORY_LOT_CODE)}
-          </p>
-          <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl xl:text-[5.2rem] font-light text-white leading-[1.02] mb-8">
+    <section className="relative min-h-svh">
+      <div className="relative mx-auto flex min-h-svh w-full max-w-[77rem] flex-col gap-[27svh] px-6 pt-28 pb-8 md:px-10 lg:gap-24 lg:pt-[clamp(8rem,22svh,14rem)]">
+        <div className="max-w-[36rem] text-[#102f39]">
+          <h1 className="font-display mb-5 max-w-[16ch] text-[clamp(2.85rem,5.5vw,5.25rem)] leading-[0.99] font-normal tracking-[-0.028em]">
             {t.landing.hero.line1}
             <br />
-            <em className="italic text-ocean">{t.landing.hero.em}</em>{" "}
+            <em className="italic text-[#075d68]">{t.landing.hero.em}</em>{" "}
             {t.landing.hero.line2}
           </h1>
-          <p className="text-lg text-white/55 max-w-md leading-relaxed mb-4">
+          <p className="max-w-[39ch] text-base leading-relaxed text-[#224955] lg:text-lg">
             {t.landing.hero.body(d(source, "Region").toString())}
           </p>
-        </motion.div>
+          <p className="font-mono-data mt-4 text-xs uppercase tracking-[0.16em] text-[#285863]">
+            {t.landing.hero.kicker(STORY_LOT_CODE)}
+          </p>
+        </div>
 
-        {/* The can */}
-        <motion.div
-          style={{ y: canY, opacity: canOpacity }}
-          className="flex-shrink-0 w-full max-w-[320px] sm:max-w-[400px] lg:max-w-[460px] h-[380px] sm:h-[460px] lg:h-[560px] relative"
+        <a
+          href="#catch"
+          className="font-mono-data mt-auto inline-flex min-h-11 w-fit items-center gap-3 text-xs font-medium uppercase tracking-[0.18em] text-white underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 motion-safe:[&>svg]:transition-transform motion-safe:hover:[&>svg]:translate-y-1"
         >
-          <div className="absolute inset-0 bg-ocean/10 blur-3xl rounded-full scale-75" />
-          <Can3D />
-        </motion.div>
-      </div>
-
-      {/* Scroll cue */}
-      <motion.div
-        style={{ opacity: textOpacity }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 z-10"
-      >
-        <span className="font-mono-data text-[11px] tracking-[0.3em] uppercase text-white/35">
           {t.landing.hero.scrollCue}
-        </span>
-        <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <ArrowDown className="w-4 h-4 text-ocean" />
-        </motion.div>
-      </motion.div>
+          <ArrowDown aria-hidden="true" className="size-4" />
+        </a>
+      </div>
     </section>
   );
 }
@@ -215,32 +172,7 @@ function Hero() {
 function TheCatch() {
   const { t } = useT();
   return (
-    <section className="relative px-6 md:px-10 py-28 md:py-40 overflow-hidden bg-gradient-to-b from-[#0a1628] via-[#081226] to-[#0a1628]">
-      {/* Light rays from the surface */}
-      <div aria-hidden className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div
-          className="absolute -top-1/4 left-[15%] w-40 h-[120%] rotate-12 opacity-[0.05]"
-          style={{
-            background: "linear-gradient(to bottom, #7cc4ff, transparent 70%)",
-            filter: "blur(24px)",
-          }}
-        />
-        <div
-          className="absolute -top-1/4 left-[45%] w-64 h-[120%] rotate-6 opacity-[0.04]"
-          style={{
-            background: "linear-gradient(to bottom, #7cc4ff, transparent 70%)",
-            filter: "blur(32px)",
-          }}
-        />
-        <div
-          className="absolute -top-1/4 left-[75%] w-32 h-[120%] rotate-18 opacity-[0.05]"
-          style={{
-            background: "linear-gradient(to bottom, #7cc4ff, transparent 70%)",
-            filter: "blur(20px)",
-          }}
-        />
-      </div>
-
+    <section id="catch" className="relative px-6 md:px-10 py-28 md:py-40 overflow-hidden">
       <div className="relative z-10 max-w-6xl mx-auto">
         <ChapterHeading
           num="01"
@@ -316,7 +248,7 @@ function TheCatch() {
 function TheFactory() {
   const { t } = useT();
   return (
-    <section className="relative px-6 md:px-10 py-28 md:py-40 bg-[#0a1628] overflow-hidden">
+    <section className="relative px-6 md:px-10 py-28 md:py-40 overflow-hidden">
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute bottom-0 right-0 w-[32rem] h-72 bg-ocean/5 rounded-full blur-3xl" />
       </div>
@@ -408,7 +340,7 @@ function TheProof() {
   ];
 
   return (
-    <section className="relative px-6 md:px-10 py-28 md:py-40 bg-gradient-to-b from-[#0a1628] via-[#0d1c33] to-[#0a1628] overflow-hidden">
+    <section className="relative px-6 md:px-10 py-28 md:py-40 overflow-hidden">
       <div className="relative z-10 max-w-6xl mx-auto">
         <ChapterHeading
           num="03"
@@ -499,56 +431,61 @@ function YourTurn({ onTraceClick }: { onTraceClick: () => void }) {
   }, []);
 
   return (
-    <section className="relative px-6 md:px-10 py-28 md:py-40 bg-[#0a1628] overflow-hidden">
+    <section className="relative px-6 md:px-10 py-28 md:py-40 overflow-hidden">
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[42rem] h-80 bg-ocean/[0.07] rounded-full blur-[120px]" />
       </div>
 
-      <div className="relative z-10 max-w-4xl mx-auto text-center">
-        <p className="font-mono-data text-xs tracking-[0.35em] uppercase text-ocean mb-6">
-          {t.landing.yourTurn.kicker}
-        </p>
-        <h2 className="font-display text-4xl md:text-6xl font-light text-white leading-[1.05] mb-6">
-          {t.landing.yourTurn.titleA} <em className="italic text-gold">{t.landing.yourTurn.titleEm}</em>
-          <br />
-          {t.landing.yourTurn.titleB}
-        </h2>
-        <p className="text-white/50 text-lg max-w-xl mx-auto leading-relaxed mb-12">
-          {t.landing.yourTurn.body}
-        </p>
+      <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1fr_0.7fr]">
+        <div className="text-center lg:text-left">
+          <p className="font-mono-data text-xs tracking-[0.35em] uppercase text-ocean mb-6">
+            {t.landing.yourTurn.kicker}
+          </p>
+          <h2 className="font-display text-4xl md:text-6xl font-light text-white leading-[1.05] mb-6">
+            {t.landing.yourTurn.titleA} <em className="italic text-gold">{t.landing.yourTurn.titleEm}</em>
+            <br />
+            {t.landing.yourTurn.titleB}
+          </h2>
+          <p className="text-white/50 text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed mb-12">
+            {t.landing.yourTurn.body}
+          </p>
 
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-10">
-          {qr && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="bg-white p-3 rounded-2xl shadow-2xl shadow-black/50"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={qr} alt={`Trace ${STORY_LOT_CODE}`} className="w-40 h-40" />
-            </motion.div>
-          )}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-10 lg:justify-start">
+            {qr && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6 }}
+                className="bg-white p-3 rounded-2xl shadow-2xl shadow-black/50"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={qr} alt={`Trace ${STORY_LOT_CODE}`} className="w-40 h-40" />
+              </motion.div>
+            )}
 
-          <div className="flex flex-col items-center sm:items-start gap-4">
-            <button
-              onClick={onTraceClick}
-              className="px-8 py-4 rounded-xl bg-ocean text-white font-semibold hover:bg-ocean/80 transition-all shadow-lg shadow-ocean/25"
-            >
-              {t.landing.yourTurn.cta(STORY_LOT_CODE)}
-            </button>
-            <a
-              href={PROGRAM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-mono-data text-xs text-white/40 hover:text-ocean transition-colors inline-flex items-center gap-1.5"
-            >
-              {t.landing.yourTurn.solscan}
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
+            <div className="flex flex-col items-center sm:items-start gap-4">
+              <button
+                onClick={onTraceClick}
+                className="px-8 py-4 rounded-xl bg-ocean text-white font-semibold hover:bg-ocean/80 transition-all shadow-lg shadow-ocean/25"
+              >
+                {t.landing.yourTurn.cta(STORY_LOT_CODE)}
+              </button>
+              <a
+                href={PROGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono-data text-xs text-white/40 hover:text-ocean transition-colors inline-flex items-center gap-1.5"
+              >
+                {t.landing.yourTurn.solscan}
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+            </div>
           </div>
         </div>
+        <LazySection minHeight={320} className="h-80 sm:h-[26rem]">
+          <Can3D />
+        </LazySection>
       </div>
     </section>
   );
@@ -642,7 +579,7 @@ function Voyage() {
   return (
     <section
       ref={ref}
-      className="relative px-6 md:px-10 py-28 md:py-40 bg-[#081222] overflow-hidden"
+      className="relative px-6 md:px-10 py-28 md:py-40 overflow-hidden"
     >
       {/* water ambience */}
       <div aria-hidden className="absolute inset-0 pointer-events-none">
@@ -855,7 +792,7 @@ function Voyage() {
 function Expansion() {
   const { t } = useT();
   return (
-    <section className="relative px-6 md:px-10 py-28 md:py-40 bg-[#08101f] overflow-hidden border-t border-white/[0.06]">
+    <section className="relative px-6 md:px-10 py-28 md:py-40 overflow-hidden border-t border-white/[0.06]">
       <div className="relative z-10 max-w-6xl mx-auto">
         <div className="text-center max-w-2xl mx-auto mb-14 md:mb-10">
           <p className="font-mono-data text-xs tracking-[0.35em] uppercase text-ocean mb-4">
@@ -950,7 +887,7 @@ const AWARD_COLORS = ["text-gold", "text-gold", "text-gold"];
 function Epilogue() {
   const { t } = useT();
   return (
-    <section className="relative px-6 md:px-10 py-20 bg-[#081222] border-t border-white/[0.06]">
+    <section className="relative px-6 md:px-10 py-20 border-t border-white/[0.06]">
       <div className="max-w-6xl mx-auto">
         <PartnerStrip />
 
@@ -1020,7 +957,8 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="flex flex-col min-h-full">
+    <div className="relative isolate flex min-h-full flex-col overflow-x-clip">
+      <LandingOcean />
       <Hero />
       <TheCatch />
       <TheFactory />
