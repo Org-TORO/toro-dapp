@@ -4,6 +4,11 @@ Newest first. One entry per work session: what was done, verified, and what's
 next. **Update this at the end of every session** — it's the cheapest way for
 any agent (or human) to resume without re-reading the codebase.
 
+## 2026-12-05 - Restore the original Charted Course design
+
+- Brought back the winding chart, compass, wave lines, and separate milestone grid. Brightened the ports, route, and labels, and added a synchronized breathing effect to the current port and traveled segment.
+- Edge checks passed for both languages from 320 to 1440 pixels. The traveled path ends at the active port, the ship follows that path, and reduced motion keeps the chart still.
+
 ## 2026-12-05 - Fix map imports for Vercel
 
 - Updated the expansion map to import its geographic functions and projection type from the project's declared D3 dependency. TypeScript passed, and sampled coordinates along all three map routes matched the previous imports.

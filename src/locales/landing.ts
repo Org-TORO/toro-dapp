@@ -1,4 +1,11 @@
 // Landing page strings (app/page.tsx). Dynamic values are functions.
+type VoyagePhase = {
+  n: string;
+  title: string;
+  dates: string;
+  status: "done" | "active" | "next" | "upcoming";
+};
+
 export const en = {
   landing: {
     controls: {
@@ -92,10 +99,10 @@ export const en = {
       titleEm: "so far.",
       youAreHere: "We are here",
       statusLabels: {
-        done: "✓ Made port",
-        active: "● Underway",
-        next: "○ Next port",
-        upcoming: "○ Charted",
+        done: "Made port",
+        active: "Underway",
+        next: "Next port",
+        upcoming: "Charted",
       },
       phases: [
         { n: "01", title: "Research & Foundation", dates: "Jun – Aug 2026", status: "done" },
@@ -103,7 +110,7 @@ export const en = {
         { n: "03", title: "Validation & Partnerships", dates: "Aug – Dec 2026", status: "next" },
         { n: "04", title: "Research & Commercial Prep", dates: "Oct 2026 – Mar 2027", status: "upcoming" },
         { n: "05", title: "Market Expansion", dates: "Q2 – Q4 2027", status: "upcoming" },
-      ],
+      ] satisfies VoyagePhase[],
     },
     expansion: {
       kicker: "Expansion",
@@ -228,10 +235,10 @@ export const vi: typeof en = {
       titleEm: "đến hôm nay.",
       youAreHere: "Chúng tôi đang ở đây",
       statusLabels: {
-        done: "✓ Đã cập bến",
-        active: "● Đang đi",
-        next: "○ Cảng tiếp theo",
-        upcoming: "○ Đã vạch sẵn",
+        done: "Đã cập bến",
+        active: "Đang đi",
+        next: "Cảng tiếp theo",
+        upcoming: "Đã vạch sẵn",
       },
       phases: [
         { n: "01", title: "Nghiên cứu & Nền tảng", dates: "Tháng 6 – 8/2026", status: "done" },

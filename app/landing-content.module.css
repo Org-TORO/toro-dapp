@@ -339,10 +339,173 @@
   justify-self: center;
 }
 
+.voyageChart > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.voyagePlanned,
+.voyageTraveled,
+.voyageRouteBreath {
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+}
+
+.voyagePlanned {
+  stroke: #aed9ea;
+  stroke-opacity: 0.7;
+  stroke-width: 1.6;
+  stroke-dasharray: 1 6;
+}
+
+.voyageTraveled {
+  stroke-width: 2.5;
+}
+
+.voyageRouteBreath {
+  stroke-width: 6;
+  opacity: 0.22;
+}
+
+.voyagePort {
+  color: #a8d2e7;
+}
+
+.voyageDot {
+  fill: #152b45;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.voyagePort[data-status="active"] {
+  color: #80ddff;
+}
+
+.voyagePort[data-status="done"] {
+  color: #ffd17c;
+}
+
+.voyagePort:is([data-status="active"], [data-status="done"]) .voyageDot {
+  fill: currentColor;
+}
+
+.voyageBeacon {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.65;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.voyageCurrent {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 0.5rem));
+  padding: 0.2rem 0.5rem;
+  border: 1px solid #80ddff9c;
+  border-radius: 99px;
+  background: #10283f;
+  color: #b4ecff;
+  font-size: 0.625rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 .voyagePhases {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.voyagePhase {
+  --port-accent: #b7d7e8;
+  position: relative;
+  min-width: 0;
+  padding-top: 0.5rem;
+  border-top: 1px solid #c0e2f454;
+}
+
+.voyagePhase[data-status="active"] {
+  --port-accent: #80ddff;
+  border-color: currentColor;
+  color: var(--port-accent);
+}
+
+.voyagePhase[data-status="done"] {
+  --port-accent: #ffd17c;
+}
+
+.voyagePhaseNumber {
+  position: absolute;
+  top: 0.25rem;
+  right: 0;
+  color: var(--port-accent);
+  opacity: 0.22;
+  font-size: 2.25rem;
+  font-style: italic;
+  line-height: 1;
+  user-select: none;
+}
+
+.voyagePhaseTitle,
+.voyageDates,
+.voyageStatus {
+  position: relative;
+}
+
+.voyagePhaseTitle {
+  margin-bottom: 0.25rem;
+  color: #f5faff;
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.voyageDates {
+  margin-bottom: 0.25rem;
+  color: #c9dde9;
+  font-size: 0.6875rem;
+}
+
+.voyageStatus {
+  color: var(--port-accent);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 48rem) {
+  .voyagePhases {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .voyageChart[data-in-view="true"] .voyageBeacon {
+    animation: voyage-port-breathe 3.6s ease-in-out infinite;
+  }
+
+  .voyageChart[data-in-view="true"] .voyageRouteBreath {
+    animation: voyage-route-breathe 3.6s ease-in-out infinite;
+  }
+}
+
+@keyframes voyage-port-breathe {
+  0%, 100% { opacity: 0.4; transform: scale(0.84); }
+  50% { opacity: 0.95; transform: scale(1.15); }
+}
+
+@keyframes voyage-route-breathe {
+  0%, 100% { opacity: 0.1; }
+  50% { opacity: 0.4; }
 }
 
 .partnerLogos {
@@ -395,10 +558,6 @@
 
   .traceCan {
     height: clamp(12rem, 55svh, 26rem);
-  }
-
-  .voyagePhases {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
