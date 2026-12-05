@@ -3,7 +3,7 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(#ddf6f1 0 48svh, #d0efe8 67svh, #238c98 71svh, var(--color-deep) 175svh);
+  background: linear-gradient(#ddf6f1 0 32svh, #d0efe8 40svh, #238c98 42svh, var(--color-deep) 175svh);
 }
 
 .sceneCanvas {
@@ -19,10 +19,19 @@
   visibility: visible;
 }
 
+.whaleSplash {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  width: 100%;
+  height: 100svh;
+  pointer-events: none;
+}
+
 .liteSurface {
   position: absolute;
   inset: 0 0 auto;
-  height: 71svh;
+  height: 41svh;
   background:
     linear-gradient(90deg, #e0f8efad, #e0f8ef36 44%, transparent 70%),
     url("/landing-painted-sky.webp") center / cover no-repeat #ddf6f1;
@@ -48,25 +57,99 @@
     linear-gradient(#1f8694, transparent);
 }
 
-.loadingScreen {
+.nightToggle {
   position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: grid;
-  place-items: center;
-  touch-action: none;
-  background: var(--color-deep);
+  z-index: 35;
+  inset-inline-end: max(1rem, env(safe-area-inset-right));
+  inset-block-end: max(1rem, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  border: 1px solid #bce5ed60;
+  border-radius: 999px;
+  background: #0a1628eb;
+  color: #edf8ff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-@media (scripting: enabled) {
-  :global(html):has(.loadingScreen) {
-    overflow: hidden;
+.nightToggle:hover {
+  background: #1a3750;
+}
+
+.nightToggle:focus-visible {
+  outline: 2px solid #b5ecf6;
+  outline-offset: 3px;
+}
+
+.nightToggle[data-active="true"] svg {
+  color: var(--color-gold);
+}
+
+.liteNight {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 175svh;
+  background: linear-gradient(#0b183c 0, #29476b 40svh, #102f4f 42svh, var(--color-deep));
+  opacity: 0;
+}
+
+.liteSky {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 41svh;
+  overflow: hidden;
+}
+
+.liteSky span {
+  position: absolute;
+  top: 20%;
+  right: 20%;
+  width: clamp(1.75rem, 5svh, 3rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.liteSun {
+  background: #fff6cf;
+  box-shadow: 0 0 2.75rem 0.75rem #ffd77da3;
+}
+
+.liteMoon {
+  background: radial-gradient(circle at 62% 30%, #b8cbe1 0 10%, transparent 13%),
+    radial-gradient(circle at 34% 60%, #bdcfe5 0 14%, #eaf5ff 21%);
+  box-shadow: 0 0 2rem 0.4rem #b7ddfb8c;
+  opacity: 0;
+  transform: translate(12vw, 60svh);
+}
+
+.backdrop[data-night="true"] .liteNight {
+  opacity: 0.88;
+}
+
+.backdrop[data-night="true"] .liteMoon {
+  opacity: 1;
+}
+
+.backdrop[data-night="true"] .liteMoon {
+  transform: translate(0, 0);
+}
+
+.backdrop[data-night="true"] .liteSun {
+  opacity: 0;
+  transform: translate(-9vw, 58svh);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .liteNight {
+    transition: opacity 3s ease-in-out;
   }
 
-  :global(body):has(.loadingScreen) > :global(nav),
-  .loadingScreen ~ *,
-  .loadingScreen ~ :global(.landing-scroll) * {
-    visibility: hidden;
+  .liteSky span {
+    transition: transform 3.2s ease-in-out, opacity 2.6s ease-in-out;
   }
 }
 

@@ -116,37 +116,57 @@ const GraphCanvas = ({ status, scanStage }: { status: string; scanStage: number 
     const ctx = canvas.getContext("2d");
     if (!ctx) return undefined;
 
+    let { width, height } = container.getBoundingClientRect();
     const resize = () => {
-      const rect = container.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
+      const bounds = container.getBoundingClientRect();
+      if (bounds.width <= 0 || bounds.height <= 0) return;
+      for (const position of positions.current) {
+        position.x *= bounds.width / Math.max(1, width);
+        position.y *= bounds.height / Math.max(1, height);
+      }
+      ({ width, height } = bounds);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
     resize();
-    window.addEventListener("resize", resize);
+    const sizeObserver = new ResizeObserver(resize);
+    sizeObserver.observe(container);
 
     if (!positions.current.length) {
-      const rect = container.getBoundingClientRect();
       positions.current = network.nodes.map((node, index) => ({
         id: node.id,
-        x: Math.random() * rect.width,
-        y: Math.random() * rect.height,
+        x: Math.random() * width,
+        y: Math.random() * height,
         z: (index % 12) / 12,
         drift: Math.random() * Math.PI * 2,
       }));
     }
 
-    let frame: number;
+    const nodesMap = new Map(network.nodes.map((node) => [node.id, node]));
+    const collusionSet = new Set(network.collusionCluster);
+    const anomalySet = new Set(network.anomalyNodes);
+    const [anomalyA, anomalyB] = network.anomalyLink;
+    const scanCollusionSet = new Set(network.scanCollusionCluster);
+    const scanAnomalyId = network.scanAnomalyNode;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    let visible = false;
+    let nextDraw = 0;
     const start = performance.now();
 
     const draw = (time: number) => {
-      const t = (time - start) / 1000;
-      const rect = container.getBoundingClientRect();
-      ctx.clearRect(0, 0, rect.width, rect.height);
+      frame = 0;
+      if (!visible || document.hidden) return;
+      frame = requestAnimationFrame(draw);
+      if (time + 1 < nextDraw) return;
+      nextDraw = nextDraw ? Math.max(time, nextDraw + 1000 / 30) : time + 1000 / 30;
+      const t = motion.matches ? 0 : (time - start) / 1000;
+      const scanStage = toScanStageRef.current;
       ctx.fillStyle = "#0a1628";
-      ctx.fillRect(0, 0, rect.width, rect.height);
+      ctx.fillRect(0, 0, width, height);
 
       const transitionDuration = 1100;
       const elapsed = time - transitionStartRef.current;
@@ -163,17 +183,10 @@ const GraphCanvas = ({ status, scanStage }: { status: string; scanStage: number 
 
       const glowBoost = toStatus === "COLLUSION" ? 0.3 : 0.12;
       const zoom = 1 + weights.COLLUSION * 0.04 + weights.ANOMALY * 0.06;
-      const zoomX = rect.width * 0.5;
-      const zoomY = rect.height * 0.5;
+      const zoomX = width * 0.5;
+      const zoomY = height * 0.5;
       const cameraShiftX = weights.COLLUSION * 46 + weights.ANOMALY * -42;
       const cameraShiftY = weights.COLLUSION * -24 + weights.ANOMALY * 28;
-      const nodesMap = new Map(network.nodes.map((n) => [n.id, n]));
-      const collusionSet = new Set(network.collusionCluster);
-      const anomalySet = new Set(network.anomalyNodes);
-      const [anomalyA, anomalyB] = network.anomalyLink;
-      const scanCollusionSet = new Set(network.scanCollusionCluster);
-      const scanAnomalyId = network.scanAnomalyNode;
-
       const scanTransitionDuration = 650;
       const scanElapsed = time - scanTransitionStartRef.current;
       const scanRaw = Math.min(1, scanElapsed / scanTransitionDuration);
@@ -435,16 +448,28 @@ const GraphCanvas = ({ status, scanStage }: { status: string; scanStage: number 
         }
       });
 
-      frame = requestAnimationFrame(draw);
     };
 
-    frame = requestAnimationFrame(draw);
+    const syncVisibility = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      nextDraw = 0;
+      if (visible && !document.hidden) frame = requestAnimationFrame(draw);
+    };
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncVisibility();
+    });
+    visibilityObserver.observe(container);
+    document.addEventListener("visibilitychange", syncVisibility);
 
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("resize", resize);
+      sizeObserver.disconnect();
+      visibilityObserver.disconnect();
+      document.removeEventListener("visibilitychange", syncVisibility);
     };
-  }, [network, status, scanStage]);
+  }, [network]);
 
   return (
     <div ref={containerRef} className="relative w-full h-full min-h-[400px]">

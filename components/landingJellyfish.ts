@@ -33,6 +33,7 @@ const jellyVertex = `
 `;
 
 const jellyFragment = `
+  uniform float nightPhase;
   varying vec3 surfaceNormal;
   varying vec3 eyeDirection;
   varying vec2 surfaceUV;
@@ -49,6 +50,15 @@ const jellyFragment = `
       vec3 pigment = mix(vec3(0.22, 0.56, 0.62), vec3(0.62, 0.96, 0.98), edgeLight * 0.72 + rim * 0.28);
       float opacity = 0.29 + edgeLight * 0.38 + rim * 0.12;
     #endif
+    float night = smoothstep(0.24, 0.82, nightPhase);
+    float blueFire = 0.24 + 0.73 * edgeLight;
+    #ifdef TRAILING_ARMS
+      blueFire *= 0.54 + tail * 0.46;
+    #else
+      blueFire = max(blueFire, rim * 0.86);
+    #endif
+    pigment = mix(pigment, mix(vec3(0.045, 0.29, 0.48), vec3(0.43, 0.94, 1.0), blueFire), night);
+    opacity = min(1.0, opacity + night * blueFire * 0.31);
     gl_FragColor = vec4(pigment, opacity);
     #include <colorspace_fragment>
   }
@@ -68,6 +78,7 @@ const glowVertex = `
 const glowFragment = `
   uniform float time;
   uniform float phase;
+  uniform float nightPhase;
   varying vec2 glowUV;
   void main() {
     vec2 bell = (glowUV - vec2(0.5, 0.66)) * vec2(4.5, 5.8);
@@ -76,7 +87,9 @@ const glowFragment = `
     vec2 edge = min(glowUV, 1.0 - glowUV);
     glow *= smoothstep(0.0, 0.20, min(edge.x, edge.y));
     glow *= 0.90 + 0.10 * sin(time * 1.45 + phase);
-    gl_FragColor = vec4(0.035, 0.53, 0.64, glow);
+    float night = smoothstep(0.24, 0.82, nightPhase);
+    vec3 tint = mix(vec3(0.035, 0.53, 0.64), vec3(0.025, 0.56, 1.0), night);
+    gl_FragColor = vec4(tint, glow * (1.0 + night * 1.63));
     #include <colorspace_fragment>
   }
 `;
@@ -107,11 +120,11 @@ function taperedArm(points: THREE.Vector3[], radius: number) {
   return tube;
 }
 
-export function makeJellyfish(time: { value: number }, index: number) {
+export function makeJellyfish(time: { value: number }, nightPhase: { value: number }, index: number) {
   const jelly = new THREE.Group();
   const bell = new THREE.Group();
   const arms = new THREE.Group();
-  const uniforms = { time, phase: { value: index * 1.37 } };
+  const uniforms = { time, nightPhase, phase: { value: index * 1.37 } };
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 3.3), new THREE.ShaderMaterial({
     uniforms, vertexShader: glowVertex, fragmentShader: glowFragment,
     blending: THREE.AdditiveBlending, transparent: true, depthWrite: false,

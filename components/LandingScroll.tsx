@@ -53,7 +53,7 @@ function chapterStop(
   return stop;
 }
 
-export default function LandingScroll({ children }: { children: ReactNode }) {
+export default function LandingScroll({ children, animated }: { children: ReactNode; animated: boolean }) {
   const { t } = useT();
   const progress = useRef<HTMLDivElement>(null);
   const slider = useRef<HTMLInputElement>(null);
@@ -117,7 +117,7 @@ export default function LandingScroll({ children }: { children: ReactNode }) {
 
     const onScroll = () => {
       update();
-      if (swingFrame || reducedMotion.matches || window.scrollY === previousScroll) return;
+      if (!animated || swingFrame || reducedMotion.matches || window.scrollY === previousScroll) return;
       lastSwingTime = performance.now();
       swingFrame = requestAnimationFrame(swing);
     };
@@ -136,10 +136,10 @@ export default function LandingScroll({ children }: { children: ReactNode }) {
       window.removeEventListener("scroll", onScroll);
       reducedMotion.removeEventListener("change", stopSwing);
     };
-  }, []);
+  }, [animated]);
 
   useEffect(() => {
-    if (!stage.current) return;
+    if (!animated || !stage.current) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const root = document.documentElement;
     const chapters = stage.current.querySelectorAll<HTMLElement>("[data-landing-center]");
@@ -235,7 +235,7 @@ export default function LandingScroll({ children }: { children: ReactNode }) {
       window.removeEventListener("pointerdown", cancel);
       reducedMotion.removeEventListener("change", cancel);
     };
-  }, []);
+  }, [animated]);
 
   return (
     <>

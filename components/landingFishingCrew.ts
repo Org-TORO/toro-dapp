@@ -140,7 +140,11 @@ function castNet(paint: Paint) {
   return new THREE.Mesh(geometry, [paint("#f4e3bd"), paint("#e0c08d"), paint("#8d7864")]);
 }
 
-function makeNetBubbles(uniforms: { time: { value: number }; renderHeight: { value: number } }) {
+function makeNetBubbles(uniforms: {
+  time: { value: number };
+  renderHeight: { value: number };
+  breachImpact: { value: THREE.Vector3 };
+}) {
   const seeds = Array.from({ length: 68 }, (_, i) => {
     const fraction = (step: number) => (i * step) % 1;
     const angle = i * 2.399963;
@@ -177,7 +181,7 @@ function makeNetBubbles(uniforms: { time: { value: number }; renderHeight: { val
         const x = impact.x + bubble.x * radius + wobble * 0.034 + age * 0.12;
         const z = impact.z + bubble.z * radius + sink * 0.22 + wobble * 0.021;
         const depth = 0.13 + sink * 2.14 + bubble.radius * 0.10;
-        const surface = waveHeight(x, z, waveTime);
+        const surface = waveHeight(x, z, waveTime, uniforms.breachImpact.value);
         const y = surface - depth + age * (bubble.speed + age * 0.12);
         if (y >= surface) continue;
         positions.setXYZ(count, x, y, z);
@@ -318,7 +322,7 @@ export function makeBoatFisherman(boat: THREE.Group, paint: Paint, paintGear: Pa
     arms[0].hand.getWorldPosition(ropeHand);
     ropeHand.lerp(hand, 1 - cycle.regrip * 0.52);
     splashPoint.set(-0.36, 0, 2.08).applyMatrix4(boat.matrixWorld);
-    splashPoint.y = waveHeight(splashPoint.x, splashPoint.z, waveTime) + 0.032;
+    splashPoint.y = waveHeight(splashPoint.x, splashPoint.z, waveTime, bubbleUniforms.breachImpact.value) + 0.032;
     const flight = cycle.cast;
     const haul = cycle.haul;
     const sink = ease(cycle.splash);

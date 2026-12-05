@@ -1,36 +1,46 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, Suspense } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment, OrbitControls } from "@react-three/drei";
+import { Component, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import QRCode from "qrcode";
-import LandingSkeleton, { CanIllustration } from "./LandingSkeleton";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { CanIllustration } from "./LandingSkeleton";
 
 const radius = 1.03;
-const segments = 96;
+const segments = 72;
 
-async function makeLabel(traceUrl: string) {
+async function makeLabel() {
   const art = new Image();
-  art.src = "/tuna_on_can.png";
-  const qr = document.createElement("canvas");
-  await Promise.all([art.decode(), QRCode.toCanvas(qr, traceUrl, { width: 256, margin: 3 })]);
+  art.src = "/toro-tuna-art.webp";
+  const qr = new Image();
+  qr.src = "/toro-01-qr.png";
+  await Promise.all([art.decode(), qr.decode()]);
 
   const canvas = document.createElement("canvas");
   canvas.width = 4096;
   canvas.height = 384;
   const ctx = canvas.getContext("2d")!;
   ctx.scale(2, 2);
-  const artHeight = Math.min(120, 206 * art.height / art.width);
+  ctx.fillStyle = "#123549";
+  ctx.fillRect(0, 0, 2048, 192);
+  ctx.fillStyle = "#a88759";
+  ctx.fillRect(0, 9, 2048, 2);
+  ctx.fillRect(0, 181, 2048, 2);
+  const artHeight = Math.min(132, 230 * art.height / art.width);
   const artWidth = art.width / art.height * artHeight;
   for (const offset of [0, 1024]) {
     ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(art, offset + 402 - artWidth / 2, (192 - artHeight) / 2, artWidth, artHeight);
-    ctx.fillStyle = "#f1d5a4";
-    ctx.font = "bold 43px Georgia, serif";
-    ctx.fillText("TORO", offset + 138, 108);
+    ctx.drawImage(art, offset + 563 - artWidth / 2, (192 - artHeight) / 2, artWidth, artHeight);
+    ctx.fillStyle = "#ffe0a6";
+    ctx.font = "bold 56px Georgia, serif";
+    ctx.fillText("TORO", offset + 195, 98);
+    ctx.fillStyle = "#d9e8e7";
+    ctx.font = "22px monospace";
+    ctx.fillText("YELLOWFIN TUNA", offset + 197, 134);
+    ctx.font = "14px monospace";
+    ctx.fillText("TORO-01", offset + 808, 164);
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(qr, offset + 704, 32, 128, 128);
+    ctx.drawImage(qr, offset + 793, 26, 126, 126);
   }
   const label = new THREE.CanvasTexture(canvas);
   label.colorSpace = THREE.SRGBColorSpace;
@@ -55,14 +65,16 @@ function makeBrushedMetal() {
   return finish;
 }
 
-const steel = { color: "#cbd2cd", metalness: 0.57, roughness: 0.38 };
-const darkSteel = { color: "#86938d", metalness: 0.53, roughness: 0.43 };
-const gold = { color: "#e5b773", metalness: 0.56, roughness: 0.32 };
+const steel = { color: "#cbd2cd", metalness: 0.62, roughness: 0.31 };
+const darkSteel = { color: "#849294", metalness: 0.60, roughness: 0.38 };
+const gold = { color: "#cfa96c", metalness: 0.54, roughness: 0.34 };
 const rims = [
   [1.015, 0.035, 0.383, steel],
   [0.932, 0.007, 0.389, darkSteel],
   [0.887, 0.013, 0.388, steel],
   [0.836, 0.006, 0.389, darkSteel],
+  [0.789, 0.006, 0.39, steel],
+  [0.712, 0.005, 0.39, darkSteel],
   [1.025, 0.030, -0.360, steel],
   [1.035, 0.007, -0.247, gold],
   [1.035, 0.007, 0.247, gold],
@@ -78,19 +90,20 @@ fingerHole.absellipse(0, 0.126, 0.095, 0.078, 0, Math.PI * 2, true, 0);
 tab.holes.push(fingerHole);
 const tabBevel = { depth: 0.024, bevelThickness: 0.013, bevelSize: 0.012, bevelSegments: 3, curveSegments: 18 };
 
-type ViewerProps = { traceUrl: string; onHoverChange?: (hovered: boolean) => void };
+type ModelProps = { onReady: () => void };
 
-function CanModel({ traceUrl, onHoverChange }: ViewerProps) {
+function CanModel({ onReady }: ModelProps) {
   const group = useRef<THREE.Group>(null);
   const hovered = useRef(false);
   const [label, setLabel] = useState<THREE.CanvasTexture | null>(null);
   const finish = useMemo(makeBrushedMetal, []);
+  const presented = useRef(false);
 
   useEffect(() => () => finish.dispose(), [finish]);
   useEffect(() => {
     let active = true;
     let texture: THREE.Texture | undefined;
-    void makeLabel(traceUrl).then((next) => {
+    void makeLabel().then((next) => {
       if (!active) {
         next.dispose();
         return;
@@ -102,25 +115,25 @@ function CanModel({ traceUrl, onHoverChange }: ViewerProps) {
       active = false;
       texture?.dispose();
     };
-  }, [traceUrl]);
+  }, []);
 
   useFrame((state, delta) => {
     if (!group.current) return;
-    if (!hovered.current) group.current.rotation.y += Math.min(delta, 0.05) * 0.18;
-    group.current.position.y = Math.sin(state.clock.elapsedTime * 0.8) * 0.06;
+    if (label && !presented.current) {
+      presented.current = true;
+      onReady();
+    }
+    const step = Math.min(delta, 0.05);
+    if (!hovered.current) group.current.rotation.y += step * 0.13;
+    group.current.position.y = Math.sin(state.clock.elapsedTime * 0.75) * 0.025;
   });
-
-  const setHover = (value: boolean) => {
-    hovered.current = value;
-    onHoverChange?.(value);
-  };
 
   return (
     <group
       ref={group}
-      rotation={[0, 3.35, 0]}
-      onPointerOver={() => setHover(true)}
-      onPointerOut={() => setHover(false)}
+      rotation={[0, -0.10, 0]}
+      onPointerOver={() => { hovered.current = true; }}
+      onPointerOut={() => { hovered.current = false; }}
     >
       <mesh>
         <cylinderGeometry args={[radius, radius, 0.72, segments]} />
@@ -129,9 +142,9 @@ function CanModel({ traceUrl, onHoverChange }: ViewerProps) {
         <meshStandardMaterial attach="material-2" {...darkSteel} />
       </mesh>
       {label && (
-        <mesh rotation={[0, -0.72, 0]}>
-          <cylinderGeometry args={[1.034, 1.034, 0.57, segments, 1, true]} />
-          <meshStandardMaterial map={label} alphaTest={0.28} roughness={0.48} />
+        <mesh rotation={[0, -1.44, 0]}>
+          <cylinderGeometry args={[1.034, 1.034, 0.52, segments, 1, true]} />
+          <meshPhysicalMaterial map={label} roughness={0.55} clearcoat={0.32} clearcoatRoughness={0.42} />
         </mesh>
       )}
       <mesh position={[0, 0.365, 0]}>
@@ -142,11 +155,11 @@ function CanModel({ traceUrl, onHoverChange }: ViewerProps) {
       </mesh>
       {rims.map(([ringRadius, thickness, y, material]) => (
         <mesh key={`${y}-${ringRadius}`} position={[0, y, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[ringRadius, thickness, 12, segments]} />
+          <torusGeometry args={[ringRadius, thickness, 8, segments]} />
           <meshStandardMaterial {...material} />
         </mesh>
       ))}
-      <mesh position={[0, 0.402, -0.10]} rotation={[-Math.PI / 2, 0, -0.19]}>
+      <mesh position={[0, 0.402, -0.10]} rotation={[-Math.PI / 2, 0, -0.28]} scale={[1.35, 1.45, 1]}>
         <extrudeGeometry args={[tab, tabBevel]} />
         <meshStandardMaterial {...steel} />
       </mesh>
@@ -158,54 +171,76 @@ function CanModel({ traceUrl, onHoverChange }: ViewerProps) {
   );
 }
 
-export default function Can3D(props: ViewerProps) {
-  const [webglOK, setWebglOK] = useState<boolean | null>(null);
+class CanBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+export default function Can3D({ active }: { active: boolean }) {
   const [rendered, setRendered] = useState(false);
-
-  useEffect(() => {
-    const probe = document.createElement("canvas");
-    try {
-      const gl = probe.getContext("webgl2", { failIfMajorPerformanceCaveat: true });
-      setWebglOK(!!gl);
-      gl?.getExtension("WEBGL_lose_context")?.loseContext();
-    } catch {
-      setWebglOK(false);
-    }
-  }, []);
-
-  if (webglOK === null) return <LandingSkeleton />;
-  if (!webglOK) return <CanIllustration />;
+  const [lost, setLost] = useState(false);
+  if (lost) return <CanIllustration />;
 
   return (
-    <div className="relative h-full w-full cursor-grab active:cursor-grabbing">
-      {!rendered && <LandingSkeleton className="absolute inset-0 rounded-2xl" />}
-      <Canvas flat camera={{ position: [0, 1.9, 5.6], fov: 36 }} style={{ visibility: rendered ? "visible" : "hidden" }}>
-        {!rendered && <FirstFrame onFrame={setRendered} />}
-        <hemisphereLight args={["#aad8e5", "#71584a", 1.7]} />
-        <directionalLight position={[-3, 4, 5]} intensity={1.95} color="#dff2ee" />
-        <directionalLight position={[4, 2, -2]} intensity={1.2} color="#ffd19b" />
-        <CanModel {...props} />
-        <Suspense fallback={null}>
-          <Environment files="/city.hdr" environmentIntensity={0.35} />
-        </Suspense>
-        <OrbitControls
-          enableZoom={false}
-          enablePan={false}
-          rotateSpeed={0.5}
-          minPolarAngle={Math.PI / 3}
-          maxPolarAngle={Math.PI / 1.5}
-        />
-      </Canvas>
-    </div>
+    <CanBoundary fallback={<CanIllustration />}>
+      <div className="relative h-full w-full cursor-grab active:cursor-grabbing">
+        <div className="absolute inset-0" hidden={rendered}><CanIllustration /></div>
+        <Canvas
+          orthographic
+          dpr={[1, 1.5]}
+          flat
+          camera={{ position: [0, 2.35, 5.6] }}
+          gl={{ alpha: true, powerPreference: "low-power", failIfMajorPerformanceCaveat: true }}
+          frameloop={active ? "always" : "never"}
+          style={{ visibility: rendered ? "visible" : "hidden" }}
+          fallback={<CanIllustration />}
+        >
+          <CanCamera onLost={setLost} />
+          <hemisphereLight args={["#d4efff", "#72614c", 2.2]} />
+          <directionalLight position={[-3, 4, 5]} intensity={2.8} color="#e7f5ff" />
+          <directionalLight position={[4, 2, -2]} intensity={2.5} color="#ffd29d" />
+          <directionalLight position={[0, 6, -3]} intensity={1.45} color="#e9f6ff" />
+          <CanModel onReady={() => setRendered(true)} />
+        </Canvas>
+      </div>
+    </CanBoundary>
   );
 }
 
-function FirstFrame({ onFrame }: { onFrame: (rendered: boolean) => void }) {
-  const started = useRef(false);
-  useFrame(() => {
-    if (started.current) return;
-    started.current = true;
-    onFrame(true);
-  });
+function CanCamera({ onLost }: { onLost: (lost: boolean) => void }) {
+  const { camera, size, gl } = useThree();
+  const controls = useRef<OrbitControls>(null);
+  useLayoutEffect(() => {
+    if (!(camera instanceof THREE.OrthographicCamera)) return;
+    camera.zoom = Math.max(1, Math.min(size.width / 2.33, size.height / 1.78));
+    camera.updateProjectionMatrix();
+  }, [camera, size.width, size.height]);
+
+  useEffect(() => {
+    const orbit = new OrbitControls(camera, gl.domElement);
+    orbit.enableZoom = false;
+    orbit.enablePan = false;
+    orbit.enableDamping = true;
+    orbit.rotateSpeed = 0.5;
+    orbit.minPolarAngle = Math.PI / 3;
+    orbit.maxPolarAngle = Math.PI / 1.5;
+    controls.current = orbit;
+    const handleLoss = () => onLost(true);
+    gl.domElement.addEventListener("webglcontextlost", handleLoss);
+    return () => {
+      controls.current = null;
+      orbit.dispose();
+      gl.domElement.removeEventListener("webglcontextlost", handleLoss);
+    };
+  }, [camera, gl, onLost]);
+
+  useFrame(() => controls.current?.update(), -1);
   return null;
 }

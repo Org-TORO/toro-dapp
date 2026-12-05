@@ -1,9 +1,11 @@
 "use client";
 
-import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import QRCode from "qrcode";
-import { fetchProductLot, explorerUrl } from "@/src/lib/trace";
+import { useState } from "react";
+import {
+  ArrowLeft, ArrowUpRight, Boxes, Calendar, Check, CircleCheck, Clock, Copy,
+  Factory, Fish, MapPin, Shield, Ship, Truck, TestTube, Waves, Warehouse,
+} from "lucide-react";
+import { solscanTxUrl as explorerUrl } from "@/src/lib/toro";
 import type { ProductLot, TraceStage } from "@/src/lib/trace";
 import { useT } from "@/src/lib/i18n";
 import type { Locale } from "@/src/lib/i18n";
@@ -18,15 +20,15 @@ function getDetail(traces: TraceStage[], stage: number, key: string): string {
 function fmtDate(ts: number, locale: Locale): string {
   if (!ts) return "…";
   const d = new Date(ts * 1000);
-  return d.toLocaleDateString(locale === "vi" ? "vi-VN" : "en-US");
+  return d.toLocaleDateString(locale === "vi" ? "vi-VN" : "en-US", { timeZone: "Asia/Ho_Chi_Minh" });
 }
 
 const STAGE_STYLE = [
-  { num: 1, color: "bg-blue-600", icon: "fa-ship" },
-  { num: 2, color: "bg-cyan-600", icon: "fa-boxes-stacked" },
-  { num: 3, color: "bg-green-600", icon: "fa-industry" },
-  { num: 4, color: "bg-orange-500", icon: "fa-warehouse" },
-  { num: 5, color: "bg-purple-600", icon: "fa-truck-fast" },
+  { num: 1, color: "bg-blue-600", icon: Ship },
+  { num: 2, color: "bg-cyan-600", icon: Boxes },
+  { num: 3, color: "bg-green-600", icon: Factory },
+  { num: 4, color: "bg-orange-500", icon: Warehouse },
+  { num: 5, color: "bg-purple-600", icon: Truck },
 ];
 
 const shortSig = (s: string, a = 6, b = 6) =>
@@ -34,44 +36,15 @@ const shortSig = (s: string, a = 6, b = 6) =>
 const shortKey = (s: string) => shortSig(s, 6, 6);
 const withUnit = (v: string, unit: string) => (v === "…" ? v : v + unit);
 
-export default function TraceDetailClient() {
-  const params = useParams();
-  const id = params.id as string;
+export default function TraceDetailClient({ id, product, qrUrl }: {
+  id: string;
+  product: ProductLot | null;
+  qrUrl: string;
+}) {
   const { t, locale } = useT();
   const td = t.trace.detail;
-
-  const [product, setProduct] = useState<ProductLot | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [qrUrl, setQrUrl] = useState("");
   const [copied, setCopied] = useState(false);
   const [activeBatchIdx, setActiveBatchIdx] = useState(0);
-
-  useEffect(() => {
-    document.title = `TORO Trace · ${id}`;
-    loadProduct();
-    if (typeof window !== "undefined") {
-      QRCode.toDataURL(window.location.href, { width: 164, margin: 2, color: { dark: "#0f2a5f", light: "#ffffff" } })
-        .then(setQrUrl)
-        .catch(() => setQrUrl(""));
-    }
-  }, [id]);
-
-  async function loadProduct() {
-    setLoading(true);
-    try {
-      const lot = await fetchProductLot(id);
-      setProduct(lot);
-    } catch (e) {
-      console.error("Failed to load product:", e);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    setActiveBatchIdx(0);
-    setCopied(false);
-  }, [id]);
 
   async function copyLink() {
     try {
@@ -81,14 +54,6 @@ export default function TraceDetailClient() {
     } catch {
       // clipboard unavailable
     }
-  }
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[#0a1628] flex items-center justify-center">
-        <div className="w-10 h-10 border-[3px] border-blue-600 border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
   }
 
   if (!product) {
@@ -104,7 +69,7 @@ export default function TraceDetailClient() {
           <div className="sticky top-0 z-40 px-4 py-4 border-b border-white/[0.06] bg-[#0a1628]/80 backdrop-blur-md">
             <div className="flex items-center justify-between">
               <a href="/explorer" className="flex items-center gap-2 text-white/60 hover:text-white transition-colors text-sm">
-                <i className="fa-solid fa-arrow-left" />
+                <ArrowLeft size={16} aria-hidden="true" />
                 {td.back}
               </a>
               <span className="text-white/40 text-xs font-mono-data">{id}</span>
@@ -207,16 +172,16 @@ export default function TraceDetailClient() {
   const recorder = custody.map((c) => c.trace?.recorder).find(Boolean);
 
   const kpi = [
-    { icon: "fa-regular fa-calendar", title: td.kpi.departure, value: fmtDate(product.packagingDate, locale) },
-    { icon: "fa-solid fa-fish", title: td.kpi.productType, value: td.kpi.cannedTuna },
-    { icon: "fa-solid fa-water", title: td.kpi.species, value: getDetail(batchTrace, 1, "Fish Species") },
-    { icon: "fa-solid fa-location-dot", title: td.kpi.region, value: getDetail(batchTrace, 1, "Region") },
+    { icon: Calendar, title: td.kpi.departure, value: fmtDate(product.packagingDate, locale) },
+    { icon: Fish, title: td.kpi.productType, value: td.kpi.cannedTuna },
+    { icon: Waves, title: td.kpi.species, value: getDetail(batchTrace, 1, "Fish Species") },
+    { icon: MapPin, title: td.kpi.region, value: getDetail(batchTrace, 1, "Region") },
   ];
 
   const certs = [
-    { key: "HACCP Certified", label: "HACCP", icon: "fa-circle-check" },
-    { key: "FDA Approved", label: "FDA", icon: "fa-shield" },
-    { key: "Lab Test Passed", label: "LAB TEST", icon: "fa-vial-circle-check" },
+    { key: "HACCP Certified", label: "HACCP", icon: CircleCheck },
+    { key: "FDA Approved", label: "FDA", icon: Shield },
+    { key: "Lab Test Passed", label: "LAB TEST", icon: TestTube },
   ].filter((c) => (batchTrace[0]?.details?.[c.key] as string)?.includes("✓"));
 
   return (
@@ -232,7 +197,7 @@ export default function TraceDetailClient() {
         <div className="sticky top-0 z-40 px-4 py-4 border-b border-white/[0.06] bg-[#0a1628]/80 backdrop-blur-md">
           <div className="flex items-center justify-between">
             <a href="/explorer" className="flex items-center gap-2 text-white/60 hover:text-white transition-colors text-sm">
-              <i className="fa-solid fa-arrow-left" />
+              <ArrowLeft size={16} aria-hidden="true" />
               {td.back}
             </a>
             <span className="text-white/40 text-xs">{id}</span>
@@ -246,7 +211,7 @@ export default function TraceDetailClient() {
             <div className="absolute w-80 h-80 rounded-full bg-white/[0.04] -top-44 -right-28" />
             <div className="absolute w-60 h-60 rounded-full bg-white/[0.03] -bottom-36 -left-28" />
             <div className="relative z-10">
-              <img src="/Logo_darkbg.png" alt="TORO" className="w-16 h-auto mx-auto mb-4 opacity-90" />
+              <img src="/toro-trace-logo.webp" alt="TORO" className="w-16 h-auto mx-auto mb-4 opacity-90" />
               <p className="text-[#c7d2fe] text-[11px] tracking-[2px] font-medium mb-2">{td.heroEyebrow}</p>
               <h1 className="text-white text-xl font-extrabold leading-relaxed">
                 {td.heroTitle[0]}<br />{td.heroTitle[1]}
@@ -261,7 +226,7 @@ export default function TraceDetailClient() {
           <div className="relative z-20 bg-white rounded-[28px] p-6 shadow-xl">
             <div className="flex items-center gap-2.5 mb-5 text-green-600 text-sm font-bold">
               <div className="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center text-xs">
-                <i className="fa-solid fa-check" />
+                <Check size={14} aria-hidden="true" />
               </div>
               {td.verified}
             </div>
@@ -280,12 +245,12 @@ export default function TraceDetailClient() {
                   onClick={copyLink}
                   className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-600 hover:text-blue-800 transition-colors"
                 >
-                  <i className={`fa-regular ${copied ? "fa-circle-check" : "fa-copy"}`} />
+                  {copied ? <CircleCheck size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
                   {copied ? td.copiedLink : td.copyLink}
                 </button>
               </div>
               <div className="w-36 h-28 rounded-[22px] overflow-hidden shadow-lg border-4 border-white flex-shrink-0 bg-white flex items-center justify-center">
-                <img src="/tuna_on_can.png" alt="Tuna" className="w-full h-full object-contain" />
+                <img src="/toro-tuna-art.webp" alt="Tuna" className="w-full h-full object-contain" />
               </div>
             </div>
           </div>
@@ -295,7 +260,7 @@ export default function TraceDetailClient() {
             {kpi.map((item, i) => (
               <div key={i} className="bg-white rounded-2xl p-4 min-h-[120px] text-center shadow-sm flex flex-col justify-center">
                 <div className="w-10 h-10 mx-auto mb-3 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-base">
-                  <i className={item.icon} />
+                  <item.icon size={18} aria-hidden="true" />
                 </div>
                 <p className="text-slate-400 text-[10px] leading-relaxed mb-1">{item.title}</p>
                 <p className="text-[#0f172a] text-sm leading-relaxed font-bold">{item.value}</p>
@@ -346,7 +311,7 @@ export default function TraceDetailClient() {
                   <div
                     className={`absolute left-[-50px] sm:left-[-58px] top-4 w-11 h-11 sm:w-12 sm:h-12 rounded-full ${stage.color} flex items-center justify-center text-white text-lg border-4 border-[#e9eef5] shadow-md z-10`}
                   >
-                    <i className={`fa-solid ${stage.icon}`} />
+                    <stage.icon size={20} aria-hidden="true" />
                   </div>
                   <div className="bg-white rounded-3xl p-6 shadow-sm">
                     <h3 className="text-base sm:text-lg font-extrabold text-[#0f2a5f] mb-5">
@@ -402,7 +367,7 @@ export default function TraceDetailClient() {
                         <div className="flex flex-wrap justify-center gap-3">
                           {certs.map((c, ci) => (
                             <div key={c.key} className="bg-slate-50 rounded-xl py-3 px-2 text-center">
-                              <i className={`fa-solid ${c.icon} text-green-600 text-base mb-2`} />
+                              <c.icon size={16} className="mx-auto mb-2 text-green-600" aria-hidden="true" />
                               <div className="text-green-600 text-xs font-bold">{td.certLabels[ci] ?? c.label}</div>
                               <small className="block mt-1 text-slate-400 text-[10px]">{td.certified}</small>
                             </div>
@@ -418,7 +383,7 @@ export default function TraceDetailClient() {
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 mt-4 text-xs text-blue-600 font-semibold hover:underline"
                       >
-                        <i className="fa-solid fa-arrow-up-right-from-square text-[10px]" />
+                        <ArrowUpRight size={12} aria-hidden="true" />
                         {td.viewTx}
                       </a>
                     )}
@@ -450,7 +415,7 @@ export default function TraceDetailClient() {
                       </span>
                       <span className="font-mono-data text-[11px] text-ocean inline-flex items-center gap-1.5">
                         {shortSig(c.trace.txHash)}
-                        <i className="fa-solid fa-arrow-up-right-from-square text-[9px]" />
+                        <ArrowUpRight size={11} aria-hidden="true" />
                       </span>
                     </a>
                   ) : (
@@ -483,7 +448,7 @@ function Detail({ label, value, t }: { label: string; value: string; t: { notRec
       <div>
         <p className="text-slate-500 text-xs mb-1 font-semibold">{label}</p>
         <p className="text-slate-400 text-xs leading-relaxed font-medium">
-          <i className="fa-regular fa-clock mr-1" />
+          <Clock size={12} className="mr-1 inline" aria-hidden="true" />
           {t.notRecorded}
         </p>
       </div>

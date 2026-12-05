@@ -30,9 +30,9 @@ export default function Navbar() {
     >
       <div className="mx-auto max-w-7xl px-6 md:px-10 py-5 flex items-center justify-between">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-3 no-underline">
+        <Link prefetch={false} href="/" className="flex items-center gap-3 no-underline">
           <img
-            src="/Logo_darkbg2.png"
+            src="/toro-nav-logo.webp"
             alt="TORO"
             className="h-10 w-auto object-contain"
           />
@@ -44,7 +44,7 @@ export default function Navbar() {
         {/* Center nav links */}
         <div className="hidden md:flex items-center gap-8 text-sm">
           <Link
-            href="/"
+            prefetch={false} href="/"
             className={`transition-colors no-underline font-medium ${
               pathname === "/"
                 ? "text-white"
@@ -54,7 +54,7 @@ export default function Navbar() {
             {t.nav.home}
           </Link>
           <Link
-            href="/explorer"
+            prefetch={false} href="/explorer"
             className={`transition-colors no-underline font-medium ${
               pathname === "/explorer"
                 ? "text-white"
@@ -82,7 +82,7 @@ export default function Navbar() {
             {t.nav.team}
           </a>
           <Link
-            href="/trustgraph"
+            prefetch={false} href="/trustgraph"
             className={`transition-colors no-underline font-medium ${
               pathname === "/trustgraph"
                 ? "text-white"
@@ -92,7 +92,7 @@ export default function Navbar() {
             {t.nav.reviewGraph}
           </Link>
           <Link
-            href="/contact"
+            prefetch={false} href="/contact"
             className={`transition-colors no-underline font-medium ${
               pathname === "/contact"
                 ? "text-white"
@@ -121,7 +121,7 @@ export default function Navbar() {
             {t.nav.contracts}
           </a>
           <Link
-            href="/explorer"
+            prefetch={false} href="/explorer"
             className="px-5 py-2 rounded-lg bg-ocean text-white font-medium text-sm hover:bg-ocean/80 transition-colors no-underline"
           >
             {t.nav.startTracing}

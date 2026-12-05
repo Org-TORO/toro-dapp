@@ -4,10 +4,58 @@ Newest first. One entry per work session: what was done, verified, and what's
 next. **Update this at the end of every session** — it's the cheapest way for
 any agent (or human) to resume without re-reading the codebase.
 
+## 2026-12-05 - Remove ambient rising bubbles
+
+- Removed the continuous bubble animation from the landing ocean. The fishing net still releases a brief burst of bubbles on impact.
+- TypeScript passed. The scene was checked in code.
+
+## 2026-12-05 - Prerender public pages and enlarge the tuna can
+
+- Enlarged the landing can on mobile and desktop. Added brushed steel, stamped lid rings, and a higher-contrast label with a real trace QR. Replaced the HDR download with local lights and added a 50 KB WebP render for browsing without WebGL.
+- Rendered the landing artwork and lot records in the first HTML response. Slow connections, reduced motion, and limited hardware use the lighter ocean. The full scene adjusts its render resolution when it slows down, the can and graph pause offscreen, and the factory video loads on demand.
+- The isolated production build generated all 14 public pages, including 10 lot pages. The contact submission endpoint and unverified-code lookup still run on demand.
+- A standalone Edge check selected the lightweight ocean with simulated 3G and four CPU cores. Local HTTP access was blocked, so testing covered the generated HTML and the isolated browser component.
+
+## 2026-12-05 - Soften the whale splash on the camera
+
+- Increased the lens droplets from 37 to 78 and rendered them as tiny, translucent pixels. They slide away sooner, and the initial wash is less opaque.
+- TypeScript and canvas checks passed at three viewport sizes. Chrome was unavailable for a live preview.
+
+## 2026-12-05 - Enlarge the Expansion map
+
+- Moved the map beneath the Expansion heading and used the full globe on desktop with a closer view of the shipping lanes on mobile. Brightened the three routes and made all four port names visible at rest. The earlier Charted Course enlargement was removed.
+- TypeScript passed. Standalone Edge checks confirmed the chapter fits and all four port labels are visible without overlap in both languages at six sizes from 320 to 1440 pixels. The local server was blocked from binding to localhost.
+
 ## 2026-12-05 - Restore the original Charted Course design
 
 - Brought back the winding chart, compass, wave lines, and separate milestone grid. Brightened the ports, route, and labels, and added a synchronized breathing effect to the current port and traveled segment.
-- Edge checks passed for both languages from 320 to 1440 pixels. The traveled path ends at the active port, the ship follows that path, and reduced motion keeps the chart still.
+- Edge checks passed for both languages from 320 to 1440 pixels. The traveled path ends at the active port, the ship follows that path, and reduced motion keeps the chart still. The full TypeScript check encountered concurrent landing-page changes to the ocean loader, map props, and scrolling wrapper.
+
+## 2026-12-05 - Enlarge the Epilogue sponsors
+
+- Increased the logo size and kept the slow carousel with proportional artwork. Recognition has its own panel below the sponsor strip.
+- TypeScript passed. Standalone Edge checks verified the loop, separation, and reduced-motion layout at widths from 320 to 1440 pixels. At 320 by 568, the chapter scrolls vertically.
+
+## 2026-12-05 - Enlarge the Charted course map
+
+- Widened the nautical chart and increased its vertical range. The solid traveled route, dashed planned legs, and gold current port use larger marks, and the mobile chart uses larger numbered stops.
+- TypeScript and layout checks passed. Standalone Edge checks covered both languages at six viewport sizes, with and without reduced motion. The chapter scrolls vertically at 320×568. The local server was blocked from binding to localhost.
+
+## 2026-12-05 - Clarify the Charted Course roadmap
+
+- Connected the five numbered milestones with a solid gold route up to MVP Development and a dashed route for future phases. Aligned desktop ports with their milestones and used a vertical route on mobile.
+- Added a one-time route draw and a gentle pulse at the current port while the chart is visible. Reduced motion keeps the full route and current marker visible without animation.
+- TypeScript and whitespace checks passed. Standalone Edge checks verified English and Vietnamese, the layout from 320 to 1440 pixels, and both motion settings. Windows denied the Next.js dev server permission to open its local port.
+
+## 2026-12-05 - Restore the Epilogue sponsor animation
+
+- Restored the original slow loop and faded edges. Each logo keeps its intrinsic proportions, and the duplicate row wraps at the same spacing as the first. Reduced motion displays a single static row.
+- Standalone Edge checks passed for the loop seam and reduced-motion layout at 320, 768, and 1152 pixels.
+
+## 2026-12-05 - Refine the whale close pass and lens droplets
+
+- Replaced the lingering lens droplets with pixel sprites and stepped trails. Lengthened the whale by 22% and banked its close pass, using the animated model bounds to keep it beyond the near clipping plane.
+- TypeScript passed. Standalone Edge checks verified droplet rendering and runoff at two screen sizes and checked model clearance across portrait, desktop, and widescreen camera aspects.
 
 ## 2026-12-05 - Fix map imports for Vercel
 
@@ -18,10 +66,27 @@ any agent (or human) to resume without re-reading the codebase.
 - Replaced the image-sized marquee with five equally sized logo slots. The logos stay in view while loading and expose partner names to screen readers. Kept the chapter heading, awards, and crew links.
 - TypeScript and whitespace checks passed. Standalone Edge checks covered both languages at desktop and narrow content widths, including reduced motion. Localhost was unreachable for a full-page browser check.
 
+## 2026-12-05 - Add night mode to the landing ocean
+
+- Added a reversible Day mode and Night mode control in English and Vietnamese. The scene passes through sunset as the sun sinks, the moon rises, and moonlight takes over the sky and water.
+- Brightened the jellyfish bells and tentacles at night. Added blue bioluminescence to the humpback's skin and a drifting plankton wake. The lightweight scene has its own sun and moon, with an immediate switch for reduced motion.
+- TypeScript passed. Standalone Edge checks verified daylight, dusk, the moon at night, the return to daylight, underwater rendering without shader errors, and the reduced-motion fallback. The Next.js production build stopped during page-data collection, and Windows denied directory creation in an isolated build.
+
+## 2026-12-05 - Add a humpback to the landing ocean
+
+- Built an original humpback with painted skin, throat pleats, and articulated flippers and tail. It makes distant underwater circuits and occasionally passes close enough to fill the view.
+- Slowed the rise, roll, and descent of the breach. Its impact drives a breaking swell shared by the ocean and the boat, followed by spray across the viewport and droplets that run down the lens.
+- TypeScript passed. Standalone Edge WebGL checks rendered the daytime and nighttime breach and underwater passes without shader errors. The lens wash covered the test viewport. Close-pass geometry covered the sampled frame at portrait, desktop, and widescreen aspect ratios.
+
 ## 2026-12-05 - Restore native build dependencies for Vercel
 
 - Restored platform-specific optional packages omitted by the pnpm migration. The lockfile now includes the Linux Lightning CSS and Tailwind Oxide bindings used by PostCSS, along with the native packages for Next.js and esbuild. Used the versions and integrity hashes from the previous npm lockfile.
 - The pnpm frozen-lockfile check, Linux x64 dependency graph check, and TypeScript check passed. Registry DNS blocked a fresh install, and Windows denied creation of a Next.js build directory during the production build. Vercel deployment remains unverified.
+
+## 2026-12-05 - Center the phone in The Factory
+
+- Put the phone between the chapter story and production record on desktop, with the can count as the main statistic. On narrow screens the record sits below the story and phone. The layout uses spacing without divider lines.
+- Added a slow idle drift to the title, story, and totals. It pauses outside the chapter and respects reduced motion. TypeScript and standalone Edge checks passed for both languages. The layout fits a single screen at the tested sizes from 390x720 up. Live video playback was not part of the standalone check.
 
 ## 2026-12-05 - Remove dividers from The Factory
 

@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import {
   Gift,
   Gavel,
@@ -26,10 +25,7 @@ export default function TrustGraphPage() {
           <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-gold/5 rounded-full blur-3xl" />
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+        <div
           className="relative z-10 max-w-4xl mx-auto"
         >
           <p className="mb-4 text-sm md:text-base text-gold/90 font-medium tracking-wide uppercase">
@@ -43,7 +39,7 @@ export default function TrustGraphPage() {
           <p className="text-lg md:text-xl text-white/50 max-w-3xl mx-auto leading-relaxed">
             {g.hero.subtitle}
           </p>
-        </motion.div>
+        </div>
       </section>
 
       {/* ─── MAIN CONTENT ─── */}
@@ -56,10 +52,7 @@ export default function TrustGraphPage() {
         {/* RIGHT: Whitepaper Content */}
         <div className="lg:col-span-7">
           {/* ═══ Section I ═══ */}
-          <motion.section
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+          <section
             className="mb-12"
           >
             <h2 className="text-2xl font-bold text-white border-b-2 border-ocean pb-2 mb-5">
@@ -82,13 +75,10 @@ export default function TrustGraphPage() {
               <strong className="text-white">{g.s1.riskEngine}</strong>
               {g.s1.q4}
             </div>
-          </motion.section>
+          </section>
 
           {/* ═══ Section II ═══ */}
-          <motion.section
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+          <section
             className="mb-12"
           >
             <h2 className="text-2xl font-bold text-white border-b-2 border-ocean pb-2 mb-6">
@@ -253,13 +243,10 @@ export default function TrustGraphPage() {
                 </li>
               </ul>
             </div>
-          </motion.section>
+          </section>
 
           {/* ═══ Section III ═══ */}
-          <motion.section
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+          <section
             className="mb-12"
           >
             <h2 className="text-2xl font-bold text-white border-b-2 border-ocean pb-2 mb-4">
@@ -286,13 +273,10 @@ export default function TrustGraphPage() {
                 </div>
               </div>
             </div>
-          </motion.section>
+          </section>
 
           {/* ═══ Section IV ═══ */}
-          <motion.section
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+          <section
           >
             <h2 className="text-2xl font-bold text-white border-b-2 border-ocean pb-2 mb-4">
               {g.s4.title}
@@ -346,7 +330,7 @@ export default function TrustGraphPage() {
                 </ul>
               </div>
             </div>
-          </motion.section>
+          </section>
         </div>
       </div>
     </div>

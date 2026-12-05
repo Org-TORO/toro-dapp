@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState, type ComponentType } from "react";
+import { Moon, Sun } from "lucide-react";
 import { useT } from "@/src/lib/i18n";
 import styles from "./LandingOcean.module.css";
 
 const SCENE_TIMEOUT_MS = 5000;
 
-type Scene = ComponentType<{ onReady: (ready: boolean) => void }>;
+type Scene = ComponentType<{ onReady: (ready: boolean) => void; night: boolean }>;
 type OceanState =
   | { mode: "loading"; Scene?: Scene }
   | { mode: "full"; Scene: Scene }
@@ -14,7 +15,7 @@ type OceanState =
 
 type DeviceHints = Navigator & {
   deviceMemory?: number;
-  connection?: { saveData?: boolean; effectiveType?: string; downlink?: number; rtt?: number };
+  connection?: EventTarget & { saveData?: boolean; effectiveType?: string; downlink?: number; rtt?: number };
 };
 
 export function useLandingOcean() {
@@ -30,34 +31,45 @@ export function useLandingOcean() {
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const { connection, deviceMemory, hardwareConcurrency } = navigator as DeviceHints;
-    const slowNetwork = connection?.saveData ||
+    const limited = () => motion.matches || connection?.saveData ||
       ["slow-2g", "2g", "3g"].includes(connection?.effectiveType ?? "") ||
       (connection?.downlink != null && connection.downlink <= 1.5) ||
-      (connection?.rtt != null && connection.rtt >= 600);
-    const lowPower = (deviceMemory != null && deviceMemory <= 4) ||
+      (connection?.rtt != null && connection.rtt >= 600) ||
+      (deviceMemory != null && deviceMemory <= 4) ||
       (hardwareConcurrency > 0 && hardwareConcurrency <= 4);
 
-    if (motion.matches || slowNetwork || lowPower) {
+    if (limited()) {
       onReady(false);
       return;
     }
 
     let active = true;
-    const onMotionChange = () => {
-      if (motion.matches) onReady(false);
+    const onPreferenceChange = () => {
+      if (limited()) onReady(false);
     };
-    motion.addEventListener("change", onMotionChange);
-    void import("./LandingOceanScene")
-      .then(({ default: Scene }) => {
-        if (!active) return;
-        setState((current) => current.mode === "loading" ? { mode: "loading", Scene } : current);
-      })
-      .catch(() => {
-        if (active) onReady(false);
-      });
+    motion.addEventListener("change", onPreferenceChange);
+    connection?.addEventListener?.("change", onPreferenceChange);
+
+    const startScene = () => {
+      if (limited()) return onReady(false);
+      void import("./LandingOceanScene")
+        .then(({ default: Scene }) => {
+          if (!active) return;
+          setState((current) => current.mode === "loading" ? { mode: "loading", Scene } : current);
+        })
+        .catch(() => {
+          if (active) onReady(false);
+        });
+    };
+    const idle = window.requestIdleCallback?.(startScene, { timeout: 1500 });
+    const timer = idle == null ? window.setTimeout(startScene, 200) : undefined;
+
     return () => {
       active = false;
-      motion.removeEventListener("change", onMotionChange);
+      if (idle != null) window.cancelIdleCallback(idle);
+      window.clearTimeout(timer);
+      motion.removeEventListener("change", onPreferenceChange);
+      connection?.removeEventListener?.("change", onPreferenceChange);
     };
   }, [onReady]);
 
@@ -73,34 +85,37 @@ export function useLandingOcean() {
   return { state, onReady };
 }
 
-export function OceanLoadingScreen() {
-  const { t } = useT();
-  return (
-    <>
-      <div className={styles.loadingScreen} role="status">
-        <span className="sr-only">{t.landing.controls.loadingOcean}</span>
-        <picture>
-          <source media="(prefers-reduced-motion: reduce)" srcSet="/landing-loader-still.png" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/landing-loader.gif" alt="" width={64} height={64} />
-        </picture>
-      </div>
-      <noscript dangerouslySetInnerHTML={{
-        __html: `<style>.${styles.loadingScreen}{display:none}</style>`,
-      }} />
-    </>
-  );
-}
-
 export default function LandingOcean({ state, onReady }: {
   state: OceanState;
   onReady: (ready: boolean) => void;
 }) {
+  const { t } = useT();
+  const [night, setNight] = useState(false);
   const Scene = state.mode === "lite" ? undefined : state.Scene;
   return (
-    <div aria-hidden="true" className={styles.backdrop} data-ocean-mode={state.mode}>
-      {Scene && <Scene onReady={onReady} />}
-      {state.mode === "lite" && <div className={styles.liteSurface} />}
-    </div>
+    <>
+      <button
+        type="button"
+        className={styles.nightToggle}
+        data-active={night}
+        onClick={() => setNight((active) => !active)}
+      >
+        {night ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+        <span>{night ? t.landing.controls.dayMode : t.landing.controls.nightMode}</span>
+      </button>
+      <div aria-hidden="true" className={styles.backdrop} data-ocean-mode={state.mode} data-night={night}>
+        {Scene && <Scene onReady={onReady} night={night} />}
+        {state.mode !== "full" && (
+          <>
+            <div className={styles.liteSurface} />
+            <div className={styles.liteNight} />
+            <div className={styles.liteSky}>
+              <span className={styles.liteSun} />
+              <span className={styles.liteMoon} />
+            </div>
+          </>
+        )}
+      </div>
+    </>
   );
 }

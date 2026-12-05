@@ -16,14 +16,14 @@ export default function Footer() {
           <div className="md:col-span-1">
             <div className="flex items-center gap-2 mb-6">
               <img
-                src="/Logo_darkbg2.png"
+                src="/toro-nav-logo.webp"
                 alt="TORO"
                 className="h-8 w-auto object-contain"
               />
               <span className="text-lg font-semibold text-white">TORO</span>
             </div>
             <Link
-              href="/explorer"
+              prefetch={false} href="/explorer"
               className="inline-block px-4 py-2 rounded-lg bg-ocean text-white font-medium text-sm hover:bg-ocean/80 transition-colors no-underline"
             >
               {t.footer.startTracing}

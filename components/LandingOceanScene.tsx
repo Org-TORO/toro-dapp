@@ -6,12 +6,14 @@ import { makeFishingBoat, makeGull, makeTuna } from "./landingOceanModels";
 import { makeJellyfish } from "./landingJellyfish";
 import { makeBoatFisherman } from "./landingFishingCrew";
 import { ease, makeFishingClock, progress } from "./landingFishingCycle";
+import { makeHumpback } from "./landingHumpback";
+import { makeBreachSpray, makeWhaleMotion, makeWhalePlankton } from "./landingWhaleMotion";
+import { makeWhaleSplash } from "./landingWhaleSplash";
 import {
   oceanVertex, oceanFragment, paintedVertex, paintedFragment, paintedShaftCycles, waveHeight, waterlineDistance,
 } from "./landingOceanShaders";
 import styles from "./LandingOcean.module.css";
 
-const bubbleCount = 38;
 const schoolLanes = [0, -0.52, 0.20, -0.24];
 const schoolDepths = [-2.2, -5.4, -9.2, -13.8, -19, -24, -29.5, -34.3];
 const jellyLocations = [
@@ -61,43 +63,19 @@ function makeMarineSnow(time: { value: number }) {
   return new THREE.Points(geometry, material);
 }
 
-function makeBubbles() {
-  const geometry = new THREE.BufferGeometry();
-  const positions = new THREE.BufferAttribute(new Float32Array(bubbleCount * 3), 3);
-  positions.setUsage(THREE.DynamicDrawUsage);
-  geometry.setAttribute("position", positions);
-  const material = new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    vertexShader: `
-      varying float opacity;
-      void main() {
-        vec4 viewPoint = modelViewMatrix * vec4(position, 1.0);
-        gl_Position = projectionMatrix * viewPoint;
-        gl_PointSize = clamp(42.0 / max(-viewPoint.z, 1.0), 1.5, 8.0);
-        opacity = smoothstep(0.01, 0.44, -position.y) * 0.63;
-      }
-    `,
-    fragmentShader: `
-      varying float opacity;
-      void main() {
-        float radius = length(gl_PointCoord - 0.5);
-        float ring = smoothstep(0.24, 0.39, radius) * (1.0 - smoothstep(0.41, 0.50, radius));
-        gl_FragColor = vec4(0.67, 0.94, 0.85, ring * opacity);
-      }
-    `,
-  });
-  const mesh = new THREE.Points(geometry, material);
-  mesh.frustumCulled = false;
-  return { mesh, positions };
-}
-
 export default function LandingOceanScene({
   onReady,
+  night,
 }: {
   onReady: (ready: boolean) => void;
+  night: boolean;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const nightTarget = useRef(night);
+
+  useEffect(() => {
+    nightTarget.current = night;
+  }, [night]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -116,10 +94,14 @@ export default function LandingOceanScene({
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(51, 1, 0.1, 130);
     const time = { value: 0 };
+    const nightPhase = { value: nightTarget.current ? 1 : 0 };
+    let skyProgress = nightPhase.value;
     const renderHeight = { value: 1 };
     const hullPaint = { value: null as THREE.Texture | null };
     const waterPaint = { value: null as THREE.Texture | null };
     const waterAmbient = { value: null as THREE.Texture | null };
+    const breachImpact = { value: new THREE.Vector3(0, 0, -1) };
+    const whaleStroke = { value: new THREE.Vector2() };
     const shaftMasks = { value: null as THREE.Texture | null };
     const shaftLevels = { value: new Float32Array(paintedShaftCycles.length) };
     const lens = new THREE.Vector2();
@@ -129,7 +111,7 @@ export default function LandingOceanScene({
     const openingCameraZ = 8;
     const worldToBoat = new THREE.Matrix4();
     const paints = new Map<string, THREE.ShaderMaterial>();
-    const paint = (color: string, vertexColors = false, surface: "below" | "above" | "crossing" | "net" | "flag" = "below") => {
+    const paint = (color: string, vertexColors = false, surface: "below" | "above" | "crossing" | "net" | "flag" | "whale" = "below") => {
       const key = `${color}:${vertexColors}:${surface}`;
       const existing = paints.get(key);
       if (existing) return existing;
@@ -137,10 +119,11 @@ export default function LandingOceanScene({
         defines: {
           ...((surface === "above" || surface === "flag") && { ABOVE_WATER: 1 }),
           ...(surface === "flag" && { FLAG_CLOTH: 1 }),
-          ...((surface === "crossing" || surface === "net") && { CROSSES_WATERLINE: 1 }),
+          ...((surface === "crossing" || surface === "net" || surface === "whale") && { CROSSES_WATERLINE: 1 }),
           ...(surface === "net" && { CAST_NET: 1 }),
+          ...(surface === "whale" && { HUMPBACK: 1 }),
         },
-        uniforms: { time, lens: { value: lens }, hullPaint, waterPaint, waterAmbient, shaftMasks, shaftLevels,
+        uniforms: { time, nightPhase, lens: { value: lens }, hullPaint, waterPaint, waterAmbient, shaftMasks, shaftLevels, breachImpact, whaleStroke,
           pigment: { value: new THREE.Color(color) } },
         vertexShader: paintedVertex,
         fragmentShader: paintedFragment,
@@ -156,7 +139,13 @@ export default function LandingOceanScene({
     boat.scale.setScalar(boatScale);
     const fishingClock = makeFishingClock();
     const fisherman = makeBoatFisherman(boat, paintAboveWater, (color) => paint(color, false, "crossing"),
-      (color) => paint(color, false, "net"), { time, renderHeight });
+      (color) => paint(color, false, "net"), { time, renderHeight, breachImpact });
+    const { whale, clearanceBounds } = makeHumpback(paint("#ffffff", true, "whale"));
+    const updateWhale = makeWhaleMotion(whale, whaleStroke.value, breachImpact.value, clearanceBounds);
+    const plankton = makeWhalePlankton({ time, nightPhase, renderHeight, breachImpact });
+    whale.add(plankton);
+    const breachSpray = makeBreachSpray(breachImpact.value, renderHeight, nightPhase);
+    const lensSplash = makeWhaleSplash(styles.whaleSplash);
     const gulls = Array.from({ length: 4 }, () => makeGull(paintAboveWater));
     const tunaModels = [makeTuna(paint, "yellowfin"), makeTuna(paint, "bluefin")];
     const cloneTuna = (model: ReturnType<typeof makeTuna>) => {
@@ -166,11 +155,10 @@ export default function LandingOceanScene({
     const schools = schoolDepths.map((_, depth) =>
       schoolLanes.map(() => cloneTuna(tunaModels[depth % 2])));
     const dodgingTuna = [cloneTuna(tunaModels[0]), cloneTuna(tunaModels[1]), cloneTuna(tunaModels[0])];
-    const jellies = jellyLocations.map((_, index) => makeJellyfish(time, index));
-    const bubbles = makeBubbles();
+    const jellies = jellyLocations.map((_, index) => makeJellyfish(time, nightPhase, index));
     const marineSnow = makeMarineSnow(time);
     const ocean = new THREE.Group();
-    ocean.add(boat, fisherman.gear, bubbles.mesh, marineSnow, ...gulls.map(({ bird }) => bird),
+    ocean.add(boat, whale, breachSpray, fisherman.gear, marineSnow, ...gulls.map(({ bird }) => bird),
       ...dodgingTuna.map(({ fish }) => fish),
       ...schools.flat().map(({ fish }) => fish), ...jellies.map(({ jelly }) => jelly));
     scene.add(ocean);
@@ -202,11 +190,15 @@ export default function LandingOceanScene({
       shown = next;
       onReady(next);
     };
+    let pixelBudget = 1_200_000;
+    let sampleFrames = 0;
+    let sampleTime = 0;
+    let slowWindows = 0;
     const resize = () => {
       width = canvas.clientWidth;
       height = canvas.clientHeight;
       if (width === 0 || height === 0) return;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.35, Math.sqrt(1_200_000 / (width * height))));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.35, Math.sqrt(pixelBudget / (width * height))));
       renderer.setSize(width, height, false);
       renderHeight.value = canvas.height;
       camera.aspect = width / height;
@@ -226,8 +218,30 @@ export default function LandingOceanScene({
       if (!assetsReady || shaderFailed || renderer.getContext().isContextLost()) return;
       const still = reduceMotion.matches;
       const animate = !still;
-      if (animate && previous) time.value += Math.min(now - previous, 50) / 1000;
+      const elapsed = previous ? (now - previous) / 1000 : 0;
+      if (shown && animate && elapsed > 0) {
+        sampleTime += Math.min(elapsed, 0.15);
+        if (++sampleFrames >= 36) {
+          const slow = sampleTime / sampleFrames > 0.04;
+          sampleFrames = sampleTime = 0;
+          slowWindows = slow ? slowWindows + 1 : 0;
+          if (slowWindows >= 2) {
+            slowWindows = 0;
+            if (pixelBudget <= 550_000) {
+              show(false);
+              return;
+            }
+            pixelBudget = 550_000;
+            resize();
+          }
+        }
+      }
+      if (animate) time.value += Math.min(elapsed, 0.05);
       previous = animate ? now : 0;
+      const target = nightTarget.current ? 1 : 0;
+      skyProgress = still ? target : skyProgress + THREE.MathUtils.clamp(target - skyProgress, -elapsed / 3.2, elapsed / 3.2);
+      nightPhase.value = THREE.MathUtils.smoothstep(skyProgress, 0, 1);
+      plankton.visible = nightPhase.value > 0.24;
       const t = time.value;
       paintedShaftCycles.forEach(({ duration, offset }, index) => {
         const cycle = 0.5 + 0.5 * Math.cos((t / duration + offset) * Math.PI * 2);
@@ -248,8 +262,6 @@ export default function LandingOceanScene({
       camera.position.set(0, openingCameraHeight + surfaceMotion - depth * 6.13 - underwater ** 1.08 * deeperTravel
         + shallowsLift * 1.02, cameraZ);
       camera.rotation.x = openingCameraPitch + depth * 0.038 - underwater * 0.075;
-      camera.updateMatrixWorld();
-
       const wide = THREE.MathUtils.smoothstep(camera.aspect, 0.5, 1.5);
       // Keep the boat and crew at one world scale. Back the composition off only
       // when a narrow frame or short sky would cut off the bow or flag.
@@ -259,10 +271,17 @@ export default function LandingOceanScene({
       const boatDistance = Math.max(6.05, hullDistance, mastDistance);
       const boatZ = openingCameraZ - boatDistance;
       const boatX = boatDistance * lens.x * THREE.MathUtils.lerp(0.09, 0.25, wide);
-      const fore = waveHeight(boatX + 1.55 * boatScale, boatZ + 0.36 * boatScale, t);
-      const aft = waveHeight(boatX - 1.55 * boatScale, boatZ - 0.36 * boatScale, t);
-      const nearSide = waveHeight(boatX, boatZ + 0.68 * boatScale, t);
-      const farSide = waveHeight(boatX, boatZ - 0.68 * boatScale, t);
+      const surface = catchApproach < -0.29;
+      const lensAge = updateWhale(t, surface, animate, camera, lens.x, boatDistance, boatZ);
+      breachSpray.visible = breachImpact.value.z >= 0 && breachImpact.value.z < 1.8;
+      const waterHeight = (x: number, z: number) => waveHeight(x, z, t, breachImpact.value);
+      const lensZ = cameraZ - waterlineDistance;
+      camera.position.y += (waterHeight(0, lensZ) - waveHeight(0, lensZ, t)) * 0.39 * (1 - depth);
+      camera.updateMatrixWorld();
+      const fore = waterHeight(boatX + 1.55 * boatScale, boatZ + 0.36 * boatScale);
+      const aft = waterHeight(boatX - 1.55 * boatScale, boatZ - 0.36 * boatScale);
+      const nearSide = waterHeight(boatX, boatZ + 0.68 * boatScale);
+      const farSide = waterHeight(boatX, boatZ - 0.68 * boatScale);
       const support = (fore + aft + nearSide + farSide) * 0.25;
       boat.visible = scrollOffset < catchOffset;
       boat.position.set(boatX, support - 0.10 * boatScale, boatZ);
@@ -334,14 +353,9 @@ export default function LandingOceanScene({
         bell.scale.set(contraction, 1 + pulse * 0.25, contraction);
         arms.scale.set(contraction, 1 + pulse * 0.10, contraction);
       });
-      for (let i = 0; i < bubbleCount; i++) {
-        const life = (t * (0.14 + i % 4 * 0.035) + i * 0.618) % 1;
-        bubbles.positions.setXYZ(i, ((i * 0.382) % 1 - 0.35) * 12 + Math.sin(life * 6 + i) * 0.18,
-          (life - 1) * (1.5 + i % 6 * 0.49), -0.8 - i % 7 * 0.83);
-      }
-      bubbles.positions.needsUpdate = true;
       try {
         renderer.render(scene, camera);
+        lensSplash.draw(lensAge, width, height);
         show(!shaderFailed && !renderer.getContext().isContextLost());
       } catch {
         show(false);
@@ -354,9 +368,11 @@ export default function LandingOceanScene({
     }
     function syncVisibility() {
       previous = 0;
+      sampleFrames = sampleTime = slowWindows = 0;
       if (!visible || document.hidden) {
         cancelAnimationFrame(frame);
         frame = 0;
+        lensSplash.draw(-1, width, height);
       } else {
         schedule();
       }
@@ -420,7 +436,7 @@ export default function LandingOceanScene({
           uniforms: { skyPaint: { value: skyPaint }, waterPaint, waterAmbient, shaftMasks, shaftLevels,
             depthPaint: { value: depthPaint },
             viewToWorld: { value: camera.matrixWorld }, worldToBoat: { value: worldToBoat },
-            lens: { value: lens }, time },
+            lens: { value: lens }, time, nightPhase, breachImpact },
           vertexShader: oceanVertex,
           fragmentShader: oceanFragment,
           depthWrite: false,
@@ -440,6 +456,7 @@ export default function LandingOceanScene({
       active = false;
       requests.abort();
       cancelAnimationFrame(frame);
+      lensSplash.dispose();
       resizeObserver.disconnect();
       visibilityObserver.disconnect();
       window.removeEventListener("scroll", schedule);

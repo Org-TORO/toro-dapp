@@ -6,8 +6,8 @@ export function CanIllustration() {
   return (
     <div className="flex h-full w-full items-center justify-center">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/tuna_on_can.png" alt="TORO tuna illustration" loading="lazy" decoding="async"
-        className="max-h-full max-w-full object-contain" />
+      <img src="/toro-01-can.webp" alt="TORO yellowfin tuna can" loading="lazy" decoding="async"
+        width={664} height={484} className="h-auto w-auto max-h-[86%] max-w-[90%] object-contain" />
     </div>
   );
 }
