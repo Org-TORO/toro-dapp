@@ -2,28 +2,23 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { ArrowDown, ArrowUpRight, Anchor, Snowflake, Boxes, Trophy } from "lucide-react";
-import QRCode from "qrcode";
+import { easeInOut, motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { ArrowDown, ArrowUpRight, Snowflake, Trophy } from "lucide-react";
 import dynamic from "next/dynamic";
 import LazySection from "@/components/LazySection";
+import LandingOcean, { OceanLoadingScreen, useLandingOcean } from "@/components/LandingOcean";
+import LandingSkeleton, { CanIllustration } from "@/components/LandingSkeleton";
+import LandingScroll from "@/components/LandingScroll";
+import styles from "./landing-content.module.css";
 
-/* Heavy visuals split into their own chunks: three.js (hero can) loads
-   async without blocking hero copy; the expansion map (d3 + topo data)
-   loads only when scrolled near, via LazySection. */
 const Can3D = dynamic(() => import("@/components/Can3D"), {
   ssr: false,
-  loading: () => (
-    <div
-      aria-hidden
-      className="w-full h-full rounded-full bg-ocean/5 blur-2xl animate-pulse"
-    />
-  ),
+  loading: () => <LandingSkeleton />,
 });
+const mapSkeleton = <LandingSkeleton className="aspect-[1000/520] w-full rounded-2xl" />;
 const ExpansionMap = dynamic(() => import("@/components/ExpansionMap"), {
-  loading: () => (
-    <div aria-hidden className="w-full h-64 bg-white/[0.02] rounded-2xl animate-pulse" />
-  ),
+  ssr: false,
+  loading: () => mapSkeleton,
 });
 import StampButton from "@/components/StampButton";
 import { useT } from "@/src/lib/i18n";
@@ -64,53 +59,18 @@ const d = (trace: any, key: string) =>
 const shortSig = (sig: string) => `${sig.slice(0, 8)}…${sig.slice(-8)}`;
 const shortKey = (key: string) => `${key.slice(0, 6)}…${key.slice(-6)}`;
 
-/* ─── Chapter heading: ghost number + editorial title ─── */
-
-function ChapterHeading({
-  num,
-  title,
-  kicker,
-}: {
+function ChapterHeading({ id, num, title, kicker }: {
+  id: string;
   num: string;
   title: React.ReactNode;
-  kicker: string;
+  kicker?: string;
 }) {
   return (
-    <div className="relative mb-12 md:mb-16">
-      <span
-        aria-hidden
-        className="font-display italic text-[7rem] md:text-[10rem] leading-none text-white/[0.04] absolute -top-10 md:-top-16 -left-2 select-none"
-      >
-        {num}
-      </span>
-      <div className="relative">
-        <p className="font-mono-data text-xs tracking-[0.35em] uppercase text-ocean mb-3">
-          {kicker}
-        </p>
-        <h2 className="font-display text-4xl md:text-5xl lg:text-6xl font-light text-white leading-[1.05]">
-          {title}
-        </h2>
-      </div>
-    </div>
-  );
-}
-
-/* ─── Spec-sheet row: quiet label over value, no rules ─── */
-
-function SpecRow({ label, value, mono }: { label: string; value: React.ReactNode; mono?: boolean }) {
-  return (
-    <div className="py-3">
-      <p className="text-[11px] font-mono-data tracking-[0.2em] uppercase text-white/35 mb-1">
-        {label}
-      </p>
-      <p
-        className={`text-white leading-snug ${
-          mono ? "font-mono-data text-sm" : "font-display text-xl font-light"
-        }`}
-      >
-        {value}
-      </p>
-    </div>
+    <header className={styles.chapterHeading}>
+      <span aria-hidden="true" className={`${styles.chapterNumber} font-display`}>{num}</span>
+      {kicker && <p className={`${styles.chapterKicker} font-mono-data`}>{kicker}</p>}
+      <h2 id={id} className="font-display">{title}</h2>
+    </header>
   );
 }
 
@@ -123,7 +83,7 @@ function Signature({ trace, label }: { trace: any; label: string }) {
       href={explorerUrl(trace.txHash)}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex items-baseline justify-between gap-4 py-2.5"
+      className="group flex items-baseline justify-between gap-x-3 gap-y-1 py-1.5"
     >
       <span className="text-sm text-white/50 group-hover:text-white/80 transition-colors">
         {label}
@@ -138,72 +98,55 @@ function Signature({ trace, label }: { trace: any; label: string }) {
 
 /* ═══ CHAPTER 0 · THE CAN ═══ */
 
-function Hero() {
+function Hero({ loading }: { loading: boolean }) {
   const { t } = useT();
-  const ref = useRef<HTMLElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end start"],
+  const { scrollY, scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["end end", "end start"],
   });
-  const canY = useTransform(scrollYProgress, [0, 1], [0, reduceMotion ? 0 : -120]);
-  const canOpacity = useTransform(scrollYProgress, [0, 0.8], [1, reduceMotion ? 1 : 0.15]);
-  const textY = useTransform(scrollYProgress, [0, 1], [0, reduceMotion ? 0 : 60]);
-  const textOpacity = useTransform(scrollYProgress, [0, 0.5], [1, reduceMotion ? 1 : 0]);
+  const fadeStart = 0.32;
+  const fadeEnd = 0.70;
+  const opacity = useTransform(scrollYProgress, [fadeStart, fadeEnd], [1, 0], { ease: easeInOut });
+  const copyY = useTransform([scrollY, opacity], ([position, remaining]: number[]) => {
+    // Move the entire layout together so the story text never catches up with the title.
+    return remaining > 0 ? position * 0.98 - 12 * (1 - remaining) : 0;
+  });
+  const cueVisibility = useTransform(scrollYProgress, (progress) => progress >= fadeEnd ? "hidden" : "visible");
 
   return (
-    <section
-      ref={ref}
-      className="relative flex flex-col justify-center overflow-hidden"
-      style={{
-        backgroundImage: "url(/Dark_bg.png)",
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        minHeight: "100svh",
-      }}
-    >
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0a1628]/60 via-transparent to-[#0a1628] pointer-events-none" />
-
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-10 pt-28 pb-24 flex-1 flex flex-col lg:flex-row items-center gap-8 lg:gap-4">
-        {/* Story */}
-        <motion.div style={{ y: textY, opacity: textOpacity }} className="flex-1 lg:max-w-2xl">
-          <p className="font-mono-data text-xs tracking-[0.35em] uppercase text-ocean mb-6">
-            {t.landing.hero.kicker(STORY_LOT_CODE)}
-          </p>
-          <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl xl:text-[5.2rem] font-light text-white leading-[1.02] mb-8">
-            {t.landing.hero.line1}
-            <br />
-            <em className="italic text-ocean">{t.landing.hero.em}</em>{" "}
-            {t.landing.hero.line2}
-          </h1>
-          <p className="text-lg text-white/55 max-w-md leading-relaxed mb-4">
-            {t.landing.hero.body(d(source, "Region").toString())}
-          </p>
-        </motion.div>
-
-        {/* The can */}
-        <motion.div
-          style={{ y: canY, opacity: canOpacity }}
-          className="flex-shrink-0 w-full max-w-[320px] sm:max-w-[400px] lg:max-w-[460px] h-[380px] sm:h-[460px] lg:h-[560px] relative"
-        >
-          <div className="absolute inset-0 bg-ocean/10 blur-3xl rounded-full scale-75" />
-          <Can3D />
-        </motion.div>
-      </div>
-
-      {/* Scroll cue */}
+    <section ref={heroRef} data-landing-center="start" className="relative min-h-svh">
       <motion.div
-        style={{ opacity: textOpacity }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 z-10"
+        className={styles.heroLayout}
+        data-loading={loading}
+        style={reduceMotion ? undefined : { opacity, y: copyY }}
       >
-        <span className="font-mono-data text-[11px] tracking-[0.3em] uppercase text-white/35">
-          {t.landing.hero.scrollCue}
-        </span>
+        <div>
+          <h1 className={`${styles.heroTitle} font-display`}>
+            <span>{t.landing.hero.line1}</span>{" "}
+            <span>
+              <em className={styles.heroEmphasis}>{t.landing.hero.em}</em>{" "}
+              {t.landing.hero.line2}
+            </span>
+          </h1>
+        </div>
+
         <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+          className={styles.heroFooter}
+          style={reduceMotion ? undefined : { visibility: cueVisibility }}
         >
-          <ArrowDown className="w-4 h-4 text-ocean" />
+          <div className={styles.heroDetails}>
+            <p>{t.landing.hero.body(d(source, "Region").toString())}</p>
+            <p className={`${styles.heroLot} font-mono-data`}>
+              <span>{t.landing.hero.lotLabel} {STORY_LOT_CODE}</span>
+              <span>Solana Devnet</span>
+            </p>
+          </div>
+          <a href="#catch" className={`${styles.heroDive} font-mono-data`}>
+            <ArrowDown aria-hidden="true" size={16} />
+            {t.landing.hero.scrollCue}
+          </a>
         </motion.div>
       </motion.div>
     </section>
@@ -214,97 +157,44 @@ function Hero() {
 
 function TheCatch() {
   const { t } = useT();
+  const { titleA, titleB, body, sigLabel, manifest, spec } = t.landing.catchChapter;
+  const weight = d(source, "Catch Weight (kg)");
+  const fields = [
+    { label: spec.species, value: d(source, "Fish Species"), featured: true },
+    { label: spec.weight, value: weight === "." ? weight : `${weight} kg`, featured: true },
+    { label: spec.method, value: d(source, "Fishing Method") },
+    { label: spec.date, value: d(source, "Catch Date") },
+    { label: spec.region, value: d(source, "Region") },
+    { label: spec.area, value: d(source, "Catch Area") },
+    { label: spec.sourceType, value: d(source, "Source Type") },
+    { label: spec.foodSafety, value: d(source, "HACCP Certified") },
+  ];
+
   return (
-    <section className="relative px-6 md:px-10 py-28 md:py-40 overflow-hidden bg-gradient-to-b from-[#0a1628] via-[#081226] to-[#0a1628]">
-      {/* Light rays from the surface */}
-      <div aria-hidden className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div
-          className="absolute -top-1/4 left-[15%] w-40 h-[120%] rotate-12 opacity-[0.05]"
-          style={{
-            background: "linear-gradient(to bottom, #7cc4ff, transparent 70%)",
-            filter: "blur(24px)",
-          }}
-        />
-        <div
-          className="absolute -top-1/4 left-[45%] w-64 h-[120%] rotate-6 opacity-[0.04]"
-          style={{
-            background: "linear-gradient(to bottom, #7cc4ff, transparent 70%)",
-            filter: "blur(32px)",
-          }}
-        />
-        <div
-          className="absolute -top-1/4 left-[75%] w-32 h-[120%] rotate-18 opacity-[0.05]"
-          style={{
-            background: "linear-gradient(to bottom, #7cc4ff, transparent 70%)",
-            filter: "blur(20px)",
-          }}
-        />
-      </div>
+    <section id="catch" aria-labelledby="catch-title" className={styles.chapterSection}>
+      <div data-landing-center className={`${styles.chapterContent} ${styles.chapterSplit}`}>
+        <div className={styles.chapterStack}>
+          <ChapterHeading id="catch-title" num="01" kicker={t.landing.catchChapter.kicker}
+            title={<>{titleA}<br /><em>{titleB}</em></>} />
+          <p className={styles.chapterBody}>{body}</p>
+        </div>
 
-      <div className="relative z-10 max-w-6xl mx-auto">
-        <ChapterHeading
-          num="01"
-          kicker={t.landing.catchChapter.kicker(d(source, "Region").toString())}
-          title={
-            <>
-              {t.landing.catchChapter.titleA}
-              <br />
-              <em className="italic text-ocean">{t.landing.catchChapter.titleB}</em>
-            </>
-          }
-        />
-
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-16 items-start">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.7 }}
-            className="lg:col-span-2"
-          >
-            <p className="text-white/55 text-lg leading-relaxed mb-8">
-              {t.landing.catchChapter.body(
-                d(source, "Fish Species").toString().toLowerCase(),
-                d(source, "Catch Weight (kg)").toString(),
-                d(source, "Catch Area").toString()
-              )}
-            </p>
-            <p className="font-display text-3xl md:text-4xl font-light text-white italic leading-snug">
-              “{t.landing.catchChapter.quote(d(source, "Catch Weight (kg)").toString(), d(source, "Catch Date").toString())}{" "}
-              <span className="text-gold not-italic font-mono-data text-2xl align-middle">
-                {d(source, "HACCP Certified")}
-              </span>
-              ”
-            </p>
-            <div className="mt-8">
-              <Signature trace={source} label={t.landing.catchChapter.sigLabel} />
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.7, delay: 0.15 }}
-            className="lg:col-span-3"
-          >
-            <div className="flex items-center gap-3 mb-4">
-              <Anchor className="w-4 h-4 text-ocean" />
-              <span className="font-mono-data text-xs tracking-[0.25em] uppercase text-white/40">
-                {t.landing.catchChapter.manifest(batch?.batchId ?? STORY_LOT_CODE)}
-              </span>
-            </div>
-            <div className="border-t border-white/10">
-              <SpecRow label={t.landing.catchChapter.spec.species} value={d(source, "Fish Species")} />
-              <SpecRow label={t.landing.catchChapter.spec.method} value={d(source, "Fishing Method")} />
-              <SpecRow label={t.landing.catchChapter.spec.region} value={d(source, "Region")} />
-              <SpecRow label={t.landing.catchChapter.spec.area} value={d(source, "Catch Area")} />
-              <SpecRow label={t.landing.catchChapter.spec.date} value={d(source, "Catch Date")} />
-              <SpecRow label={t.landing.catchChapter.spec.weight} value={<>{d(source, "Catch Weight (kg)")} kg</>} />
-              <SpecRow label={t.landing.catchChapter.spec.sourceType} value={d(source, "Source Type")} />
-              <SpecRow label={t.landing.catchChapter.spec.foodSafety} value={d(source, "HACCP Certified")} mono />
-            </div>
-          </motion.div>
+        <div className={styles.chapterPanel}>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pb-2">
+            <h3 className="font-display text-lg font-medium">{manifest}</h3>
+            <p className={`${styles.catchAccent} font-mono-data text-xs`}>{batch?.batchId ?? STORY_LOT_CODE}</p>
+          </div>
+          <dl className={styles.catchFacts}>
+            {fields.map(({ label, value, featured }) => (
+              <div key={label} className={featured ? styles.catchFeatured : "min-w-0"}>
+                <dt className={`${styles.catchAccent} text-xs font-medium`}>{label}</dt>
+                <dd className={featured ? "font-display" : undefined}>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className={styles.catchSignature}>
+            <Signature trace={source} label={sigLabel} />
+          </div>
         </div>
       </div>
     </section>
@@ -315,80 +205,93 @@ function TheCatch() {
 
 function TheFactory() {
   const { t } = useT();
+  const contentRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(contentRef, { amount: 0.5 });
+  const [videoLoaded, setVideoLoaded] = useState(false);
+  const { title, location, input, output, record, spec, body, sigLabel, videoCaption } = t.landing.factoryChapter;
+  const demoVideoId = "qQQoK-IuPGw";
+  const inputWeight = d(manufacturing, "Input Weight (kg)");
+  const wastage = d(manufacturing, "Wastage (kg)");
+  const fields = [
+    [spec.factory, d(manufacturing, "Factory Name")],
+    [spec.storedAt, d(inventory, "Inventory Location")],
+    [spec.received, d(inventory, "Inventory Received")],
+    [spec.productionDate, d(manufacturing, "Production Date")],
+    [spec.packagingDate, d(manufacturing, "Packaging Date")],
+    [spec.wastage, wastage === "…" ? wastage : `${wastage} kg`],
+  ];
+
   return (
-    <section className="relative px-6 md:px-10 py-28 md:py-40 bg-[#0a1628] overflow-hidden">
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute bottom-0 right-0 w-[32rem] h-72 bg-ocean/5 rounded-full blur-3xl" />
-      </div>
+    <section id="factory" aria-labelledby="factory-title" className={styles.chapterSection}>
+      <div
+        ref={contentRef}
+        data-landing-center
+        data-idle={inView}
+        className={`${styles.chapterContent} ${styles.factoryContent}`}
+      >
+        <div className={styles.factoryIntro}>
+          <div className={styles.factoryHeading}>
+            <ChapterHeading id="factory-title" num="02" title={title} />
+            <p>{location}</p>
+          </div>
 
-      <div className="relative z-10 max-w-6xl mx-auto">
-        <ChapterHeading
-          num="02"
-          kicker={t.landing.factoryChapter.kicker}
-          title={
-            <>
-              {t.landing.factoryChapter.titleA(d(manufacturing, "Input Weight (kg)").toString())}
-              <br />
-              <em className="italic text-gold">{t.landing.factoryChapter.titleB(lot?.totalCans?.toLocaleString("en-US") ?? "")}</em>
-            </>
-          }
-        />
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          {/* Spec sheet */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.7 }}
-          >
-            <div className="flex items-center gap-3 mb-4">
-              <Boxes className="w-4 h-4 text-gold" />
-              <span className="font-mono-data text-xs tracking-[0.25em] uppercase text-white/40">
-                {t.landing.factoryChapter.record}
-              </span>
-            </div>
-            <div className="border-t border-white/10">
-              <SpecRow label={t.landing.factoryChapter.spec.factory} value={d(manufacturing, "Factory Name")} />
-              <SpecRow label={t.landing.factoryChapter.spec.received} value={d(inventory, "Inventory Received")} />
-              <SpecRow label={t.landing.factoryChapter.spec.storedAt} value={d(inventory, "Inventory Location")} />
-              <SpecRow label={t.landing.factoryChapter.spec.productionDate} value={d(manufacturing, "Production Date")} />
-              <SpecRow label={t.landing.factoryChapter.spec.packagingDate} value={d(manufacturing, "Packaging Date")} />
-              <SpecRow label={t.landing.factoryChapter.spec.wastage} value={<>{d(manufacturing, "Wastage (kg)")} kg</>} />
-            </div>
-            <p className="text-white/45 text-sm leading-relaxed mt-8">
-              {t.landing.factoryChapter.body}
-            </p>
-            <div className="mt-4">
-              <Signature trace={manufacturing} label={t.landing.factoryChapter.sigLabel} />
-            </div>
-          </motion.div>
-
-          {/* Facility footage */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.7, delay: 0.15 }}
-            className="flex justify-center"
-          >
-            <div className="relative w-[280px] sm:w-[300px]">
-              <div className="relative rounded-[2.2rem] border border-white/12 bg-[#0c1f3a] p-2 shadow-2xl shadow-black/50">
-                <div className="relative rounded-[1.8rem] overflow-hidden bg-black aspect-[9/19.5]">
-                  <iframe
-                    src="https://www.youtube-nocookie.com/embed/qQQoK-IuPGw?rel=0"
-                    title="TORO field app demo"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                    className="absolute inset-0 w-full h-full"
-                  />
-                </div>
+          <div className={styles.factoryLead}>
+            <p className={styles.chapterBody}>{body}</p>
+            <dl className={styles.factoryYield}>
+              <div>
+                <dt>{output}</dt>
+                <dd className="font-display text-gold">{lot?.totalCans?.toLocaleString("en-US") ?? "."}</dd>
               </div>
-              <p className="font-mono-data text-[11px] tracking-[0.2em] uppercase text-white/30 text-center mt-4">
-                {t.landing.factoryChapter.videoCaption}
-              </p>
+              <div>
+                <dt>{input}</dt>
+                <dd className="font-display">{inputWeight === "." ? inputWeight : `${inputWeight} kg`}</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <figure className={styles.factoryMedia}>
+          <div className={styles.factoryPhone}>
+            <div className={styles.factoryVideo}>
+              {!videoLoaded && <LandingSkeleton className="h-full w-full" />}
+              <LazySection minHeight={0} rootMargin="300px" className="absolute inset-0">
+                <iframe
+                  src={`https://www.youtube-nocookie.com/embed/${demoVideoId}?rel=0`}
+                  title={videoCaption}
+                  onLoad={() => setVideoLoaded(true)}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                  className={`${styles.factoryPlayer} ${videoLoaded ? "" : "opacity-0"}`}
+                />
+              </LazySection>
             </div>
-          </motion.div>
+          </div>
+          <figcaption>
+            <a
+              href={`https://www.youtube.com/watch?v=${demoVideoId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.factoryDemoLink}
+            >
+              {videoCaption}
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          </figcaption>
+        </figure>
+
+        <div className={styles.factoryRecord}>
+          <h3 className="font-display">{record}</h3>
+          <dl className={styles.factoryFacts}>
+            {fields.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className={styles.factorySignature}>
+            <Signature trace={manufacturing} label={sigLabel} />
+          </div>
         </div>
       </div>
     </section>
@@ -407,75 +310,45 @@ function TheProof() {
     { trace: distribution, label: t.landing.proofChapter.sigLabels.shipment },
   ];
 
+  const { kicker, titleA, titleB, body, spec, receiptTitle, meta } = t.landing.proofChapter;
+  const temperature = d(warehouse, "Storage Temp (°C)");
+  const facts: [string, React.ReactNode][] = [
+    [spec.warehouse, d(warehouse, "Warehouse Name")],
+    [spec.temp, <span className="inline-flex items-center gap-2"><Snowflake aria-hidden="true" className="size-3.5 text-ocean" />{temperature === "." ? temperature : `${temperature}°C`}</span>],
+    [spec.stored, `${d(warehouse, "Storage Start")} → ${d(warehouse, "Storage End")}`],
+    [spec.shipment, d(distribution, "Shipment Code")],
+    [spec.sailed, `${d(distribution, "Departure Date")} → ${d(distribution, "Arrival Date")}`],
+  ];
+  const receiptMeta = [
+    [meta.recorder, shortKey(source?.recorder ?? "")],
+    [meta.program, shortKey(PROGRAM_ID)],
+    [meta.cluster, "devnet"],
+  ];
+
   return (
-    <section className="relative px-6 md:px-10 py-28 md:py-40 bg-gradient-to-b from-[#0a1628] via-[#0d1c33] to-[#0a1628] overflow-hidden">
-      <div className="relative z-10 max-w-6xl mx-auto">
-        <ChapterHeading
-          num="03"
-          kicker={t.landing.proofChapter.kicker}
-          title={
-            <>
-              {t.landing.proofChapter.titleA}
-              <br />
-              <em className="italic text-ocean">{t.landing.proofChapter.titleB}</em>
-            </>
-          }
-        />
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.7 }}
-          >
-            <p className="text-white/55 text-lg leading-relaxed mb-10">
-              {t.landing.proofChapter.body(
-                d(warehouse, "Warehouse Name").toString(),
-                d(warehouse, "Storage Temp (°C)").toString(),
-                d(distribution, "Shipment Code").toString()
-              )}
-            </p>
-
-            <div className="border-t border-white/10">
-              <SpecRow label={t.landing.proofChapter.spec.warehouse} value={d(warehouse, "Warehouse Name")} />
-              <SpecRow
-                label={t.landing.proofChapter.spec.temp}
-                value={<span className="inline-flex items-center gap-2"><Snowflake className="w-3.5 h-3.5 text-ocean" />{d(warehouse, "Storage Temp (°C)")}°C</span>}
-              />
-              <SpecRow label={t.landing.proofChapter.spec.stored} value={`${d(warehouse, "Storage Start")} → ${d(warehouse, "Storage End")}`} />
-              <SpecRow label={t.landing.proofChapter.spec.shipment} value={d(distribution, "Shipment Code")} />
-              <SpecRow label={t.landing.proofChapter.spec.sailed} value={`${d(distribution, "Departure Date")} → ${d(distribution, "Arrival Date")}`} />
-            </div>
-          </motion.div>
-
-          {/* The receipt */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.7, delay: 0.15 }}
-            className="bg-black/30 border border-white/10 p-6 md:p-8"
-          >
-            <div className="flex items-center justify-between mb-2">
-              <span className="font-mono-data text-xs tracking-[0.25em] uppercase text-white/40">
-                {t.landing.proofChapter.receiptLabel}
-              </span>
-            </div>
-            <p className="font-display text-2xl font-light text-white mb-6">
-              {t.landing.proofChapter.receiptTitle}
-            </p>
-            <div className="border-t border-white/10">
-              {signatures.map((s) => (
-                <Signature key={s.label} trace={s.trace} label={s.label} />
-              ))}
-            </div>
-            <div className="mt-6 pt-4 border-t border-white/10 font-mono-data text-[11px] text-white/30 space-y-1.5">
-              <p>{t.landing.proofChapter.meta.recorder} · {shortKey(source?.recorder ?? "")}</p>
-              <p>{t.landing.proofChapter.meta.program} · {shortKey(PROGRAM_ID)}</p>
-              <p>{t.landing.proofChapter.meta.cluster} · devnet</p>
-            </div>
-          </motion.div>
+    <section id="proof" aria-labelledby="proof-title" className={styles.chapterSection}>
+      <div data-landing-center className={`${styles.chapterContent} ${styles.chapterSplit}`}>
+        <div className={styles.chapterStack}>
+          <ChapterHeading id="proof-title" num="03" kicker={kicker} title={<>{titleA}<br /><em>{titleB}</em></>} />
+          <p className={styles.chapterBody}>
+            {body(d(warehouse, "Warehouse Name").toString(), temperature.toString(), d(distribution, "Shipment Code").toString())}
+          </p>
+          <dl className={styles.proofFacts}>
+            {facts.map(([label, value]) => (
+              <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+            ))}
+          </dl>
+        </div>
+        <div className={styles.chapterPanel}>
+          <h3 className="mb-2 font-display text-xl text-white">{receiptTitle}</h3>
+          <div className="divide-y divide-white/10 border-y border-white/10">
+            {signatures.map((s) => <Signature key={s.label} trace={s.trace} label={s.label} />)}
+          </div>
+          <dl className={`${styles.receiptMeta} font-mono-data`}>
+            {receiptMeta.map(([label, value]) => (
+              <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+            ))}
+          </dl>
         </div>
       </div>
     </section>
@@ -484,71 +357,82 @@ function TheProof() {
 
 /* ═══ CHAPTER 4 · YOUR TURN ═══ */
 
-function YourTurn({ onTraceClick }: { onTraceClick: () => void }) {
-  const { t } = useT();
-  const [qr, setQr] = useState("");
+const qrSkeleton = <LandingSkeleton className={styles.traceQr} />;
+
+function TraceQr() {
+  const [qr, setQr] = useState<string | null>(null);
 
   useEffect(() => {
-    QRCode.toDataURL(TRACE_URL, {
-      width: 220,
-      margin: 1,
-      color: { dark: "#0a1628", light: "#ffffff" },
-    })
-      .then(setQr)
-      .catch(() => setQr(""));
+    let active = true;
+    void import("qrcode")
+      .then(({ default: QRCode }) => QRCode.toDataURL(TRACE_URL, {
+        width: 220,
+        margin: 1,
+        color: { dark: "#0a1628", light: "#ffffff" },
+      }))
+      .then((url) => { if (active) setQr(url); })
+      .catch(() => { if (active) setQr(""); });
+    return () => { active = false; };
   }, []);
 
+  if (qr === null) return qrSkeleton;
+  if (!qr) return null;
+
   return (
-    <section className="relative px-6 md:px-10 py-28 md:py-40 bg-[#0a1628] overflow-hidden">
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[42rem] h-80 bg-ocean/[0.07] rounded-full blur-[120px]" />
-      </div>
+    <motion.div
+      initial={{ opacity: 0, scale: 0.9 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.6 }}
+      className={`${styles.traceQr} rounded-2xl bg-white p-2`}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={qr} alt={`Trace ${STORY_LOT_CODE}`} className="size-full" />
+    </motion.div>
+  );
+}
 
-      <div className="relative z-10 max-w-4xl mx-auto text-center">
-        <p className="font-mono-data text-xs tracking-[0.35em] uppercase text-ocean mb-6">
-          {t.landing.yourTurn.kicker}
-        </p>
-        <h2 className="font-display text-4xl md:text-6xl font-light text-white leading-[1.05] mb-6">
-          {t.landing.yourTurn.titleA} <em className="italic text-gold">{t.landing.yourTurn.titleEm}</em>
-          <br />
-          {t.landing.yourTurn.titleB}
-        </h2>
-        <p className="text-white/50 text-lg max-w-xl mx-auto leading-relaxed mb-12">
-          {t.landing.yourTurn.body}
-        </p>
+function YourTurn({ onTraceClick, oceanMode }: {
+  onTraceClick: () => void;
+  oceanMode: "loading" | "lite" | "full";
+}) {
+  const { t } = useT();
+  return (
+    <section id="your-turn" aria-labelledby="your-turn-title" className={styles.chapterSection}>
+      <div data-landing-center className={`${styles.chapterContent} ${styles.chapterSplit}`}>
+        <div className={styles.chapterStack}>
+          <ChapterHeading id="your-turn-title" num="04" kicker={t.landing.yourTurn.kicker}
+            title={<>{t.landing.yourTurn.titleA} <em className={styles.goldEmphasis}>{t.landing.yourTurn.titleEm}</em> {t.landing.yourTurn.titleB}</>} />
+          <p className={styles.chapterBody}>{t.landing.yourTurn.body}</p>
+          <div className={styles.traceActions}>
+            <LazySection minHeight={0} fallback={qrSkeleton}>
+              <TraceQr />
+            </LazySection>
 
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-10">
-          {qr && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="bg-white p-3 rounded-2xl shadow-2xl shadow-black/50"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={qr} alt={`Trace ${STORY_LOT_CODE}`} className="w-40 h-40" />
-            </motion.div>
-          )}
-
-          <div className="flex flex-col items-center sm:items-start gap-4">
-            <button
-              onClick={onTraceClick}
-              className="px-8 py-4 rounded-xl bg-ocean text-white font-semibold hover:bg-ocean/80 transition-all shadow-lg shadow-ocean/25"
-            >
-              {t.landing.yourTurn.cta(STORY_LOT_CODE)}
-            </button>
-            <a
-              href={PROGRAM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-mono-data text-xs text-white/40 hover:text-ocean transition-colors inline-flex items-center gap-1.5"
-            >
-              {t.landing.yourTurn.solscan}
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
+            <div className="flex flex-col items-start gap-3">
+              <button
+                onClick={onTraceClick}
+                className="rounded-xl bg-ocean px-4 py-2.5 font-semibold text-white transition-colors hover:bg-ocean/80"
+              >
+                {t.landing.yourTurn.cta(STORY_LOT_CODE)}
+              </button>
+              <a
+                href={PROGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono-data text-xs text-white/75 hover:text-ocean transition-colors inline-flex items-center gap-1.5"
+              >
+                {t.landing.yourTurn.solscan}
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+            </div>
           </div>
         </div>
+        <LazySection minHeight={0} className={styles.traceCan} fallback={<LandingSkeleton />}>
+          {oceanMode === "loading" && <LandingSkeleton />}
+          {oceanMode === "lite" && <CanIllustration />}
+          {oceanMode === "full" && <Can3D traceUrl={TRACE_URL} />}
+        </LazySection>
       </div>
     </section>
   );
@@ -642,23 +526,21 @@ function Voyage() {
   return (
     <section
       ref={ref}
-      className="relative px-6 md:px-10 py-28 md:py-40 bg-[#081222] overflow-hidden"
+      id="voyage"
+      aria-labelledby="voyage-title"
+      className={styles.chapterSection}
     >
       {/* water ambience */}
       <div aria-hidden className="absolute inset-0 pointer-events-none">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[50rem] h-64 bg-ocean/[0.06] rounded-full blur-[120px]" />
       </div>
 
-      <div className="relative z-10 max-w-6xl mx-auto">
-        <p className="font-mono-data text-xs tracking-[0.35em] uppercase text-ocean mb-4 text-center">
-          {t.landing.voyage.kicker}
-        </p>
-        <h2 className="font-display text-4xl md:text-6xl font-light text-white text-center leading-[1.05] mb-16 md:mb-10">
-          {t.landing.voyage.titleA} <em className="italic text-gold">{t.landing.voyage.titleEm}</em>
-        </h2>
+      <div data-landing-center className={`${styles.chapterContent} ${styles.chapterStack}`}>
+        <ChapterHeading id="voyage-title" num="05" kicker={t.landing.voyage.kicker}
+          title={<>{t.landing.voyage.titleA} <em className={styles.goldEmphasis}>{t.landing.voyage.titleEm}</em></>} />
 
         {/* The chart */}
-        <div ref={chartRef} className="relative w-full" style={{ aspectRatio: "1200 / 400" }}>
+        <div ref={chartRef} className={styles.voyageChart}>
           <svg
             viewBox="0 0 1200 400"
             className="absolute inset-0 w-full h-full"
@@ -793,8 +675,7 @@ function Voyage() {
           </motion.div>
         </div>
 
-        {/* Phase cards: snap-scroll row on phones, 5 columns on desktop */}
-          <div className="flex md:grid md:grid-cols-5 gap-4 md:gap-4 mt-10 md:mt-16 overflow-x-auto md:overflow-visible snap-x snap-mandatory md:snap-none pb-4 md:pb-0 -mx-6 px-6 md:mx-0 md:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className={styles.voyagePhases}>
           {phases.map((p, i) => (
             <motion.div
               key={p.n}
@@ -802,11 +683,11 @@ function Voyage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ delay: i * 0.1, duration: 0.6 }}
-              className="relative min-w-[240px] sm:min-w-[280px] md:min-w-0 snap-center shrink-0 md:shrink"
+              className="relative min-w-0 border-t border-white/15 pt-2"
             >
               <span
                 aria-hidden
-                className={`font-display italic text-6xl leading-none absolute -top-8 left-0 select-none ${
+                className={`font-display italic text-4xl leading-none absolute top-1 right-0 select-none ${
                   p.status === "active"
                     ? "text-ocean/30"
                     : p.status === "done"
@@ -816,7 +697,7 @@ function Voyage() {
               >
                 {p.n}
               </span>
-              <div className="relative pt-8">
+              <div className="relative">
                 <p
                   className={`font-semibold text-sm mb-1 ${
                     p.status === "active" ? "text-white" : p.status === "done" ? "text-white/85" : "text-white/40"
@@ -824,7 +705,7 @@ function Voyage() {
                 >
                   {p.title}
                 </p>
-                <p className="font-mono-data text-[11px] text-white/30 mb-3">{p.dates}</p>
+                <p className="font-mono-data text-[11px] text-white/65 mb-1">{p.dates}</p>
                 <p
                   className={`font-mono-data text-[11px] tracking-[0.2em] uppercase ${
                     p.status === "done"
@@ -855,34 +736,17 @@ function Voyage() {
 function Expansion() {
   const { t } = useT();
   return (
-    <section className="relative px-6 md:px-10 py-28 md:py-40 bg-[#08101f] overflow-hidden border-t border-white/[0.06]">
-      <div className="relative z-10 max-w-6xl mx-auto">
-        <div className="text-center max-w-2xl mx-auto mb-14 md:mb-10">
-          <p className="font-mono-data text-xs tracking-[0.35em] uppercase text-ocean mb-4">
-            {t.landing.expansion.kicker}
-          </p>
-          <h2 className="font-display text-4xl md:text-6xl font-light text-white leading-[1.05] mb-6">
-            {t.landing.expansion.titleA} <em className="italic text-gold">{t.landing.expansion.titleEm}</em>
-          </h2>
-          <p className="text-white/50 text-lg leading-relaxed">
-            {t.landing.expansion.body}
-          </p>
+    <section id="expansion" aria-labelledby="expansion-title" className={styles.chapterSection}>
+      <div data-landing-center className={`${styles.chapterContent} ${styles.chapterSplit}`}>
+        <div className={styles.chapterStack}>
+          <ChapterHeading id="expansion-title" num="06" kicker={t.landing.expansion.kicker}
+            title={<>{t.landing.expansion.titleA} <em className={styles.goldEmphasis}>{t.landing.expansion.titleEm}</em></>} />
+          <p className={styles.chapterBody}>{t.landing.expansion.body}</p>
+          <div><StampButton href="/contact">{t.landing.expansion.cta}</StampButton></div>
         </div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.8 }}
-        >
-          <LazySection minHeight={420}>
-            <ExpansionMap />
-          </LazySection>
-        </motion.div>
-
-        <div className="text-center mt-10">
-          <StampButton href="/contact">{t.landing.expansion.cta}</StampButton>
-        </div>
+        <LazySection minHeight={0} className={styles.expansionMap} fallback={mapSkeleton}>
+          <ExpansionMap />
+        </LazySection>
       </div>
     </section>
   );
@@ -901,29 +765,26 @@ const partners = [
 function PartnerStrip() {
   const { t } = useT();
   return (
-    <div>
-      <p className="font-mono-data text-[11px] tracking-[0.3em] uppercase text-white/30 text-center mb-10">
+    <div className={styles.partnerStrip}>
+      <p className="font-mono-data text-[11px] tracking-[0.3em] uppercase text-white/65 mb-2">
         {t.landing.epilogue.partnersLabel}
       </p>
       <div
-        className="overflow-hidden"
-        style={{
-          maskImage: "linear-gradient(to right, transparent, black 15%, black 85%, transparent)",
-          WebkitMaskImage:
-            "linear-gradient(to right, transparent, black 15%, black 85%, transparent)",
-        }}
+        className={styles.partnerWindow}
       >
-        <div className="flex w-max animate-scroll" style={{ animationDuration: "40s" }}>
+        <div className={`${styles.partnerTrack} motion-safe:animate-scroll`} style={{ animationDuration: "40s" }}>
           {[0, 1].map((copy) => (
-            <div key={copy} className="flex gap-14 md:gap-20 pr-14 md:pr-20" aria-hidden={copy === 1}>
+            <div key={copy} className={styles.partnerSet} aria-hidden={copy === 1}>
               {partners.map((logo, i) => (
-                <div key={`${copy}-${i}`} className="flex-shrink-0 h-9 md:h-11 flex items-center">
+                <div key={`${copy}-${i}`} className={styles.partnerLogo}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={logo}
                     alt=""
+                    loading="lazy"
+                    decoding="async"
                     draggable={false}
-                    className="h-full w-auto max-w-[140px] object-contain opacity-50 hover:opacity-100 transition-opacity duration-300"
+                    className="h-full max-w-full object-contain opacity-65 hover:opacity-100 transition-opacity duration-300"
                   />
                 </div>
               ))}
@@ -950,17 +811,18 @@ const AWARD_COLORS = ["text-gold", "text-gold", "text-gold"];
 function Epilogue() {
   const { t } = useT();
   return (
-    <section className="relative px-6 md:px-10 py-20 bg-[#081222] border-t border-white/[0.06]">
-      <div className="max-w-6xl mx-auto">
+    <section id="epilogue" aria-labelledby="epilogue-title" className={styles.chapterSection}>
+      <div data-landing-center className={`${styles.chapterContent} ${styles.chapterStack}`}>
+        <ChapterHeading id="epilogue-title" num="07" title={t.landing.epilogue.title} />
         <PartnerStrip />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mt-20 pt-14 border-t border-white/[0.06]">
+        <div className={`${styles.chapterSplit} ${styles.chapterPanel}`}>
           {/* Recognition */}
           <div>
-            <p className="font-mono-data text-[11px] tracking-[0.3em] uppercase text-white/30 mb-5">
+            <p className="font-mono-data text-[11px] tracking-[0.3em] uppercase text-white/65 mb-2">
               {t.landing.epilogue.recognitionLabel}
             </p>
-            <div className="space-y-4">
+            <div className="space-y-2">
               {t.landing.epilogue.recognition.map((award, i) => {
                 const Icon = AWARD_ICONS[i];
                 return (
@@ -968,7 +830,7 @@ function Epilogue() {
                     <Icon className={`w-4 h-4 mt-1 flex-shrink-0 ${AWARD_COLORS[i]}`} />
                     <div>
                       <p className="text-white font-medium text-sm">{award.title}</p>
-                      <p className="text-white/35 text-xs mt-0.5">{award.sub}</p>
+                      <p className="text-white/65 text-xs mt-0.5">{award.sub}</p>
                     </div>
                   </div>
                 );
@@ -978,15 +840,16 @@ function Epilogue() {
 
           {/* Team */}
           <div>
-            <p className="font-mono-data text-[11px] tracking-[0.3em] uppercase text-white/30 mb-5">
+            <p className="font-mono-data text-[11px] tracking-[0.3em] uppercase text-white/65 mb-2">
               {t.landing.epilogue.crewLabel}
             </p>
-            <div className="flex flex-wrap gap-5">
+            <div className="grid grid-cols-4 gap-2">
               {team.map((member) => (
                 <div key={member.name} className="flex flex-col items-center gap-2">
-                  <div className="w-14 h-14 rounded-full border border-white/10 overflow-hidden bg-surface">
+                  <div className="size-11 sm:size-14 rounded-full border border-white/10 overflow-hidden bg-surface">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={member.image} alt={member.name} className="w-full h-full object-cover scale-125" />
+                    <img src={member.image} alt={member.name} loading="lazy" decoding="async"
+                      className="w-full h-full object-cover scale-125" />
                   </div>
                   {member.twitter ? (
                     <a
@@ -1014,21 +877,26 @@ function Epilogue() {
 
 export default function LandingPage() {
   const router = useRouter();
+  const { state, onReady } = useLandingOcean();
 
   const handleTraceClick = () => {
     router.push(`/explorer/${STORY_LOT_CODE}`);
   };
 
   return (
-    <div className="flex flex-col min-h-full">
-      <Hero />
-      <TheCatch />
-      <TheFactory />
-      <TheProof />
-      <YourTurn onTraceClick={handleTraceClick} />
-      <Voyage />
-      <Expansion />
-      <Epilogue />
-    </div>
+    <>
+      {state.mode === "loading" && <OceanLoadingScreen />}
+      <LandingScroll>
+        <LandingOcean state={state} onReady={onReady} />
+        <Hero loading={state.mode === "loading"} />
+        <TheCatch />
+        <TheFactory />
+        <TheProof />
+        <YourTurn onTraceClick={handleTraceClick} oceanMode={state.mode} />
+        <Voyage />
+        <Expansion />
+        <Epilogue />
+      </LandingScroll>
+    </>
   );
 }

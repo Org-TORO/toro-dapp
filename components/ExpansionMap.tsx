@@ -33,7 +33,7 @@ const HOME_PORT: Port = {
   id: "home",
   coords: [109.22, 13.78], // Quy Nhơn
   label: "QUY NHƠN",
-  sub: "VIETNAM · HOME PORT",
+  sub: "VIETNAM / HOME PORT",
   anchor: "end",
   dx: -12,
   dy: -6,

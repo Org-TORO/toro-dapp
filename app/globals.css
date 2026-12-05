@@ -25,6 +25,20 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+html:has(.landing-scroll) {
+  scrollbar-width: none;
+}
+
+html:has(.landing-scroll)::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing-scroll) {
+    scroll-behavior: smooth;
+  }
+}
+
 /* ─── Editorial type (loaded via <link> in layout.tsx) ─── */
 .font-display {
   font-family: 'Fraunces', Georgia, 'Times New Roman', serif;

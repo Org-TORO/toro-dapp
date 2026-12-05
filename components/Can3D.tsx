@@ -1,333 +1,211 @@
 "use client";
 
-import { useRef, useMemo, useState, useEffect, Suspense } from "react";
+import { useEffect, useMemo, useRef, useState, Suspense } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { OrbitControls, Environment } from "@react-three/drei";
+import { Environment, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import QRCode from "qrcode";
+import LandingSkeleton, { CanIllustration } from "./LandingSkeleton";
 
-const CAN_RADIUS = 1.1;
-const CAN_HEIGHT = 0.9;
-const RIM_TUBE = 0.04;
-const LABEL_HEIGHT = 0.65;
-const TEX_W = 4096;
-const TEX_H = 384;
+const radius = 1.03;
+const segments = 96;
 
-/* ─── Generate real QR code ─── */
-async function generateQRCanvas(url: string): Promise<HTMLCanvasElement> {
-  const qrCanvas = document.createElement("canvas");
-  await QRCode.toCanvas(qrCanvas, url, {
-    width: 384,
-    margin: 0,
-    color: {
-      dark: "#000000",
-      light: "#d0d0d0", // Match the metallic can color
-    },
-  });
-  return qrCanvas;
-}
+async function makeLabel(traceUrl: string) {
+  const art = new Image();
+  art.src = "/tuna_on_can.png";
+  const qr = document.createElement("canvas");
+  await Promise.all([art.decode(), QRCode.toCanvas(qr, traceUrl, { width: 256, margin: 3 })]);
 
-/* ─── Compose repeating label ─── */
-async function composeLabelTexture(
-  tunaImg: HTMLImageElement,
-  qrCanvas: HTMLCanvasElement
-): Promise<THREE.CanvasTexture> {
   const canvas = document.createElement("canvas");
-  canvas.width = TEX_W;
-  canvas.height = TEX_H;
+  canvas.width = 4096;
+  canvas.height = 384;
   const ctx = canvas.getContext("2d")!;
-  ctx.clearRect(0, 0, TEX_W, TEX_H);
+  ctx.scale(2, 2);
+  const artHeight = Math.min(120, 206 * art.height / art.width);
+  const artWidth = art.width / art.height * artHeight;
+  for (const offset of [0, 1024]) {
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(art, offset + 402 - artWidth / 2, (192 - artHeight) / 2, artWidth, artHeight);
+    ctx.fillStyle = "#f1d5a4";
+    ctx.font = "bold 43px Georgia, serif";
+    ctx.fillText("TORO", offset + 138, 108);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(qr, offset + 704, 32, 128, 128);
+  }
+  const label = new THREE.CanvasTexture(canvas);
+  label.colorSpace = THREE.SRGBColorSpace;
+  label.anisotropy = 8;
+  return label;
+}
 
-  const tunaTargetH = TEX_H * 0.884;
-  const tunaScale = tunaTargetH / tunaImg.height;
-  const tunaW = tunaImg.width * tunaScale;
-  const tunaH = tunaImg.height * tunaScale;
-  const qrSize = TEX_H * 0.78;
-
-  const centres = [512, 1536, 2560, 3584];
-  centres.forEach((cx, i) => {
-    if (i % 2 === 0) {
-      ctx.drawImage(tunaImg, cx - tunaW / 2, TEX_H / 2 - tunaH / 2, tunaW, tunaH);
-    } else {
-      // Draw the real QR code
-      ctx.drawImage(
-        qrCanvas,
-        cx - qrSize / 2,
-        TEX_H / 2 - qrSize / 2,
-        qrSize,
-        qrSize
-      );
+function makeBrushedMetal() {
+  const size = 192;
+  const grays = new Uint8Array(size * size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const distance = Math.hypot(x - (size - 1) / 2, y - (size - 1) / 2);
+      grays[y * size + x] = Math.round(128 + 24 * Math.sin(distance * 1.65) + 13 * Math.sin(distance * 3.41));
     }
-  });
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 16;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.offset.set(0.375, 0);
-  return tex;
+  }
+  const finish = new THREE.DataTexture(grays, size, size, THREE.RedFormat);
+  finish.magFilter = THREE.LinearFilter;
+  finish.minFilter = THREE.LinearMipmapLinearFilter;
+  finish.generateMipmaps = true;
+  finish.needsUpdate = true;
+  return finish;
 }
 
-function createPlaceholderTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = TEX_W;
-  canvas.height = TEX_H;
-  canvas.getContext("2d")!.clearRect(0, 0, TEX_W, TEX_H);
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 16;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.offset.set(0.375, 0);
-  return tex;
-}
+const steel = { color: "#cbd2cd", metalness: 0.57, roughness: 0.38 };
+const darkSteel = { color: "#86938d", metalness: 0.53, roughness: 0.43 };
+const gold = { color: "#e5b773", metalness: 0.56, roughness: 0.32 };
+const rims = [
+  [1.015, 0.035, 0.383, steel],
+  [0.932, 0.007, 0.389, darkSteel],
+  [0.887, 0.013, 0.388, steel],
+  [0.836, 0.006, 0.389, darkSteel],
+  [1.025, 0.030, -0.360, steel],
+  [1.035, 0.007, -0.247, gold],
+  [1.035, 0.007, 0.247, gold],
+] as const;
 
-/* ─── 3D Can ─── */
-function CanModel({
-  onHoverChange,
-}: {
-  onHoverChange?: (hovered: boolean) => void;
-}) {
-  const groupRef = useRef<THREE.Group>(null);
-  const [hovered, setHovered] = useState(false);
-  const [labelTex, setLabelTex] = useState<THREE.CanvasTexture>(() =>
-    createPlaceholderTexture()
-  );
-  const [pinTex, setPinTex] = useState<THREE.Texture | null>(null);
+const tab = new THREE.Shape();
+tab.moveTo(-0.085, -0.11);
+tab.bezierCurveTo(-0.15, -0.005, -0.18, 0.235, 0, 0.25);
+tab.bezierCurveTo(0.18, 0.235, 0.15, -0.005, 0.085, -0.11);
+tab.quadraticCurveTo(0, -0.17, -0.085, -0.11);
+const fingerHole = new THREE.Path();
+fingerHole.absellipse(0, 0.126, 0.095, 0.078, 0, Math.PI * 2, true, 0);
+tab.holes.push(fingerHole);
+const tabBevel = { depth: 0.024, bevelThickness: 0.013, bevelSize: 0.012, bevelSegments: 3, curveSegments: 18 };
 
+type ViewerProps = { traceUrl: string; onHoverChange?: (hovered: boolean) => void };
+
+function CanModel({ traceUrl, onHoverChange }: ViewerProps) {
+  const group = useRef<THREE.Group>(null);
+  const hovered = useRef(false);
+  const [label, setLabel] = useState<THREE.CanvasTexture | null>(null);
+  const finish = useMemo(makeBrushedMetal, []);
+
+  useEffect(() => () => finish.dispose(), [finish]);
   useEffect(() => {
-    const loadAssets = async () => {
-      try {
-        // Generate QR code from URL
-        const qrCanvas = await generateQRCanvas(
-          "https://toro-dapp.vercel.app/explorer/TORO-01"
-        );
-
-        // Load tuna image
-        const tunaImg = new Image();
-        tunaImg.crossOrigin = "anonymous";
-        tunaImg.src = "/tuna_on_can.png";
-
-        tunaImg.onload = async () => {
-          const tex = await composeLabelTexture(tunaImg, qrCanvas);
-          setLabelTex(tex);
-        };
-        tunaImg.onerror = () => console.error("Failed to load /tuna_on_can.png");
-      } catch (err) {
-        console.error("Failed to generate QR code:", err);
+    let active = true;
+    let texture: THREE.Texture | undefined;
+    void makeLabel(traceUrl).then((next) => {
+      if (!active) {
+        next.dispose();
+        return;
       }
+      texture = next;
+      setLabel(next);
+    }).catch((error) => console.error("Could not load the TORO can label", error));
+    return () => {
+      active = false;
+      texture?.dispose();
     };
+  }, [traceUrl]);
 
-    const pinImg = new Image();
-    pinImg.crossOrigin = "anonymous";
-    pinImg.src = "/pin_on_tuna_can.png";
-    pinImg.onload = () => {
-      const tex = new THREE.Texture(pinImg);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.needsUpdate = true;
-      setPinTex(tex);
-    };
-    pinImg.onerror = () => console.error("Failed to load /pin_on_tuna_can.png");
-
-    loadAssets();
-  }, []);
-
-  useFrame((state) => {
-    if (!groupRef.current) return;
-
-    // Only spin when not hovered
-    if (!hovered) {
-      groupRef.current.rotation.y += 0.003;
-    }
-
-    // Gentle float animation (kept regardless of hover)
-    const floatY = Math.sin(state.clock.elapsedTime * 0.8) * 0.06;
-    groupRef.current.position.y = floatY;
+  useFrame((state, delta) => {
+    if (!group.current) return;
+    if (!hovered.current) group.current.rotation.y += Math.min(delta, 0.05) * 0.18;
+    group.current.position.y = Math.sin(state.clock.elapsedTime * 0.8) * 0.06;
   });
 
-  const handlePointerOver = () => {
-    setHovered(true);
-    onHoverChange?.(true);
-    document.body.style.cursor = "grab";
+  const setHover = (value: boolean) => {
+    hovered.current = value;
+    onHoverChange?.(value);
   };
-
-  const handlePointerOut = () => {
-    setHovered(false);
-    onHoverChange?.(false);
-    document.body.style.cursor = "auto";
-  };
-
-  const silverMat = useMemo(
-    () =>
-      new THREE.MeshStandardMaterial({
-        color: "#c0c0c0",
-        metalness: 0.95,
-        roughness: 0.15,
-      }),
-    []
-  );
 
   return (
     <group
-      ref={groupRef}
-      onPointerOver={handlePointerOver}
-      onPointerOut={handlePointerOut}
+      ref={group}
+      rotation={[0, 3.35, 0]}
+      onPointerOver={() => setHover(true)}
+      onPointerOut={() => setHover(false)}
     >
-      <mesh position={[0, 0, 0]}>
-        <cylinderGeometry args={[CAN_RADIUS, CAN_RADIUS, CAN_HEIGHT, 64]} />
-        <meshStandardMaterial color="#d0d0d0" metalness={0.7} roughness={0.3} />
+      <mesh>
+        <cylinderGeometry args={[radius, radius, 0.72, segments]} />
+        <meshStandardMaterial attach="material-0" color="#0d2b3b" metalness={0.2} roughness={0.46} />
+        <meshStandardMaterial attach="material-1" {...steel} />
+        <meshStandardMaterial attach="material-2" {...darkSteel} />
       </mesh>
-
-      <mesh position={[0, 0, 0]}>
-        <cylinderGeometry
-          args={[
-            CAN_RADIUS + 0.002,
-            CAN_RADIUS + 0.002,
-            LABEL_HEIGHT,
-            64,
-            1,
-            true,
-          ]}
-        />
-        <meshStandardMaterial
-          map={labelTex}
-          metalness={0.7}
-          roughness={0.3}
-          transparent
-          alphaTest={0.05}
-          side={THREE.DoubleSide}
-          depthWrite={false}
-        />
-      </mesh>
-
-      <mesh
-        position={[0, CAN_HEIGHT / 2, 0]}
-        rotation={[Math.PI / 2, 0, 0]}
-      >
-        <torusGeometry args={[CAN_RADIUS, RIM_TUBE, 16, 64]} />
-        <primitive object={silverMat} attach="material" />
-      </mesh>
-
-      <mesh
-        position={[0, -CAN_HEIGHT / 2, 0]}
-        rotation={[Math.PI / 2, 0, 0]}
-      >
-        <torusGeometry args={[CAN_RADIUS, RIM_TUBE, 16, 64]} />
-        <primitive object={silverMat} attach="material" />
-      </mesh>
-
-      <mesh
-        position={[0, CAN_HEIGHT / 2 - 0.02, 0]}
-        rotation={[Math.PI / 2, 0, 0]}
-      >
-        <circleGeometry args={[CAN_RADIUS - 0.02, 64]} />
-        <meshStandardMaterial color="#b8b8b8" metalness={0.9} roughness={0.2} />
-      </mesh>
-
-      <mesh
-        position={[0, -CAN_HEIGHT / 2, 0]}
-        rotation={[-Math.PI / 2, 0, 0]}
-      >
-        <circleGeometry args={[CAN_RADIUS - 0.02, 64]} />
-        <primitive object={silverMat} attach="material" />
-      </mesh>
-
-      {pinTex && (
-        <mesh
-          position={[0, CAN_HEIGHT / 2 + 0.015, 0.55]}
-          rotation={[-Math.PI / 2, 0, 0]}
-        >
-          <planeGeometry args={[0.6, 0.8]} />
-          <meshStandardMaterial
-            map={pinTex}
-            transparent
-            alphaTest={0.1}
-            side={THREE.DoubleSide}
-            metalness={0.8}
-            roughness={0.2}
-            depthWrite={false}
-          />
+      {label && (
+        <mesh rotation={[0, -0.72, 0]}>
+          <cylinderGeometry args={[1.034, 1.034, 0.57, segments, 1, true]} />
+          <meshStandardMaterial map={label} alphaTest={0.28} roughness={0.48} />
         </mesh>
       )}
+      <mesh position={[0, 0.365, 0]}>
+        <cylinderGeometry args={[0.968, 1.015, 0.044, segments]} />
+        <meshStandardMaterial attach="material-0" {...steel} />
+        <meshStandardMaterial attach="material-1" {...steel} bumpMap={finish} bumpScale={0.013} />
+        <meshStandardMaterial attach="material-2" {...darkSteel} />
+      </mesh>
+      {rims.map(([ringRadius, thickness, y, material]) => (
+        <mesh key={`${y}-${ringRadius}`} position={[0, y, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[ringRadius, thickness, 12, segments]} />
+          <meshStandardMaterial {...material} />
+        </mesh>
+      ))}
+      <mesh position={[0, 0.402, -0.10]} rotation={[-Math.PI / 2, 0, -0.19]}>
+        <extrudeGeometry args={[tab, tabBevel]} />
+        <meshStandardMaterial {...steel} />
+      </mesh>
+      <mesh position={[0, 0.441, -0.10]}>
+        <cylinderGeometry args={[0.036, 0.038, 0.018, 20]} />
+        <meshStandardMaterial {...darkSteel} />
+      </mesh>
     </group>
   );
 }
 
-function Scene({ onHoverChange }: { onHoverChange?: (hovered: boolean) => void }) {
-  return (
-    <>
-      <ambientLight intensity={0.5} />
-      <directionalLight position={[5, 5, 5]} intensity={1.2} color="#ffffff" />
-      <directionalLight position={[-3, -2, -3]} intensity={0.4} color="#3e96cc" />
-      <pointLight position={[0, 3, 0]} intensity={0.6} color="#ffc354" />
-      <CanModel onHoverChange={onHoverChange} />
-      {/* Same env map as preset="city" (potsdamer_platz_1k.hdr), served
-          locally from /public — the preset URL on raw.githack.com 403s
-          and took the whole canvas down with it. */}
-      <Environment files="/city.hdr" />
-    </>
-  );
-}
-
-export default function Can3D({
-  onHoverChange,
-}: {
-  onHoverChange?: (hovered: boolean) => void;
-}) {
-  const [mounted, setMounted] = useState(false);
-  const [webglOK, setWebglOK] = useState(true);
+export default function Can3D(props: ViewerProps) {
+  const [webglOK, setWebglOK] = useState<boolean | null>(null);
+  const [rendered, setRendered] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    const probe = document.createElement("canvas");
     try {
-      const canvas = document.createElement("canvas");
-      const gl =
-        canvas.getContext("webgl2") ?? canvas.getContext("webgl");
-      if (!gl) setWebglOK(false);
+      const gl = probe.getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+      setWebglOK(!!gl);
+      gl?.getExtension("WEBGL_lose_context")?.loseContext();
     } catch {
       setWebglOK(false);
     }
   }, []);
 
-  if (!mounted) {
-    return (
-      <div className="w-full h-full flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-ocean border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
-
-  // Headless browsers / disabled GPUs get a static render, never a dead canvas.
-  if (!webglOK) {
-    return (
-      <div className="w-full h-full flex items-center justify-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/tuna_on_can.png"
-          alt="TORO canned tuna"
-          className="max-w-full max-h-full object-contain"
-        />
-      </div>
-    );
-  }
+  if (webglOK === null) return <LandingSkeleton />;
+  if (!webglOK) return <CanIllustration />;
 
   return (
-    <div className="w-full h-full">
-      {/* fov lowered from 45 → 32: acts like zooming out, can fits without cropping */}
-      <Canvas camera={{ position: [0, 0.4, 5.5], fov: 36 }}>
+    <div className="relative h-full w-full cursor-grab active:cursor-grabbing">
+      {!rendered && <LandingSkeleton className="absolute inset-0 rounded-2xl" />}
+      <Canvas flat camera={{ position: [0, 1.9, 5.6], fov: 36 }} style={{ visibility: rendered ? "visible" : "hidden" }}>
+        {!rendered && <FirstFrame onFrame={setRendered} />}
+        <hemisphereLight args={["#aad8e5", "#71584a", 1.7]} />
+        <directionalLight position={[-3, 4, 5]} intensity={1.95} color="#dff2ee" />
+        <directionalLight position={[4, 2, -2]} intensity={1.2} color="#ffd19b" />
+        <CanModel {...props} />
         <Suspense fallback={null}>
-          <Scene onHoverChange={onHoverChange} />
+          <Environment files="/city.hdr" environmentIntensity={0.35} />
         </Suspense>
         <OrbitControls
           enableZoom={false}
           enablePan={false}
           rotateSpeed={0.5}
-          autoRotate={false}
           minPolarAngle={Math.PI / 3}
           maxPolarAngle={Math.PI / 1.5}
         />
       </Canvas>
     </div>
   );
+}
+
+function FirstFrame({ onFrame }: { onFrame: (rendered: boolean) => void }) {
+  const started = useRef(false);
+  useFrame(() => {
+    if (started.current) return;
+    started.current = true;
+    onFrame(true);
+  });
+  return null;
 }

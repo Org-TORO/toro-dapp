@@ -50,5 +50,5 @@ export function explorerUrl(txHash: string): string {
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // The index is generated from Solana devnet events. Re-run after reseeding:
-//   npx tsx scripts/indexer-solana.ts
+//   pnpm exec tsx scripts/indexer-solana.ts
 // ═══════════════════════════════════════════════════════════════════════════════

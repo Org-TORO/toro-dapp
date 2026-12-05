@@ -5,8 +5,8 @@
  * into human-readable form.
  *
  * Usage:
- *   npx tsx scripts/decode-event.ts '<base64-payload>'
- *   npx tsx scripts/decode-event.ts 'Program data: <base64-payload>'
+ *   pnpm exec tsx scripts/decode-event.ts '<base64-payload>'
+ *   pnpm exec tsx scripts/decode-event.ts 'Program data: <base64-payload>'
  *
  * Get the payload from Solscan: open a tx → Instruction Details → Program Logs,
  * copy the string after "Program data: ".
@@ -85,7 +85,7 @@ function decodeDataBlob(bytes: Uint8Array): [string, string][] {
 function main() {
   const input = process.argv[2];
   if (!input) {
-    console.error("Usage: npx tsx scripts/decode-event.ts '<base64-payload>'");
+    console.error("Usage: pnpm exec tsx scripts/decode-event.ts '<base64-payload>'");
     process.exit(1);
   }
   const b64 = input.replace(/^Program data:\s*/, "").trim();

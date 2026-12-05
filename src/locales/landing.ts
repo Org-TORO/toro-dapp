@@ -1,8 +1,12 @@
 // Landing page strings (app/page.tsx). Dynamic values are functions.
 export const en = {
   landing: {
+    controls: {
+      diveProgress: "Ocean dive progress",
+      loadingOcean: "Loading the ocean scene…",
+    },
     hero: {
-      kicker: (code: string) => `Solana Devnet · Lot ${code}`,
+      lotLabel: "Lot",
       line1: "Every can",
       em: "remembers",
       line2: "the ocean.",
@@ -11,14 +15,12 @@ export const en = {
       scrollCue: "Scroll to trace it",
     },
     catchChapter: {
-      kicker: (region: string) => `The Catch · ${region}, Vietnam`,
+      kicker: "The Catch",
       titleA: "Caught the old way.",
       titleB: "Recorded the new way.",
-      body: (species: string, weight: string, area: string) =>
-        `A ${species} tuna, ${weight} kg of it, hooked by longline in the ${area}. The moment it left the water, a fisher signed the catch into a blockchain, before the ice, before the dock, before anyone could add a forgotten detail.`,
-      quote: (weight: string, date: string) => `${weight} kg, ${date}.`,
-      sigLabel: "Catch record · Solana",
-      manifest: (batch: string) => `Catch manifest · ${batch}`,
+      body: "As the tuna left the water, a fisher signed the catch on the blockchain, before the fish went on ice or reached the dock.",
+      sigLabel: "Catch record on Solana",
+      manifest: "Catch manifest",
       spec: {
         species: "Species",
         method: "Fishing method",
@@ -31,9 +33,10 @@ export const en = {
       },
     },
     factoryChapter: {
-      kicker: "The Factory · Quy Nhơn",
-      titleA: (input: string) => `${input} kg of fish in.`,
-      titleB: (cans: string) => `${cans} cans out.`,
+      title: "The Factory",
+      location: "Quy Nhơn",
+      input: "Fish received",
+      output: "Cans produced",
       record: "Production record",
       spec: {
         factory: "Factory",
@@ -43,16 +46,16 @@ export const en = {
         packagingDate: "Packaging date",
         wastage: "Wastage",
       },
-      body: "On the factory floor nobody touches a blockchain. Workers scan the batch QR at each station; the app signs and submits the record behind the scenes. Roles live on-chain, so a packing station physically cannot sign a receiving step.",
-      sigLabel: "Production record · Solana",
-      videoCaption: "The field app, on the floor",
+      body: "Workers scan the batch QR at each station and the app signs on Solana. The packing station lacks permission to sign for receiving.",
+      sigLabel: "Production record on Solana",
+      videoCaption: "Field app demo",
     },
     proofChapter: {
-      kicker: "The Proof · Signed, not promised",
+      kicker: "The Proof",
       titleA: "Every step is a",
       titleB: "signature.",
       body: (warehouse: string, temp: string, shipment: string) =>
-        `The cans waited at ${warehouse}, held at ${temp}°C for eight days. Then they left on shipment ${shipment}, and each of those moments exists as an independently verifiable transaction on Solana, not as a row in someone's database.`,
+        `The cans spent eight days at ${warehouse} at ${temp}°C before leaving on shipment ${shipment}. Both steps can be verified independently on Solana.`,
       spec: {
         warehouse: "Warehouse",
         temp: "Storage temp",
@@ -60,7 +63,6 @@ export const en = {
         shipment: "Shipment",
         sailed: "Sailed",
       },
-      receiptLabel: "CHAIN OF CUSTODY",
       receiptTitle: "Chain of custody",
       sigLabels: {
         catch: "Catch signed",
@@ -76,7 +78,7 @@ export const en = {
       },
     },
     yourTurn: {
-      kicker: "Chapter 04 · Don't take our word for it",
+      kicker: "Your Turn",
       titleA: "This can is",
       titleEm: "real.",
       titleB: "Check it.",
@@ -85,7 +87,7 @@ export const en = {
       solscan: "or inspect the program on Solscan",
     },
     voyage: {
-      kicker: "Chapter 05 · Charted course",
+      kicker: "Charted course",
       titleA: "The voyage",
       titleEm: "so far.",
       youAreHere: "We are here",
@@ -104,19 +106,20 @@ export const en = {
       ],
     },
     expansion: {
-      kicker: "Chapter 06 · Expansion",
+      kicker: "Expansion",
       titleA: "The next",
       titleEm: "ports of call.",
       body: "TORO is built for real supply chains, not demos. We are opening pilot lanes from Vietnam to Korea, Japan and the EU, and we are looking for seafood processors, exporters and importers to put their shipments on chain with us.",
       cta: "Become a partner",
     },
     epilogue: {
+      title: "Epilogue",
       partnersLabel: "Incubated & backed by",
       recognitionLabel: "Recognition",
       recognition: [
         {
           title: "Top 5 Startup, THE NEXGEN 2026",
-          sub: "VNU-HCM Innovative Entrepreneurship Center · New Energy Nexus Vietnam",
+          sub: "VNU-HCM Innovative Entrepreneurship Center / New Energy Nexus Vietnam",
         },
         {
           title: "Bronze Medal, Design & Fabrication 2026",
@@ -134,8 +137,12 @@ export const en = {
 
 export const vi: typeof en = {
   landing: {
+    controls: {
+      diveProgress: "Tiến độ lặn xuống biển",
+      loadingOcean: "Đang tải cảnh đại dương…",
+    },
     hero: {
-      kicker: (code: string) => `Solana Devnet · Lô ${code}`,
+      lotLabel: "Lô",
       line1: "Mỗi lon cá",
       em: "vẫn nhớ",
       line2: "biển cả.",
@@ -144,14 +151,12 @@ export const vi: typeof en = {
       scrollCue: "Cuộn để truy xuất",
     },
     catchChapter: {
-      kicker: (region: string) => `Chuyến đánh bắt · ${region}, Việt Nam`,
-      titleA: "Đánh bắt theo cách của cha ông.",
-      titleB: "Ghi nhận theo cách của tương lai.",
-      body: (species: string, weight: string, area: string) =>
-        `Một con cá ngừ ${species}, nặng ${weight} kg, được câu bằng cần câu dài ngoài ${area}. Ngay khi rời khỏi mặt nước, ngư dân đã ghi chuyến đánh bắt vào blockchain: trước cả khi ướp đá, trước cả khi cập bến, trước cả khi ai đó có thể bổ sung một chi tiết nào đó.`,
-      quote: (weight: string, date: string) => `${weight} kg, ${date}.`,
-      sigLabel: "Bản ghi đánh bắt · Solana",
-      manifest: (batch: string) => `Biên bản đánh bắt · ${batch}`,
+      kicker: "Đánh bắt",
+      titleA: "Đánh bắt theo lối cũ.",
+      titleB: "Ghi lại theo cách mới.",
+      body: "Ngư dân ký bản ghi trên blockchain ngay khi vớt cá ngừ lên, trước khi ướp đá hay đưa cá vào bờ.",
+      sigLabel: "Bản ghi đánh bắt trên Solana",
+      manifest: "Biên bản đánh bắt",
       spec: {
         species: "Loài cá",
         method: "Phương pháp đánh bắt",
@@ -164,9 +169,10 @@ export const vi: typeof en = {
       },
     },
     factoryChapter: {
-      kicker: "Nhà máy · Quy Nhơn",
-      titleA: (input: string) => `${input} kg cá tươi vào.`,
-      titleB: (cans: string) => `${cans} lon ra.`,
+      title: "Nhà máy",
+      location: "Quy Nhơn",
+      input: "Khối lượng cá đầu vào",
+      output: "Số lon thành phẩm",
       record: "Bản ghi sản xuất",
       spec: {
         factory: "Nhà máy",
@@ -176,16 +182,16 @@ export const vi: typeof en = {
         packagingDate: "Ngày đóng gói",
         wastage: "Hao hụt",
       },
-      body: "Trên dây chuyền, không ai phải chạm vào blockchain. Công nhân chỉ quét mã QR của lô nguyên liệu tại từng trạm; ứng dụng sẽ ký và gửi bản ghi ngầm phía sau. Quyền hạn nằm trên chuỗi, nên trạm đóng gói không bao giờ ký được bước kiểm nhận.",
-      sigLabel: "Bản ghi sản xuất · Solana",
-      videoCaption: "Ứng dụng thực địa, ngay trên dây chuyền",
+      body: "Công nhân quét mã QR của lô tại từng trạm và ứng dụng ký trên Solana. Trạm đóng gói không có quyền ký xác nhận bước kiểm nhận.",
+      sigLabel: "Bản ghi sản xuất trên Solana",
+      videoCaption: "Demo ứng dụng tại nhà máy",
     },
     proofChapter: {
-      kicker: "Bằng chứng · Ký xác, không hứa hẹn",
+      kicker: "Bằng chứng",
       titleA: "Mỗi bước đi là một",
       titleB: "chữ ký.",
       body: (warehouse: string, temp: string, shipment: string) =>
-        `Những lon cá được lưu tại ${warehouse}, duy trì ở ${temp}°C suốt tám ngày. Sau đó chúng lên đường trên chuyến hàng ${shipment}, và từng khoảnh khắc ấy tồn tại như một giao dịch có thể kiểm chứng độc lập trên Solana, chứ không phải một dòng trong cơ sở dữ liệu của ai đó.`,
+        `Lon cá được lưu tám ngày tại ${warehouse} ở ${temp}°C trước khi rời kho trên chuyến hàng ${shipment}. Cả hai bước đều có thể được kiểm chứng độc lập trên Solana.`,
       spec: {
         warehouse: "Kho lạnh",
         temp: "Nhiệt độ bảo quản",
@@ -193,8 +199,7 @@ export const vi: typeof en = {
         shipment: "Chuyến hàng",
         sailed: "Hành trình",
       },
-      receiptLabel: "CHUỖI VẬT CHỨNG",
-      receiptTitle: "Chain of custody",
+      receiptTitle: "Chuỗi bàn giao",
       sigLabels: {
         catch: "Đã ký đánh bắt",
         cold: "Đã ký nhập kho lạnh",
@@ -209,7 +214,7 @@ export const vi: typeof en = {
       },
     },
     yourTurn: {
-      kicker: "Chương 04 · Đừng tin lời chúng tôi",
+      kicker: "Đến lượt bạn",
       titleA: "Lon cá này là",
       titleEm: "thật.",
       titleB: "Hãy kiểm chứng.",
@@ -218,7 +223,7 @@ export const vi: typeof en = {
       solscan: "hoặc kiểm tra chương trình trên Solscan",
     },
     voyage: {
-      kicker: "Chương 05 · Hải trình đã vạch",
+      kicker: "Hải trình đã vạch",
       titleA: "Chặng đường",
       titleEm: "đến hôm nay.",
       youAreHere: "Chúng tôi đang ở đây",
@@ -237,19 +242,20 @@ export const vi: typeof en = {
       ],
     },
     expansion: {
-      kicker: "Chương 06 · Mở rộng",
+      kicker: "Mở rộng",
       titleA: "Những cảng",
       titleEm: "tiếp theo.",
       body: "TORO được xây dựng cho chuỗi cung ứng thật, chứ không phải bản demo. Chúng tôi đang mở các tuyến thử nghiệm từ Việt Nam đến Hàn Quốc, Nhật Bản và EU, và tìm kiếm các nhà chế biến, xuất khẩu, nhập khẩu thủy hải sản để cùng đưa lô hàng lên chuỗi khối.",
       cta: "Trở thành đối tác",
     },
     epilogue: {
+      title: "Lời kết",
       partnersLabel: "Được ươm tạo & đồng hành bởi",
       recognitionLabel: "Giải thưởng",
       recognition: [
         {
           title: "Top 5 Startup, THE NEXGEN 2026",
-          sub: "Trung tâm Khởi nghiệp Đổi mới sáng tạo VNU-HCM · New Energy Nexus Vietnam",
+          sub: "Trung tâm Khởi nghiệp Đổi mới sáng tạo VNU-HCM / New Energy Nexus Vietnam",
         },
         {
           title: "Huy chương Đồng, Design & Fabrication 2026",

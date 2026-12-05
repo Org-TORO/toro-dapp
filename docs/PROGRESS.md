@@ -4,6 +4,522 @@ Newest first. One entry per work session: what was done, verified, and what's
 next. **Update this at the end of every session** — it's the cheapest way for
 any agent (or human) to resume without re-reading the codebase.
 
+## 2026-12-05 - Remove dividers from The Factory
+
+- Removed the animated connector and horizontal rules. Spacing and typography group the production totals and the six record fields.
+
+## 2026-12-05 - Redesign The Factory chapter
+
+- Kept the layered 02 heading and portrait app demo. Connected the fish received and cans produced with a line that draws as the chapter enters view, and set the six production details in an open ledger. The demo keeps its full-video link, and the production record keeps its Solscan link.
+- Standalone Edge checks covered English and Vietnamese, reduced motion, and viewport sizes from 320x568 to 1440x900. The chapter fits below the navigation at the tested sizes from 390x720 up and scrolls vertically at 320x568. Windows denied directory creation during the Next.js production build, so video playback was not verified.
+
+## 2026-12-05 - Attempt to install improve-animations
+
+- The Codex project install stopped because the shell could not resolve the npm registry or GitHub. The skill still needs to be installed from a network-enabled shell.
+
+## 2026-12-05 - Fit the landing chapters below the navigation
+
+- Applied The Proof's serif headings, background numbers, and compact layouts from The Catch through the Epilogue. Removed middle-dot separators in English and Vietnamese. Kept the factory phone demo, five on-chain signatures, five voyage phases, map, and partner logos.
+- TypeScript and whitespace checks passed. Standalone Edge layout checks fit all seven chapters below the navigation at 1440×900, 1024×600, and 390×720 in both languages. Some chapters need vertical scrolling at 320×568. Windows denied directory creation during the Next.js production build.
+
+## 2026-12-05 - Compact The Factory chapter
+
+- Put the fish input and can output above a compact production record. Kept all six detail fields and the Solana link visible, and removed middle-dot separators in English and Vietnamese.
+- Kept the field app video in a portrait phone frame. Enlarged the frame, cropped the edges of the embed inside the screen, and linked the caption to the full video.
+- TypeScript and whitespace checks passed. The final browser playback check was blocked by local browser and YouTube access errors.
+
+## 2026-12-05 - Fit The Catch on one screen
+
+- Centered the chapter below the fixed navigation and moved the eight catch facts into a full-width manifest with gold highlights for species and weight. The layout reflows for small screens and can grow when the content needs more room.
+- Tightened the English and Vietnamese headlines and story copy, keeping the catch data and Solana record link visible without middle-dot separators.
+- TypeScript and the design detector passed. Inspected the desktop layout in Edge. The full build encountered Windows errors writing or finding generated Next.js files.
+
+## 2026-12-05 - Center landing chapters after wheel scrolling
+
+- Added resting positions for all eight landing chapters. Mouse-wheel momentum now settles nearby chapter content in the usable viewport below the fixed navigation. The hero rests at the top of the page, and taller chapters settle only near their midpoint so their edges remain reachable.
+- Production build passed. Tested wheel input in both directions against the prerendered landing layout in Edge at 390, 768, and 1440 pixels. Checked that another wheel gesture can leave each chapter and keyboard input interrupts the animation.
+
+## 2026-12-05 - Remove The Catch text shadow
+
+- Removed the chapter-wide text shadow while preserving the compact layout and gold highlights.
+
+## 2026-12-05 - Tighten The Catch and highlight the key facts
+
+- Placed the story beside a compact manifest on desktop and reduced the chapter spacing. Highlighted species and weight in gold, kept all eight catch fields visible, and removed the repeated pull quote and middle-dot separators.
+- Production build and whitespace checks passed. Verified both language versions in Edge from 320 to 1440 pixels.
+
+## 2026-12-05 - Make the underwater tuna easier to recognize
+
+- Gave the yellowfin and bluefin fuller bodies, narrower tail bases, crescent tails, and visible rows of finlets. Lengthened the yellowfin's gold fins and kept the bluefin stockier with a darker back.
+- Enlarged the schools and the tuna that dodge the cast, staggered the schools, and started the dodge earlier to give the larger fish room around the net.
+- TypeScript and whitespace checks passed. Inspected standalone Edge WebGL frames of the schools and a net dodge using the landing scene and its textures.
+
+## 2026-12-05 - Improve text contrast in The Catch
+
+- Tinted the ocean-blue headline accent toward white and strengthened the contrast of the story, manifest labels, and Solana link. Added a deep-navy text shadow so the brighter water can still show through around the lettering.
+- Production build passed. In Edge, checked the prerendered section against the shallows artwork at five widths from 320 to 1440 pixels.
+
+## 2026-12-05 - Model the boat after the Bình Định reference
+
+- Rebuilt the fishing boat with a raised red bow, blue hull, gold trim, a compact wheelhouse, and a covered aft deck. The animated flag now flies from the forward mast. The lightweight scene uses a still rendered from the same model.
+- Fixed the boat at one small world scale and framed it by distance. Adjusted the cast landing point to fit the underwater view with the boat in the foreground.
+- Checked the WebGL scene in Edge, simulated boat and net framing at nine viewport sizes, and passed TypeScript and whitespace checks. The production build hit a Windows permission error under `.next`.
+
+## 2026-12-05 - Redesign The Catch layout
+
+- Set the headline beside the story and pull quote on desktop and stacked them on mobile. Moved all eight catch details into a full-width manifest and placed the Solana record directly below it. Kept the chapter colors and localized copy.
+- Production build passed. Checked the prerendered section in Edge at six widths from 320 to 1440 pixels and verified the manifest columns, text fit, and record link.
+
+## 2026-12-05 - Let the fisherman cast independently of scroll
+
+- The fisherman now casts and hauls on a timer with varying gaps between attempts. Scroll moves the camera through the waterline while the cast, tuna dodges, and empty haul play out in real time.
+- Rebuilt the net with woven diamond mesh, a braided-looking rim cord, and separate sinkers. The mesh flexes underwater, the rope bows before tightening, and bubbles rise from the impact zone at different speeds and fade near the surface.
+- TypeScript, whitespace, and simulations of timing, rope attachment, bubble rise, and the haul passed. Chrome was unavailable for live playback.
+
+## 2026-12-05 - Bring the fishing boat into the foreground
+
+- Moved the boat closer and added hull trim, framed cabin windows, deck fittings, and a bow rail. The Vietnamese flag stays attached to the mast while gusts carry folds across the fabric and its star.
+- Verified framing across eight simulated viewport sizes, checked the flag and ocean scene in standalone Edge WebGL renders, and passed TypeScript and whitespace checks. Localhost access blocked an end-to-end landing page check.
+
+## 2026-12-05 - Follow the fishing net below the surface
+
+- Scrolling toward The Catch plays the cast, follows the same weighted net and rope beneath the waves, and ends with the fisherman hauling the empty net back up. Three tuna bank and dive around the mesh as it opens.
+- Checked the rope attachment, camera framing, and tuna clearance in simulations at four aspect ratios. TypeScript and whitespace checks passed. Chrome was unavailable, and loopback access blocked live playback.
+
+## 2026-12-05 - Keep the opening copy together during the dive
+
+- The title, story, and dive link now share a gentle lift and an eased fade. Their layout spacing holds through the scroll transition, and the fade reverses on the way back up.
+- TypeScript and simulated scroll checks passed at three viewport heights. Chrome DevTools could not launch Chrome for live playback.
+
+## 2026-12-05 - Make the opening drift visible
+
+- Increased the idle lift to roughly 14 pixels for the title and 10 for the story text. Both ease through a five-second loop that starts as each entrance finishes.
+- TypeScript, CSS timing checks, and the diff check passed. Chrome was unavailable for live playback.
+
+## 2026-12-05 - Add idle motion to the opening text
+
+- The title and story text drift upward by about 3 pixels and return over an eight-second loop after their entrances. The drift respects reduced-motion preferences.
+- TypeScript, CSS timing checks, and the diff check passed. Chrome was unavailable for live playback.
+
+## 2026-12-05 - Morph the loading icons
+
+- Interpolated the outline and interior stroke through the fish, boat, can, and scan shapes. The last shape morphs back into the first, and reduced motion uses the opening fish frame.
+- Verified all 48 GIF frames and inspected the intermediate shapes for each transition.
+
+## 2026-12-05 - Soften the opening animation
+
+- Lowered the story copy, lot details, and dive link by another 3% of the viewport height. The title fades in as one block with a short upward drift, followed by the story and dive link.
+
+## 2026-12-05 - Show a looping icon while the ocean loads
+
+- Replaced the loading wordmark and progress bar with a centered GIF that cycles through fish, boat, can, and scan icons. Reduced motion uses a still frame, and screen readers retain the localized loading status.
+- Verified the four GIF frames, loop, and still image. The Draw-backs repository was unavailable for a direct comparison.
+
+## 2026-12-05 - Stagger the opening title and story
+
+- Added an upward reveal for both title lines, followed by the description, lot details, and dive link. The sequence starts when the ocean loading screen clears, respects reduced motion, and yields to keyboard focus on the dive link.
+- TypeScript, CSS timing checks, and the diff check passed. Live playback was blocked by localhost permissions and the missing Chrome executable.
+
+## 2026-12-05 - Nudge the opening story down
+
+- Lowered the description, lot details, and scroll link by 3% of the viewport height.
+
+## 2026-12-05 - Raise the opening story further
+
+- Moved the description, lot details, and scroll link up by another 10% of the viewport height. Short viewports keep the group below the title.
+
+## 2026-12-05 - Reposition the opening title and story around the waterline
+
+- Centered the opening title in the sky and brought the story, lot details, and scroll link up over the water in the 3D scene. The lightweight scene uses its own waterline for placement.
+- TypeScript and diff checks passed. Live browser verification was blocked by the unavailable Chrome executable and an Edge debugging connection timeout.
+
+## 2026-12-05 - Load the landing ocean before revealing the story
+
+- Prerendered a TORO loading screen and tied its removal to the first rendered WebGL frame. Data Saver, slow connections, lower-powered devices, reduced motion, WebGL failure, and a five-second post-hydration timeout use a static ocean with two WebP assets.
+- Deferred the can, QR, map, and field demo until visitors approach their chapters. Added skeletons that reserve their space and use a static can image in lightweight mode.
+- TypeScript, diff checks, and simulated first-frame, timeout, and fallback checks passed. The production build compiled but failed during page-data collection for Explorer and Trust Graph. A retry hit a Windows permission error under `.next`. Live verification was blocked by restricted loopback connections and the missing Chrome executable.
+
+## 2026-12-05 - Give the opening content more waterline clearance
+
+- Lifted the title and added a staggered entrance for its lines, the story copy, and the dive link. The entrance respects reduced-motion preferences.
+
+## 2026-12-05 - Simplify the opening composition
+
+- Replaced the staggered headline with a compact two-line title on wide screens. Set it in ocean ink with a tonal italic accent and grouped the opening story, lot details, and dive link on the left.
+
+## 2026-12-05 - Redesign the opening composition
+
+- Set the headline on three staggered lines with a masked entrance. Moved the story, lot details, and dive link into a supporting row over the water that stacks on mobile.
+- Kept the cloud-colored accent, the existing scroll fade into The Catch, and the original ocean scene.
+- TypeScript and compilation passed. The full build failed during page-data collection for `/explorer`, and Chrome DevTools could not launch Chrome for a visual check.
+
+## 2026-12-05 - Restore the bright hero headline
+
+- Returned the opening headline to white with ocean-blue emphasis and applied the existing text shadow for readability over the sky.
+
+## 2026-12-05 - Restore the opening and Catch text colors
+
+- Undid the palette swap. The opening uses its navy and teal heading and warm-white copy, and The Catch uses its white and ocean-blue heading and translucent white copy.
+
+## 2026-12-05 - Swap the opening and Catch text colors
+
+- Swapped the headline, emphasis, and introductory paragraph colors between the opening and The Catch.
+
+## 2026-12-05 - Restore the hero headline palette
+
+- Restored the navy heading and teal emphasis while retaining the brighter opening paragraph and the waterline fade.
+
+## 2026-12-04 - Move the opening copy upward through the fade
+
+- The hero copy keeps rising as it fades at the waterline. Its movement and opacity reverse when scrolling back up.
+- Simulated the transition in three viewport layouts. Chrome DevTools could not launch Chrome for live verification.
+
+## 2026-12-04 - Restore the earlier landing chapter layouts
+
+- Restored the pre-redesign catch, factory, proof, scan, roadmap, and expansion layouts while preserving the current ocean scene, hero, and fishing-hook scroll control.
+- Checked the restored chapters in Edge. TypeScript and the diff check passed.
+
+## 2026-12-04 - Brighten the landing hero copy
+
+- Set the opening paragraph in warm white with a subtle text shadow. Replaced the dotted metadata line with a localized lot tag beside the network name.
+
+## 2026-12-04 - Keep the opening copy in view during the dive fade
+
+- Held the opening copy in the viewport after a short rise and tied its opacity and the scroll cue to the hero's exit progress. Scrolling back above the surface restores the copy. Reduced-motion users keep the regular scroll-through layout.
+- Checked fade and return timing for three viewport layouts and ran TypeScript and diff checks. Chrome DevTools could not launch Chrome, and the headless Edge check timed out.
+
+## 2026-12-04 - Restore the navy and teal hero colors
+
+- Restored the hero's navy text and dark teal accent in the current layout.
+
+## 2026-12-04 - Restore the previous landing hero
+
+- Restored the previous hero copy, layout, and scroll cue in English and Vietnamese. The waterline transition stays in place.
+
+## 2026-12-04 - Switch to The Catch at the waterline
+
+- Faded the opening copy as it scrolls out and timed the camera dive to The Catch entering the viewport. The timing follows the chapter position when the hero is taller than the screen.
+- Verified the timing across three viewport layouts and 600 wave samples per layout. Live browser verification was blocked by the missing Chrome executable and local socket restrictions.
+
+## 2026-12-04 - Improve landing hero contrast
+
+- Set the hero headline, body copy, and lot label in deep indigo, with a plum accent on the italic word.
+- TypeScript and diff checks passed. Live preview was blocked by the local server's port permissions and the missing Chrome executable.
+
+## 2026-12-04 - Give the fishing hook inertia
+
+- Replaced the fixed-duration swing with a damped pendulum. Acceleration of the line drives the hook, and water drag settles it upright while its eye stays on the progress line.
+- TypeScript and simulated slow pulls, quick pulls, direction reversals, and reduced-motion checks passed at up to 120 Hz. Chrome DevTools could not launch Chrome for live playback.
+
+## 2026-12-04 - Animate the fishing hook as it moves
+
+- The hook pivots around its eye in response to scroll direction and settles upright when movement stops. The page's reduced-motion preference disables the swing.
+- TypeScript, diff checks, and simulated direction, settling, and reduced-motion checks passed. Chrome DevTools could not launch Chrome for live playback.
+
+## 2026-12-04 - Refine the fishing-hook scroll indicator
+
+- Centered the track within its previous vertical span and reduced its height to two-thirds. Used a thinner blue track, a seafoam fishing line, and a gold hook with a deep-navy eye.
+- Checked the height and centering at desktop, mobile, and short viewport sizes. Chrome DevTools could not launch Chrome for a live preview.
+
+## 2026-12-04 - Add a fishing-hook scroll indicator
+
+- Added a vertical fishing line and draggable hook to the landing page. The hook follows document scroll through the ocean story. The landing page uses the hook in place of the visible native scrollbar.
+- TypeScript and simulated scroll, slider, and resize checks passed. Live browser verification was blocked by the missing Chrome executable and restricted local connections.
+
+## 2026-12-04 - Show landing information inline
+
+- Removed the dark chapter overlay. Kept the catch fields, production and cold-storage records, all five proof records, the field app video, and every roadmap date and status visible inline.
+- Verified the clear ocean background, all five proof links, and no horizontal overflow at 390 px in Edge. TypeScript and the diff check passed.
+
+## 2026-12-04 - Make landing chapters easier to explore
+
+- Added chapter links, a compact catch manifest, expandable production and cold-storage records, and a five-stage on-chain receipt. The field app video loads when opened. The QR and explorer action now sit together beside the 3D can.
+- Made roadmap phases and expansion ports selectable by mouse, touch, or keyboard. Kept the existing ocean descent, smooth scrolling, and localized story content.
+- Verified the accordion, video mount and removal, roadmap, port selection, and QR in Edge. Checked English and Vietnamese at a 390 px viewport for horizontal overflow.
+
+## 2026-12-04 - Add momentum to landing-page scrolling
+
+- Wheel and trackpad scrolling respond quickly during input and coast to a stop when input pauses. Reversing direction interrupts the glide.
+- Simulated wheel input at 60 and 120 Hz verified matching coast distances, direction reversal, page boundaries, keyboard interruption, and reduced-motion behavior. Chrome DevTools could not find a local Chrome executable for live testing.
+
+## 2026-12-04 - Restore the landing page before scrollytelling
+
+- Removed GSAP, ScrollTrigger, Lenis, and the chapter-synced sequence. Restored the earlier wheel smoothing, continuous ocean descent, chapter entrances, voyage chart behavior, and standalone product viewer.
+- Kept the animated boat, fisherman, and waterline lighting, including the later flag clearance and shaft projection fixes.
+- TypeScript, the frozen lockfile check, and the diff check passed.
+
+## 2026-12-04 - Pass a reef wall on the way down
+
+- Reverted the trench sequence and replaced the seabed after the tuna wipe with rock outcrops along one side of open water. A second school swims out from the reef.
+- The reef stays in world space and passes above the descending camera. The water darkens with depth while the existing waterline-anchored sunbeams keep their projection.
+- TypeScript, diff checks, and ray-projection checks passed. The reef was visible at the reveal and out of frame in deep water at all five sampled aspect ratios.
+
+## 2026-12-04 - Leave the sunlight above the dive
+
+- Kept the painted shafts connected to the waterline during entry. After submersion, the camera descends past the lit area, and the shafts and fish highlights leave the view together.
+- TypeScript passed. Projection checks at six aspect ratios confirmed the shafts move upward and clear the trench view. Chrome DevTools could not launch Chrome for live playback.
+
+## 2026-12-04 - Look over the trench before the deep dive
+
+- The camera glides over the shelf rim, tilts steeply down into a Mariana-inspired trench, then descends between layered rock walls. The shelf ends at the opening and the walls fade into deep water.
+- TypeScript and diff checks passed. Sampled camera clearance throughout the dive and projected the opening at five aspect ratios. The local browser preview loaded without its page assets, so the full scene could not be verified live.
+
+## 2026-12-04 - Camera movement through the sunlit shelf
+
+- The camera follows the yellowfin before the wipe, banks toward the sandy shelf as the fish clear, and glides forward past the rocks. A second school rises from the seagrass before the deeper dive.
+- Scroll changes the position of the existing painted shafts in both the ocean shader and the fish lighting. The artwork keeps its angle and blends out at the sides.
+- TypeScript and numerical checks for camera travel, shaft movement, and uninterrupted underwater descent passed. Live playback could not be verified because the browser debugger did not attach.
+
+## 2026-12-04 - Yellowfin wipe into the production record
+
+- A school of yellowfin swims across the lens between The Catch and the production record. The scrubbed transition reveals a brighter sandy slope with animated caustics, rocks, and seagrass.
+- Timed the production copy to the school’s exit. The can now appears beside the trace QR, and reduced motion and painted fallback retain ordinary chapter scrolling.
+- Checked the foreground pass and revealed chapter in desktop Edge. TypeScript, diff checks, and fish coverage samples at six aspect ratios passed.
+
+## 2026-12-04 - Keep the boat flag below the navbar
+
+- Limited the opening boat scale to the space between the navbar and waterline. The hull still follows the same wave support during the opening dive.
+- TypeScript passed. Projected the animated flag over two minutes at seven viewport sizes and measured at least 15 pixels of navbar clearance in every sample.
+
+## 2026-12-04 - Stay underwater after the opening
+
+- Kept the boat, fisherman, gulls and sky in the opening. Scrolling down crosses the waterline once and continues into deeper water through the later chapters.
+- Removed the village and resurfacing path. The can, QR and trace content remain part of the underwater sequence.
+- Verified the opening and deep-water voyage in desktop Edge. TypeScript and sampled camera-depth checks passed.
+
+## 2026-12-04 - Fishing village at the end of the dive
+
+- Replaced the factory hallway and lid wipe with a continuous ascent into a fishing village. The waterfront has stilt houses, palms, wooden piers and the fishing boat under a warmer evening sky.
+- Kept the can at product-shot scale and refined the lid, pull tab and label. The scan chapter still pairs the model with its trace QR.
+- Checked the village and scan chapter in desktop Edge. TypeScript and the diff check passed.
+
+## 2026-12-04 - Close the light gap after submerging
+
+- Carried the painted shaft roots up to the top of the view as the last visible wave leaves the frame. The shared projection keeps the rays straight and the tuna highlights aligned.
+- Sampled the dive at five viewport sizes. The diffuse-only band disappeared in every fully submerged sample. TypeScript passed. Chrome DevTools could not launch Chrome for playback.
+
+## 2026-12-04 - Continuous landing page scrollytelling
+
+- Lenis and GSAP ScrollTrigger share the chapter positions with the ocean camera, headings, can, and voyage chart. Chapter measurements refresh as their content resizes.
+- Kept the ocean, cold-room reveal, can assembly, and proof marks in one WebGL canvas. A close pass behind the can lid hides the scene change. The can returns beside the existing HTML QR and carries the same trace URL on its label.
+- Removed the individual entrance fades. Reduced motion uses the painted fallback and native scrolling. The chapter text and links retain their normal reading order.
+- Verified the ocean, lid wipe, factory backdrop, proof marks, and scan shot in desktop Edge. TypeScript, frozen lockfile validation, and wipe coverage and scan alignment checks at six viewport sizes passed.
+- The isolated production build hit a Windows permission error while creating its Next.js output directories.
+
+## 2026-12-04 - Straighten the underwater light shafts
+
+- Projected the original painted shafts on a single plane. The animated waterline clips the view, and diffuse light fills the water above the painted roots. Individual fades still drive the fish highlights.
+- TypeScript passed. Checked that diagonal strokes stay straight and the texture does not fold across five viewport sizes. Chrome DevTools could not launch Chrome for playback.
+
+## 2026-12-04 - Natural gait on the fishing boat
+
+- Timed the outbound and return steps individually. Added heel-to-toe foot roll, steadier hip travel, an asymmetric arm swing while he carries the net, and a head-led turn with actual pivot steps.
+- Inspected 12 offline rendered WebGL model poses and sampled foot contact, heading, hip travel, net release and the painted fallback at three widths. Live Chrome playback was unavailable.
+
+## 2026-12-04 - Fisherman walking, casting and hauling
+
+- Kept each planted foot fixed on the deck and shifted the hips over the supporting feet. Added a windup and follow-through, released the net into a separate flight path, and timed the haul as three pulls with pauses to re-grip.
+- Used the same step, cast and haul timing in the painted fallback. Sampled planted foot positions, net release, haul pauses, reduced motion and three fallback widths. Chrome DevTools could not launch Chrome for playback.
+
+## 2026-12-04 - Connect underwater light to the waves
+
+- Fit the painted light to the viewport and aligned the shaft roots with the animated waterline. The light now fades with depth across the full width. The illustrated fallback trims its painting along the same wave curve as the canvas.
+- TypeScript and CSS compilation passed. Projection samples at five viewport sizes stayed within the artwork and reached the visible waterline. The fallback clip matched the canvas wave profile within a quarter pixel. Chrome DevTools was unavailable for playback.
+
+## 2026-12-04 - One Vietnamese fisherman
+
+- Replaced the two crew members with one fisherman in both render paths. Shaped his wide cloth sun hat, faded blue work shirt, rolled sleeves, knee-length shorts, and bare feet from the supplied reference.
+- Added knee articulation and weight shifts during the cast and haul. He looks down toward the water and checks the empty net before returning to the cabin.
+- Checked the single character, deck scale, cast cycle, reduced motion, and painted fallback at three widths. Chrome DevTools was unable to launch Chrome for playback.
+
+## 2026-12-04 - Clear the waterline during the dive
+
+- Made the seagulls share the boat's animated waterline clipping. The meniscus and surface reflections fade as the camera submerges.
+- Masked the painted surface strip in the shallow-water artwork in both render paths while keeping the light shafts below it.
+- TypeScript passed. Sampled the waterline across four viewport shapes and 80 wave phases. Live Chrome verification was blocked by the missing Chrome executable.
+
+## 2026-12-04 - Individual painted sunlight shafts
+
+- Isolated seven shafts from the original shallows painting. Each shaft fades independently in place, and tuna highlights use the same visibility. The illustrated fallback uses the same masks and shows the original painting with reduced motion.
+- Checked each mask and fade cycle against the original artwork. TypeScript and CSS compilation passed. Chrome DevTools was unavailable for live playback.
+
+## 2026-12-04 - Fishing boat crew
+
+- Two fishermen leave the cabin, cast a net, haul it back empty, and return inside. The sequence repeats every 29 seconds in both the WebGL scene and the painted fallback. Reduced motion keeps the crew in the cabin.
+- TypeScript and animation checks passed for departure, cast, splash, retrieval, return, loop reset, and three fallback widths. Chrome DevTools could not start a browser for visual playback.
+- Production compilation and type checking passed. Prerendering failed on missing Next.js page modules, and an isolated build attempt hit a filesystem permissions error.
+
+## 2026-12-04 - Wave-driven underwater sunlight
+
+- Refracted the original painted light with the ocean's moving wave slopes. Crests focus the shafts and troughs spread them, so nearby shafts brighten, shift, and fade at different times. Tuna highlights use the same light as the backdrop.
+- Added staggered fades to the painted fallback. TypeScript and CSS compilation passed, and numerical samples across three horizontal spans confirmed independent fades and texture movement. Chrome DevTools could not start because Chrome was unavailable.
+
+## 2026-12-04 - Jellyfish glow
+
+- Added a soft cyan halo around the bell with fainter light along the tentacles. The glow pulses gently with the jellyfish and follows their smaller scale.
+- TypeScript and model checks passed. Live WebGL preview was unavailable.
+
+## 2026-12-04 - Smaller jellyfish
+
+- Reduced every jellyfish's scale by 35% in the landing page ocean scene. TypeScript passed. Chrome was unavailable for live preview.
+
+## 2026-12-04 - Boat visibility and drifting clouds
+
+- Tied the fishing boat's visibility to the same animated waterline as the ocean so the boat clears the frame as the camera dives.
+- Added two cloud layers that travel across the sky at different speeds in both the WebGL scene and the illustrated fallback.
+- TypeScript passed. Checked boat visibility across four viewport shapes and 40 wave phases, and verified that both cloud crops contain visible cloud and transparent sky. Live Chrome playback was unavailable. The production build hit a permissions error in `.next`.
+
+## 2026-12-04 - Smooth landing page scroll
+
+- Eased vertical wheel input and the Catch link on the landing page. The ocean camera follows the browser's scroll position, and touch gestures, keyboard scrolling, and reduced-motion preferences retain native behavior.
+- The production build, TypeScript, and simulated wheel input checks passed. Live verification was blocked by the unavailable Chrome executable and local connection restrictions.
+
+## 2026-12-04 - Removed the ocean pause control
+
+- Removed the landing page pause button and its animation state. The ocean continues to respect reduced-motion settings.
+
+## 2026-12-04 - Restored underwater texture framing
+
+- Restored the earlier shallow-water crop and faded the artwork at its edges to prevent stretched bands. The water and tuna still share the same painted-light coordinates.
+- TypeScript passed. Sampling at four viewport sizes showed fewer rays struck the top texture edge, and edge samples fade out. Chrome was unavailable for live playback.
+
+## 2026-12-04 - Sunlight from the original artwork
+
+- Removed the procedural light shafts, flare overlay, and fallback refraction overlay. The sky, surface highlights, and underwater artwork align to sunlight from the upper right.
+- Tuna highlights sample the original shallow-water artwork and stay on the scales. TypeScript and shader wiring checks passed. Chrome was unavailable for live playback.
+
+## 2026-12-04 - Underwater sunbeams and simpler jellyfish
+
+- Added visible shafts beneath the surface. The water and tuna share the same moving light field, so fish brighten and pick up a brief glint as they cross a shaft.
+- Simplified the jellyfish to a translucent bell with a softer rim, eight trailing tentacles, and two central arms.
+- Checked that both shallow schools cross the lit areas, the light fades at depth, and the simplified model geometry is valid. Chrome was unavailable for live playback.
+
+## 2026-12-04 - Detailed jellyfish and tuna
+
+- Replaced the jellyfish with a sculpted translucent bell, scalloped rim, visible internal canals, and tapered tentacles that trail independently as the bell contracts.
+- Refined both tuna models with thicker beveled fins, a fuller snout, and modeled eyes, gills, and mouths. Schools share geometry while their tails animate independently.
+- TypeScript and model geometry checks passed. Chrome was unavailable for live playback.
+
+## 2026-12-03 - Yellowfin and bluefin tuna models
+
+- Modeled two original 3D tuna silhouettes for the underwater schools. Both have tapered bodies, dark backs, silver bellies, finlets, and animated crescent tails. Yellowfin have longer golden fins, and bluefin have fuller shoulders and shorter fins.
+- TypeScript and geometry checks passed for both models. Chrome was unavailable for live preview.
+
+## 2026-12-03 - Continuous underwater descent
+
+- Extended the camera descent beyond the Catch chapter. Tuna schools, pulsing jellyfish, and drifting particles sit at different depths and pass upward as the camera descends toward the seabed.
+- Anchored the painted water textures in the scene and darkened the water as the light fades. The illustrated fallback also shifts fish layers on scroll.
+- Verified the camera keeps descending and passes fixed world landmarks at four viewport sizes. Chrome was unavailable for live preview.
+
+## 2026-12-03 - Curved waterline rises and falls
+
+- Restored the curved waterline and added a slow vertical camera bob that fades as the camera dives. The boat and wave shading share the same curved crossing.
+- Checked the waterline motion at five viewport sizes. Chrome was unavailable for live preview.
+
+## 2026-12-03 - Level waterline camera
+
+- Leveled the ocean camera and projected the near waterline onto a flat viewing plane. The boat shader shares that same crossing, while small waves still bend the waterline as they pass.
+- Verified the flat baseline and remaining wave movement at five viewport sizes. Chrome was unavailable for live preview.
+
+## 2026-12-03 - Calm surface with passing swells
+
+- Replaced continuous rolling waves with gentle ripples and a passing swell roughly every ten seconds. The boat lifts as the swell reaches it, and foam at the hull fades as the swell passes. Matched the motion in the illustrated fallback.
+- Sampled two swells over twenty seconds at four viewport sizes and checked that the boat stays framed and partly submerged. Chrome was unavailable for live preview.
+
+## 2026-12-03 - Layered waves and painted reflections
+
+- Added a slower cross swell and smaller wind ripples. The 3D surface now carries painted sky reflections, warm sunlight strokes, and broken foam along wave crests. Fine highlights follow the waves in the illustrated fallback.
+- Checked that the boat stays framed and partly submerged over 48 wave phases at four viewport sizes. Chrome was unavailable for live preview.
+
+## 2026-12-03 - Fishing boat visibility and detail
+
+- Kept the cabin and rigging visible by applying water clipping to the submerged hull. Reframed the boat for phone and desktop widths and held the opening view a little longer before the dive.
+- Rounded the hull and added curved rails, ropes, and fenders. Gave the waves brighter crest edges and stronger brush-painted foam around the hull.
+- Checked boat framing and cabin clearance over 48 wave phases at four viewport sizes. Chrome was unavailable for live verification.
+
+## 2026-12-03 - Unslop installation attempt
+
+- Verified the upstream Codex installation path for Unslop. The installer could not reach GitHub from this session, so the skill remains uninstalled.
+
+## 2026-12-03 - Boat sits in the water
+
+- Set the boat's draft and sampled the waves at the bow, stern, and both sides. The sea now hides the submerged hull when viewed from above, and painted foam and shadow follow the hull on the water surface.
+- Synced the illustrated fallback boat to its wave animation. Checked hull immersion over 48 wave phases at four viewport sizes. Live browser playback remains unverified.
+
+## 2026-12-03 - More visible wave crests
+
+- Raised the 3D swells, widened the cream foam, and darkened the troughs. Lit the underside of crests during the dive and strengthened the wave line in the illustrated fallback.
+- Sampled the opening camera and wave geometry at four viewport sizes to verify taller swells preserve the split above and below the surface. Live preview remains unavailable without Chrome.
+
+## 2026-12-03 - Brush-painted 3D ocean
+
+- Reused the original painted boat art as a material texture on the 3D models. Added irregular brush marks to the rolling crests and foam, and brought forward the brushwork from the painted sky and shallow-water artwork.
+- Confirmed the sampled plank is fully opaque and contains tonal variation. Browser playback remains unverified because the Chrome executable is unavailable.
+
+## 2026-12-03 - Three-dimensional ocean crossing
+
+- Replaced the landing background's stacked scenes with a single scroll-driven WebGL view. The camera passes through the same animated wave field that lifts the modeled fishing boat. Painted cloud and water textures, a foamy waterline, gulls, bubbles, and schools of tuna establish the scene above and below the surface.
+- Kept the illustrated fallback for unavailable WebGL. Validated the model geometry and camera crossing at four viewport sizes and passed TypeScript and the design detector. Browser access to the local preview was blocked.
+
+## 2026-12-03 - Stronger ocean and cloud motion
+
+- Added a separate passing cloud layer, larger moving swells, faster foam, and visible ripple bands that travel through the shallows. The water texture and deeper currents move at different speeds.
+- Verified the crest, foam, and bubble positions change over time at four viewport widths. Chrome DevTools verification remains blocked by the missing Chrome executable.
+
+## 2026-12-03 - Continuous painted ocean descent
+
+- Unified the landing backdrop so the painted sky, Vietnamese fishing boat, and gulls scroll past an animated foam line into newly illustrated shallows. Rising bubbles and refracted light carry the transition into the deep-water tuna schools.
+- Added a localized pause control and a still composition for reduced-motion preferences. TypeScript, the Impeccable detector, and wave geometry checks at 390, 768, 1024, and 1440 pixels passed. Browser verification was blocked by local connection permissions and the missing Chrome executable.
+
+## 2026-12-03 - Painted waterline and bubbles
+
+- Extended the animated waterline below the opening viewport. Painted foam strokes and rising bubbles pass into the shallows, which fade into a new painted underwater backdrop behind the existing tuna schools and currents.
+- TypeScript and the Impeccable detector passed. Checked wave and bubble geometry at 390, 768, and 1440 pixels. Live browser verification remains pending because Chrome DevTools MCP could not reach the npm registry.
+
+## 2026-12-03 - Surface scrolls out before the Catch
+
+- Contained the animated sky, boat, and surface waves in the opening viewport. They scroll away with the hero, leaving the underwater currents and tuna behind the remaining chapters.
+- Verified the surface and underwater markup render independently, and that the surface uses hero-relative positioning without waiting for client-side scroll tracking.
+
+## 2026-12-03 - Continuous animated ocean scene
+
+- Made the boat, painted sky, sunlight, and gulls independent animated layers. The surface waves are drawn on canvas and the shared backdrop moves up through the waterline as the hero scrolls away, revealing the currents and tuna below.
+- TypeScript passed, and the wave renderer produced changing paths at phone, tablet, and desktop widths. Browser verification remains pending because Chrome DevTools MCP could not reach the npm registry.
+
+## 2026-12-03 - Painted surface and underwater chapters
+
+- Redesigned the opening with a bright gouache-style Vietnamese fishing boat scene. The painted water fades into the restored animated underwater backdrop at the Catch chapter.
+- Moved the interactive can beside the QR and trace action. TypeScript and CSS checks passed, and the Impeccable detector found no issues. Browser verification remains pending because Chrome DevTools MCP could not reach the npm registry.
+
+## 2026-12-03 - Above-water landing backdrop
+
+- Replaced the underwater backdrop with an open-sea dawn scene. Clouds, light beams, waves, a flock of seagulls, and a fishing boat animate across the shared backdrop. Reduced motion pauses the scene.
+- TypeScript and CSS checks passed. Chrome DevTools MCP is registered, but its npm package was unavailable in the local cache, so browser verification is pending.
+
+## 2026-12-03 - Browser debugging workflow
+
+- Recorded Chrome DevTools MCP as the UI debugging tool. Local registration was blocked by write access to the Codex config, and the execution environment could not resolve the npm registry. The landing-page can render is still unverified.
+
+## 2026-12-03 - Animated landing background
+
+- Added a shared ocean backdrop across the landing page with drifting currents and schools of tuna. The CSS animations respect the browser's reduced-motion setting.
+- TypeScript passed. Confirmed in Edge that the water and fish keep moving behind the hero and the Factory chapter.
+
+## 2026-12-03 - Landing page restored
+
+- Restored the landing page from before the cinematic redesign.
+
+## 2026-12-03 - pnpm migration
+
+- Imported the npm lockfile into pnpm 10.33.3 and retained the direct dependency versions. Updated the setup and script commands and made IDL sync work on Windows.
+- The frozen lockfile check and TypeScript check passed. A clean pnpm install is pending because the registry is unreachable and the local store lacks required packages. The production build also hit a Windows permissions error while writing Next.js output.
+
+## 2026-12-03 - Local setup check
+
+- Confirmed Node.js 24.15.0 and npm 11.13.0. The dapp uses the checked-in trace index and IDL for local development. Only contact email delivery requires RESEND_API_KEY.
+- This environment could not resolve registry.npmjs.org. Offline npm ci reported two missing lockfile entries, and offline npm install could not find zustand 5.0.13 in the cache.
+- Resume with npm install on a network-enabled machine, then run npm run dev. Local startup is pending dependency installation.
+
 ## 2026-11-16 — Repo split: dapp and contracts are now separate repos (session 13)
 
 **Problem:** one repo held the Anchor program, the Next.js dapp, and shared

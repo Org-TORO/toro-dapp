@@ -2,9 +2,9 @@
  * Solana indexer: reads TORO program events from devnet
  * and generates src/data/traceIndex.json (same shape as the EVM indexer).
  *
- * Usage: npx tsx scripts/indexer-solana.ts [program-id] [rpc-url]
+ * Usage: pnpm exec tsx scripts/indexer-solana.ts [program-id] [rpc-url]
  * Defaults: program id from src/idl/toro.json (synced from the toro-contracts
- * repo via `npm run idl:sync`), devnet RPC.
+ * repo via `pnpm run idl:sync`), devnet RPC.
  */
 
 import * as anchor from "@anchor-lang/core";

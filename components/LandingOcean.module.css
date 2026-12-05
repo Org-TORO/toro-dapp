@@ -1,0 +1,82 @@
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(#ddf6f1 0 48svh, #d0efe8 67svh, #238c98 71svh, var(--color-deep) 175svh);
+}
+
+.sceneCanvas {
+  position: sticky;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100svh;
+  visibility: hidden;
+}
+
+.backdrop[data-ocean-mode="full"] .sceneCanvas {
+  visibility: visible;
+}
+
+.liteSurface {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 71svh;
+  background:
+    linear-gradient(90deg, #e0f8efad, #e0f8ef36 44%, transparent 70%),
+    url("/landing-painted-sky.webp") center / cover no-repeat #ddf6f1;
+}
+
+.liteSurface::before {
+  content: "";
+  position: absolute;
+  right: 7%;
+  bottom: -1rem;
+  width: min(56vw, 42rem);
+  aspect-ratio: 824 / 442;
+  background: url("/landing-binh-dinh-boat.webp") center bottom / contain no-repeat;
+}
+
+.liteSurface::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 66svh;
+  background:
+    radial-gradient(ellipse at 77% 0, #83e0cb70, transparent 55%),
+    linear-gradient(#1f8694, transparent);
+}
+
+.loadingScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  background: var(--color-deep);
+}
+
+@media (scripting: enabled) {
+  :global(html):has(.loadingScreen) {
+    overflow: hidden;
+  }
+
+  :global(body):has(.loadingScreen) > :global(nav),
+  .loadingScreen ~ *,
+  .loadingScreen ~ :global(.landing-scroll) * {
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 63.99rem) {
+  .liteSurface {
+    background-position: 74% center;
+  }
+
+  .liteSurface::before {
+    right: 2%;
+    width: min(77vw, 33rem);
+  }
+}
