@@ -4,6 +4,10 @@ Newest first. One entry per work session: what was done, verified, and what's
 next. **Update this at the end of every session** — it's the cheapest way for
 any agent (or human) to resume without re-reading the codebase.
 
+## 2026-12-05 - Fix map imports for Vercel
+
+- Updated the expansion map to import its geographic functions and projection type from the project's declared D3 dependency. TypeScript passed, and sampled coordinates along all three map routes matched the previous imports.
+
 ## 2026-12-05 - Repair the Epilogue partner strip
 
 - Replaced the image-sized marquee with five equally sized logo slots. The logos stay in view while loading and expose partner names to screen readers. Kept the chapter heading, awards, and crew links.

@@ -14,8 +14,8 @@ import {
   Graticule,
   Sphere,
 } from "react-simple-maps";
-import { geoNaturalEarth1, geoInterpolate } from "d3-geo";
-import type { GeoProjection } from "d3-geo";
+import { geoNaturalEarth1, geoInterpolate } from "d3";
+import type { GeoProjection } from "d3";
 
 const GEO_URL = "/maps/countries-110m.json";
 
