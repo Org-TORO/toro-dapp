@@ -1,83 +1,90 @@
-import { geoNaturalEarth1 } from "d3";
-
-type Coordinate = [number, number];
+import { geoNaturalEarth1, geoPath } from "d3";
 
 interface Port {
-  coords: Coordinate;
-  name: string;
-  labelOffset: Coordinate;
+  coords: [number, number];
+  label: string;
   anchor: "start" | "end";
+  offset: [number, number];
 }
 
 const HOME: Port = {
-  coords: [109.22, 13.78], name: "Quy Nhơn", labelOffset: [16, 21], anchor: "start",
+  coords: [109.22, 13.78], label: "Quy Nhơn", anchor: "end", offset: [-12, 23],
 };
 
 const DESTINATIONS: Port[] = [
-  { coords: [129.07, 35.18], name: "Busan", labelOffset: [-13, -12], anchor: "end" },
-  { coords: [139.69, 35.68], name: "Tokyo", labelOffset: [15, 6], anchor: "start" },
-  { coords: [4.48, 51.92], name: "Rotterdam", labelOffset: [-14, 5], anchor: "end" },
+  { coords: [4.48, 51.92], label: "Rotterdam", anchor: "end", offset: [-12, 6] },
+  { coords: [129.07, 35.18], label: "Busan", anchor: "end", offset: [-10, -12] },
+  { coords: [139.69, 35.68], label: "Tokyo", anchor: "start", offset: [12, 6] },
 ];
 
-// Use the base artwork's projection before cropping to the pilot markets.
+// The coastline artwork uses this Natural Earth projection at 1000 × 520.
 const projection = geoNaturalEarth1().fitExtent([[8, 8], [992, 512]], { type: "Sphere" });
+const path = geoPath(projection);
+const frame = { x: 363, y: 48, width: 575, height: 246 };
 
-function PortNode({ port, home = false }: { port: Port; home?: boolean }) {
+function PortLabel({ port, home = false }: { port: Port; home?: boolean }) {
   const [x, y] = projection(port.coords) ?? [0, 0];
-  const [dx, dy] = port.labelOffset;
+  const [dx, dy] = port.offset;
+  const color = home ? "var(--color-gold)" : "#e4edf3";
 
   return (
-    <g transform={`translate(${x} ${y})`}>
-      {home && <circle r={12} fill="none" stroke="var(--color-gold)" opacity={0.6} />}
-      <circle
-        r={home ? 7 : 5.5}
-        fill={home ? "var(--color-gold)" : "currentColor"}
-        stroke="var(--color-deep)"
-        strokeWidth={2}
-      />
+    <g fill={color}>
+      {home && <circle cx={x} cy={y} r={9} fill="none" stroke={color} strokeWidth={0.8} opacity={0.55} />}
+      <circle cx={x} cy={y} r={home ? 4.5 : 3.5} />
       <text
-        x={dx}
-        y={dy}
+        className="font-display"
+        x={x + dx}
+        y={y + dy}
         textAnchor={port.anchor}
-        fontWeight={550}
-        fill={home ? "var(--color-gold)" : "white"}
         stroke="var(--color-deep)"
-        strokeWidth={5}
+        strokeWidth={2.5}
         strokeLinejoin="round"
         paintOrder="stroke"
       >
-        {port.name}
+        {port.label}
       </text>
     </g>
   );
 }
 
 export default function ExpansionMap() {
-  const [homeX, homeY] = projection(HOME.coords) ?? [0, 0];
-
   return (
-    <svg viewBox="335 39 620 265" width={620} height={265} aria-hidden="true">
+    <svg
+      viewBox={`${frame.x} ${frame.y} ${frame.width} ${frame.height}`}
+      width={frame.width}
+      height={frame.height}
+      aria-hidden="true"
+    >
       <defs>
-        <radialGradient id="expansion-map-fade">
-          <stop offset="65%" stopColor="white" />
+        <linearGradient id="expansion-fade-sides">
+          <stop stopColor="white" stopOpacity={0} />
+          <stop offset="15%" stopColor="white" />
+          <stop offset="88%" stopColor="white" />
           <stop offset="100%" stopColor="white" stopOpacity={0} />
-        </radialGradient>
-        <mask id="expansion-map-land">
-          <rect x={335} y={39} width={620} height={265} fill="url(#expansion-map-fade)" />
+        </linearGradient>
+        <linearGradient id="expansion-fade-vertical" x2="0" y2="1">
+          <stop stopColor="white" stopOpacity={0} />
+          <stop offset="22%" stopColor="white" />
+          <stop offset="74%" stopColor="white" />
+          <stop offset="100%" stopColor="white" stopOpacity={0} />
+        </linearGradient>
+        <mask id="expansion-sides" maskUnits="userSpaceOnUse" {...frame}>
+          <rect {...frame} fill="url(#expansion-fade-sides)" />
+        </mask>
+        <mask id="expansion-vertical" maskUnits="userSpaceOnUse" {...frame}>
+          <rect {...frame} fill="url(#expansion-fade-vertical)" />
         </mask>
       </defs>
-      <image href="/maps/expansion-chart.svg" width={1000} height={520} mask="url(#expansion-map-land)" />
-      <g fill="none" stroke="var(--color-gold)" strokeWidth={2.8} strokeDasharray="5 6" strokeLinecap="round" opacity={0.9}>
-        {DESTINATIONS.map((port) => {
-          const [x, y] = projection(port.coords) ?? [0, 0];
-          const centerX = (homeX + x) / 2;
-          const crestY = Math.min(homeY, y) - Math.abs(x - homeX) * 0.27;
-          // Draw a direct connection between markets, without implying a shipping itinerary.
-          return <path key={port.name} d={`M${homeX},${homeY} Q${centerX},${crestY} ${x},${y}`} />;
-        })}
+      <g mask="url(#expansion-sides)">
+        <image href="/maps/expansion-chart.svg" width={1000} height={520} mask="url(#expansion-vertical)" />
       </g>
-      {DESTINATIONS.map((port) => <PortNode key={port.name} port={port} />)}
-      <PortNode port={HOME} home />
+      <g fill="none" stroke="#aabfce" strokeWidth={1.4} strokeDasharray="3 4" strokeLinecap="round">
+        {DESTINATIONS.map((port) => (
+          <path key={port.label} d={path({ type: "LineString", coordinates: [HOME.coords, port.coords] }) ?? undefined} />
+        ))}
+      </g>
+      {DESTINATIONS.map((port) => <PortLabel key={port.label} port={port} />)}
+      <PortLabel port={HOME} home />
     </svg>
   );
 }

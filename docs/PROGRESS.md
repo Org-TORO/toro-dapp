@@ -4,6 +4,11 @@ Newest first. One entry per work session: what was done, verified, and what's
 next. **Update this at the end of every session** — it's the cheapest way for
 any agent (or human) to resume without re-reading the codebase.
 
+## 2026-12-05 - Simplify the Expansion map
+
+- Removed the globe outline and grid, focused the view on Europe and Asia, and used fine static pilot connections with a gold marker for Quy Nhơn. All four port names stay visible.
+- TypeScript passed. Standalone Edge checks confirmed the geography loads and the port labels fit at map widths from 272 to 704 px.
+
 ## 2026-12-05 - Redesign the Expansion map
 
 - Focused the map on the spread from Quy Nhơn to Busan, Tokyo, and Rotterdam. The blue geography fades into the ocean, and dashed gold connections indicate pilot destinations. Kept the shared chapter heading and partner action.

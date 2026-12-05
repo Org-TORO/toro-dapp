@@ -345,34 +345,26 @@
 }
 
 .expansionContent {
-  max-width: min(52rem, max(42rem, 115svh));
-}
-
-.expansionContent .chapterHeading {
-  text-align: center;
-}
-
-.expansionContent .chapterNumber {
-  inset-inline-start: 50%;
-  transform: translateX(-50%);
+  min-width: 0;
 }
 
 .expansionMap {
-  color: var(--chapter-accent);
+  justify-self: center;
+  width: min(100%, 44rem, 120svh);
 }
 
 .expansionMap svg {
   display: block;
   width: 100%;
   height: auto;
-  overflow: hidden;
-  font-size: 25px;
+  font-size: 24px;
 }
 
 @media (min-width: 48rem) {
   .expansionMap svg {
-    font-size: 20px;
+    font-size: 19px;
   }
+
   .expansionDetails {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
