@@ -4,6 +4,11 @@ Newest first. One entry per work session: what was done, verified, and what's
 next. **Update this at the end of every session** — it's the cheapest way for
 any agent (or human) to resume without re-reading the codebase.
 
+## 2026-12-05 - Restore native build dependencies for Vercel
+
+- Restored platform-specific optional packages omitted by the pnpm migration. The lockfile now includes the Linux Lightning CSS and Tailwind Oxide bindings used by PostCSS, along with the native packages for Next.js and esbuild. Used the versions and integrity hashes from the previous npm lockfile.
+- The pnpm frozen-lockfile check, Linux x64 dependency graph check, and TypeScript check passed. Registry DNS blocked a fresh install, and Windows denied creation of a Next.js build directory during the production build. Vercel deployment remains unverified.
+
 ## 2026-12-05 - Remove dividers from The Factory
 
 - Removed the animated connector and horizontal rules. Spacing and typography group the production totals and the six record fields.
