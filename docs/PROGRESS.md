@@ -4,6 +4,11 @@ Newest first. One entry per work session: what was done, verified, and what's
 next. **Update this at the end of every session** — it's the cheapest way for
 any agent (or human) to resume without re-reading the codebase.
 
+## 2026-12-05 - Repair the Epilogue partner strip
+
+- Replaced the image-sized marquee with five equally sized logo slots. The logos stay in view while loading and expose partner names to screen readers. Kept the chapter heading, awards, and crew links.
+- TypeScript and whitespace checks passed. Standalone Edge checks covered both languages at desktop and narrow content widths, including reduced motion. Localhost was unreachable for a full-page browser check.
+
 ## 2026-12-05 - Restore native build dependencies for Vercel
 
 - Restored platform-specific optional packages omitted by the pnpm migration. The lockfile now includes the Linux Lightning CSS and Tailwind Oxide bindings used by PostCSS, along with the native packages for Next.js and esbuild. Used the versions and integrity hashes from the previous npm lockfile.

@@ -752,46 +752,31 @@ function Expansion() {
   );
 }
 
-/* ═══ PARTNERS · full-bleed marquee with edge fades ═══ */
+/* ═══ PARTNERS ═══ */
 
 const partners = [
-  "/partner/BK START.png",
-  "/partner/IEC.png",
-  "/partner/NExus.png",
-  "/partner/SPT.png",
-  "/partner/superteam-logo-white.svg",
+  { name: "BK START", logo: "/partner/BK START.png" },
+  { name: "IEC", logo: "/partner/IEC.png" },
+  { name: "NExus", logo: "/partner/NExus.png" },
+  { name: "SPT", logo: "/partner/SPT.png" },
+  { name: "Superteam", logo: "/partner/superteam-logo-white.svg" },
 ];
 
 function PartnerStrip() {
   const { t } = useT();
   return (
-    <div className={styles.partnerStrip}>
+    <div>
       <p className="font-mono-data text-[11px] tracking-[0.3em] uppercase text-white/65 mb-2">
         {t.landing.epilogue.partnersLabel}
       </p>
-      <div
-        className={styles.partnerWindow}
-      >
-        <div className={`${styles.partnerTrack} motion-safe:animate-scroll`} style={{ animationDuration: "40s" }}>
-          {[0, 1].map((copy) => (
-            <div key={copy} className={styles.partnerSet} aria-hidden={copy === 1}>
-              {partners.map((logo, i) => (
-                <div key={`${copy}-${i}`} className={styles.partnerLogo}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={logo}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    draggable={false}
-                    className="h-full max-w-full object-contain opacity-65 hover:opacity-100 transition-opacity duration-300"
-                  />
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
+      <ul className={styles.partnerLogos}>
+        {partners.map(({ name, logo }) => (
+          <li key={name} className={styles.partnerLogo}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={logo} alt={name} loading="lazy" decoding="async" draggable={false} />
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
