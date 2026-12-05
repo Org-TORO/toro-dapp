@@ -118,8 +118,8 @@ export const en = {
       kicker: "Expansion",
       titleA: "The next",
       titleEm: "ports of call.",
-      mapLabel: "Pilot shipping routes from Quy Nhơn to Busan, Tokyo, and Rotterdam",
-      body: "TORO is built for real supply chains, not demos. We are opening pilot lanes from Vietnam to Korea, Japan and the EU, and we are looking for seafood processors, exporters and importers to put their shipments on chain with us.",
+      mapLabel: "Planned pilot connections from Quy Nhơn in Vietnam to Busan, Tokyo, and Rotterdam",
+      body: "From Quy Nhơn to East Asia and Europe, we’re looking for seafood processors, exporters, and importers to trace pilot shipments on-chain with TORO.",
       cta: "Become a partner",
     },
     epilogue: {
@@ -257,8 +257,8 @@ export const vi: typeof en = {
       kicker: "Mở rộng",
       titleA: "Những cảng",
       titleEm: "tiếp theo.",
-      mapLabel: "Các tuyến vận chuyển thí điểm từ Quy Nhơn đến Busan, Tokyo và Rotterdam",
-      body: "TORO được xây dựng cho chuỗi cung ứng thật, chứ không phải bản demo. Chúng tôi đang mở các tuyến thử nghiệm từ Việt Nam đến Hàn Quốc, Nhật Bản và EU, và tìm kiếm các nhà chế biến, xuất khẩu, nhập khẩu thủy hải sản để cùng đưa lô hàng lên chuỗi khối.",
+      mapLabel: "Các kết nối thí điểm dự kiến từ Quy Nhơn, Việt Nam đến Busan, Tokyo và Rotterdam",
+      body: "Từ Quy Nhơn đến Đông Á và châu Âu, TORO đang tìm đối tác chế biến, xuất khẩu và nhập khẩu thủy hải sản để truy xuất nguồn gốc các lô hàng thí điểm trên blockchain.",
       cta: "Trở thành đối tác",
     },
     epilogue: {

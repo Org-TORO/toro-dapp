@@ -533,18 +533,16 @@ function Voyage() {
 
 function Expansion({ map }: { map: ReactNode }) {
   const { t } = useT();
+  const { kicker, titleA, titleEm, mapLabel, body, cta } = t.landing.expansion;
   return (
     <section id="expansion" aria-labelledby="expansion-title" className={styles.chapterSection}>
       <div data-landing-center className={`${styles.chapterContent} ${styles.expansionContent}`}>
-        <ChapterHeading id="expansion-title" num="06" kicker={t.landing.expansion.kicker}
-          title={<>{t.landing.expansion.titleA} <em className={styles.goldEmphasis}>{t.landing.expansion.titleEm}</em></>} />
-        <div className={styles.expansionMap} role="img" aria-label={t.landing.expansion.mapLabel}>
-          <img src="/maps/expansion-chart.svg" alt="" width={1000} height={520} loading="lazy" decoding="async" />
-          {map}
-        </div>
+        <ChapterHeading id="expansion-title" num="06" kicker={kicker}
+          title={<>{titleA} <em className={styles.goldEmphasis}>{titleEm}</em></>} />
+        <div className={styles.expansionMap} role="img" aria-label={mapLabel}>{map}</div>
         <div className={styles.expansionDetails}>
-          <p className={styles.chapterBody}>{t.landing.expansion.body}</p>
-          <div><StampButton href="/contact">{t.landing.expansion.cta}</StampButton></div>
+          <p className={styles.chapterBody}>{body}</p>
+          <div><StampButton href="/contact">{cta}</StampButton></div>
         </div>
       </div>
     </section>

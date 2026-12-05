@@ -1,139 +1,83 @@
-import { geoNaturalEarth1, geoInterpolate } from "d3";
-import type { GeoProjection } from "d3";
+import { geoNaturalEarth1 } from "d3";
+
+type Coordinate = [number, number];
 
 interface Port {
-  id: string;
-  coords: [number, number];
-  label: string;
-  anchor: "start" | "middle" | "end";
-  dx: number;
-  dy: number;
+  coords: Coordinate;
+  name: string;
+  labelOffset: Coordinate;
+  anchor: "start" | "end";
 }
 
-const HOME_PORT: Port = {
-  id: "home",
-  coords: [109.22, 13.78], // Quy Nhơn
-  label: "Quy Nhơn",
-  anchor: "end",
-  dx: -14,
-  dy: 23,
+const HOME: Port = {
+  coords: [109.22, 13.78], name: "Quy Nhơn", labelOffset: [16, 21], anchor: "start",
 };
 
 const DESTINATIONS: Port[] = [
-  { id: "busan", coords: [129.07, 35.18], label: "Busan", anchor: "end", dx: -14, dy: -10 },
-  { id: "tokyo", coords: [139.69, 35.68], label: "Tokyo", anchor: "start", dx: 14, dy: 6 },
-  { id: "rotterdam", coords: [4.48, 51.92], label: "Rotterdam", anchor: "start", dx: 14, dy: -12 },
+  { coords: [129.07, 35.18], name: "Busan", labelOffset: [-13, -12], anchor: "end" },
+  { coords: [139.69, 35.68], name: "Tokyo", labelOffset: [15, 6], anchor: "start" },
+  { coords: [4.48, 51.92], name: "Rotterdam", labelOffset: [-14, 5], anchor: "end" },
 ];
 
-/* Dotted great-circle lane, dots flowing toward the destination. */
-function RouteArc({
-  from,
-  to,
-  projection,
-}: {
-  from: [number, number];
-  to: [number, number];
-  projection: GeoProjection;
-}) {
-  const interpolate = geoInterpolate(from, to);
-  const parts: string[] = [];
-  for (let i = 0; i <= 96; i++) {
-    const pt = projection(interpolate(i / 96));
-    if (!pt) continue;
-    parts.push(`${i === 0 ? "M" : "L"}${pt[0].toFixed(1)},${pt[1].toFixed(1)}`);
-  }
-  const d = parts.join("");
+// Use the base artwork's projection before cropping to the pilot markets.
+const projection = geoNaturalEarth1().fitExtent([[8, 8], [992, 512]], { type: "Sphere" });
 
-  return (
-    <path
-      d={d}
-      fill="none"
-      stroke="#92d5f2"
-      strokeWidth={2.8}
-      strokeDasharray="1 7"
-      strokeLinecap="round"
-      className="map-route-flow"
-    />
-  );
-}
-
-function PortNode({
-  port,
-  projection,
-  home = false,
-}: {
-  port: Port;
-  projection: GeoProjection;
-  home?: boolean;
-}) {
+function PortNode({ port, home = false }: { port: Port; home?: boolean }) {
   const [x, y] = projection(port.coords) ?? [0, 0];
+  const [dx, dy] = port.labelOffset;
 
   return (
-    <g transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}>
-      {home && (
-        <circle
-          r={9}
-          fill="none"
-          stroke="#ffc354"
-          strokeWidth={1}
-          className="map-port-ping"
-          opacity={0.6}
-        />
-      )}
+    <g transform={`translate(${x} ${y})`}>
+      {home && <circle r={12} fill="none" stroke="var(--color-gold)" opacity={0.6} />}
       <circle
-        r={home ? 8 : 6}
-        fill={home ? "#ffc354" : "#c1ebff"}
-        stroke="#08101f"
-        strokeWidth={1.5}
+        r={home ? 7 : 5.5}
+        fill={home ? "var(--color-gold)" : "currentColor"}
+        stroke="var(--color-deep)"
+        strokeWidth={2}
       />
-
       <text
-        x={port.dx}
-        y={port.dy}
+        x={dx}
+        y={dy}
         textAnchor={port.anchor}
-        fontSize={20}
-        fontWeight={650}
-        fill={home ? "#ffc354" : "#f1f9ff"}
-        stroke="#0a1526"
-        strokeWidth={4}
+        fontWeight={550}
+        fill={home ? "var(--color-gold)" : "white"}
+        stroke="var(--color-deep)"
+        strokeWidth={5}
         strokeLinejoin="round"
         paintOrder="stroke"
       >
-        {port.label}
+        {port.name}
       </text>
     </g>
   );
 }
 
 export default function ExpansionMap() {
-  const projection = geoNaturalEarth1().fitExtent(
-    [[8, 8], [992, 512]],
-    { type: "Sphere" },
-  );
+  const [homeX, homeY] = projection(HOME.coords) ?? [0, 0];
 
   return (
-    <svg viewBox="0 0 1000 520" aria-hidden="true">
-      {DESTINATIONS.map((dest) => (
-        <RouteArc
-          key={dest.label}
-          from={HOME_PORT.coords}
-          to={dest.coords}
-          projection={projection}
-        />
-      ))}
-
-      {DESTINATIONS.map((dest) => (
-        <PortNode
-          key={dest.id}
-          port={dest}
-          projection={projection}
-        />
-      ))}
-      <PortNode
-        port={HOME_PORT}
-        projection={projection}
-        home
-      />
+    <svg viewBox="335 39 620 265" width={620} height={265} aria-hidden="true">
+      <defs>
+        <radialGradient id="expansion-map-fade">
+          <stop offset="65%" stopColor="white" />
+          <stop offset="100%" stopColor="white" stopOpacity={0} />
+        </radialGradient>
+        <mask id="expansion-map-land">
+          <rect x={335} y={39} width={620} height={265} fill="url(#expansion-map-fade)" />
+        </mask>
+      </defs>
+      <image href="/maps/expansion-chart.svg" width={1000} height={520} mask="url(#expansion-map-land)" />
+      <g fill="none" stroke="var(--color-gold)" strokeWidth={2.8} strokeDasharray="5 6" strokeLinecap="round" opacity={0.9}>
+        {DESTINATIONS.map((port) => {
+          const [x, y] = projection(port.coords) ?? [0, 0];
+          const centerX = (homeX + x) / 2;
+          const crestY = Math.min(homeY, y) - Math.abs(x - homeX) * 0.27;
+          // Draw a direct connection between markets, without implying a shipping itinerary.
+          return <path key={port.name} d={`M${homeX},${homeY} Q${centerX},${crestY} ${x},${y}`} />;
+        })}
+      </g>
+      {DESTINATIONS.map((port) => <PortNode key={port.name} port={port} />)}
+      <PortNode port={HOME} home />
     </svg>
   );
 }

@@ -345,38 +345,34 @@
 }
 
 .expansionContent {
-  min-width: 0;
+  max-width: min(52rem, max(42rem, 115svh));
+}
+
+.expansionContent .chapterHeading {
+  text-align: center;
+}
+
+.expansionContent .chapterNumber {
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
 }
 
 .expansionMap {
-  position: relative;
-  justify-self: center;
-  width: min(100%, 38rem);
-  aspect-ratio: 500 / 300;
-  overflow: clip;
+  color: var(--chapter-accent);
 }
 
-.expansionMap > :is(img, svg) {
-  position: absolute;
-  inset: 0 auto auto 0;
+.expansionMap svg {
   display: block;
-  width: 200%;
-  max-width: none;
+  width: 100%;
   height: auto;
-  transform: translateX(-48%);
+  overflow: hidden;
+  font-size: 25px;
 }
 
 @media (min-width: 48rem) {
-  .expansionMap {
-    width: min(100%, max(42rem, 100svh));
-    aspect-ratio: 1000 / 520;
+  .expansionMap svg {
+    font-size: 20px;
   }
-
-  .expansionMap > :is(img, svg) {
-    width: 100%;
-    transform: none;
-  }
-
   .expansionDetails {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;

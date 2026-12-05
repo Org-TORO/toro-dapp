@@ -69,25 +69,6 @@ html:has(.landing-scroll)::-webkit-scrollbar {
   100% { transform: translateX(-50%); }
 }
 
-/* ─── Expansion map: flowing trade routes & pulsing home port ─── */
-@keyframes dash-flow {
-  to { stroke-dashoffset: -8; }
-}
-.map-route-flow {
-  animation: dash-flow 1.6s linear infinite;
-}
-
-@keyframes port-ping {
-  0% { transform: scale(0.6); opacity: 0.8; }
-  80% { transform: scale(2.4); opacity: 0; }
-  100% { transform: scale(2.4); opacity: 0; }
-}
-.map-port-ping {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: port-ping 2.4s ease-out infinite;
-}
-
 /* ─── TrustGraph Anomaly Animations ─── */
 @keyframes pulse-node {
   0% { transform: scale(1); }
@@ -118,8 +99,6 @@ html:has(.landing-scroll)::-webkit-scrollbar {
 /* ─── Reduced motion: freeze ambient loops, keep content static ─── */
 @media (prefers-reduced-motion: reduce) {
   .animate-scroll,
-  .map-route-flow,
-  .map-port-ping,
   .anomaly-node,
   .anomaly-link,
   .animate-ping,

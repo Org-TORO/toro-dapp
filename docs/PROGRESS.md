@@ -4,6 +4,11 @@ Newest first. One entry per work session: what was done, verified, and what's
 next. **Update this at the end of every session** — it's the cheapest way for
 any agent (or human) to resume without re-reading the codebase.
 
+## 2026-12-05 - Redesign the Expansion map
+
+- Focused the map on the spread from Quy Nhơn to Busan, Tokyo, and Rotterdam. The blue geography fades into the ocean, and dashed gold connections indicate pilot destinations. Kept the shared chapter heading and partner action.
+- TypeScript passed. Standalone Edge checks confirmed all four labels fit without overlap at map widths from 288 to 832 px. The production build was blocked by a Windows permission error when Next.js created its output directories.
+
 ## 2026-12-05 - Remove ambient rising bubbles
 
 - Removed the continuous bubble animation from the landing ocean. The fishing net still releases a brief burst of bubbles on impact.
