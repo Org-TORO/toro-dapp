@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
@@ -11,6 +11,15 @@ export default function ExplorerSearch({ demoLots }: { demoLots: string[] }) {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [isFocused, setIsFocused] = useState(false);
+  // Batches just co-signed in the Toro field app, read live from devnet (app/api/field-batches).
+  const [liveBatches, setLiveBatches] = useState<{ batchCode: string; fishType: string }[]>([]);
+
+  useEffect(() => {
+    fetch("/api/field-batches")
+      .then((response) => (response.ok ? response.json() : []))
+      .then(setLiveBatches)
+      .catch(() => setLiveBatches([]));
+  }, []);
 
   const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -66,6 +75,28 @@ export default function ExplorerSearch({ demoLots }: { demoLots: string[] }) {
                 />
               </form>
             </div>
+
+            {liveBatches.length > 0 && (
+              <div className="mt-8">
+                <p className="font-mono-data text-[11px] tracking-[0.25em] uppercase text-gold/70 mb-3">
+                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-gold mr-2 align-middle animate-pulse" />
+                  {t.trace.search.liveLabel}
+                </p>
+                <div className="flex flex-wrap justify-center gap-2">
+                  {liveBatches.map((batch) => (
+                    <Link
+                      key={batch.batchCode}
+                      href={`/explorer/${encodeURIComponent(batch.batchCode)}`}
+                      prefetch={false}
+                      title={batch.fishType}
+                      className="font-mono-data text-xs px-4 py-2 rounded-full border border-gold/25 text-white/60 hover:text-white hover:border-gold/60 hover:bg-gold/10 transition-all"
+                    >
+                      {batch.batchCode}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {demoLots.length > 0 && (
               <div className="mt-8">

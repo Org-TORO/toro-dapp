@@ -16,6 +16,7 @@ app/               Next.js 15 App Router: / (landing), /explorer, /explorer/[id]
 components/        Can3D (react-three-fiber), TrustGraphSimulator, TraceTreeAnimation, etc.
 src/lib/trace.ts   Types + fetchProductLot() over the static JSON index
 src/lib/toro.ts    PROGRAM_ID + Solscan URL helpers — single source of truth
+src/lib/field-batch.ts  Server-only: reads field-app batches (FIELD_PROGRAM_ID) live from devnet
 src/idl/toro.json  COPIES the program IDL. Do not hand-edit; run `pnpm run idl:sync`
 src/data/traceIndex.json  GENERATED FILE — do not hand-edit (see indexer)
 scripts/indexer-solana.ts Crawls devnet events → regenerates traceIndex.json

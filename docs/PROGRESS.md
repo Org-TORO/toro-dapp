@@ -4,6 +4,14 @@ Newest first. One entry per work session: what was done, verified, and what's
 next. **Update this at the end of every session** — it's the cheapest way for
 any agent (or human) to resume without re-reading the codebase.
 
+## 2026-12-07 - Show field-app batches in the explorer
+
+- `/explorer/[id]` now also finds batches co-signed in the Toro field app (toro.com.vn/sandbox). The server reads the batch account straight from devnet (`src/lib/field-batch.ts`, program `FIELD_PROGRAM_ID`). There is no indexer. The passport shows the catch as stage 1, a "Two people, two signatures" card (both signer keys, data hash, batch account, commit time) and stages 2-5 as not recorded yet. The page revalidates every 30 s.
+- `/explorer` lists the latest field batches as live chips (`/api/field-batches`). Demo lots are unchanged.
+- `next.config.ts` forwards `/sandbox` and `/sandbox/monitor` to the sandbox's Vercel projects, as the archived repo's `sandbox-route` branch did, so the domain can move to this repo.
+- No new dependency. The PDA derivation uses a hand-written ed25519 on-curve check that matched `@noble/curves` on 20,000 random inputs.
+- TypeScript and the production build passed. A browser check against devnet passed 14 of 14 checks: live chips, a real batch with both signers, lowercase codes, the unverified page, TORO-01 unchanged, Vietnamese, both rewrites and no page errors.
+
 ## 2026-12-07 - Load the Factory demo player up front
 
 - Removed the custom Play button and rendered the YouTube iframe as soon as the page loads. The video starts when the viewer presses YouTube's Play button, with inline playback enabled on iOS.

@@ -1,5 +1,6 @@
 import traceIndex from "../data/traceIndex.json";
 import { solscanTxUrl } from "./toro";
+import type { FieldBatch } from "./field-batch";
 
 // ───────── Types ─────────
 
@@ -25,6 +26,8 @@ export type ProductLot = {
   packagingDate: number;
   batches: ProductBatch[];
   lotTraces: TraceStage[];
+  /** Set when the code is a batch co-signed in the Toro field app (read live from devnet). */
+  fieldBatch?: FieldBatch;
 };
 
 // ───────── Local JSON Index ─────────
