@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, useRef, type ReactNode } from "react";
 import { easeInOut, motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { ArrowDown, ArrowUpRight, Play, Snowflake, Trophy } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Snowflake, Trophy } from "lucide-react";
 import dynamic from "next/dynamic";
 import LazySection from "@/components/LazySection";
 import LandingOcean, { useLandingOcean } from "@/components/LandingOcean";
@@ -195,7 +195,6 @@ function TheFactory({ lot, inventory, manufacturing }: {
   const { t } = useT();
   const contentRef = useRef<HTMLDivElement>(null);
   const inView = useInView(contentRef, { amount: 0.5 });
-  const [videoRequested, setVideoRequested] = useState(false);
   const { title, location, input, output, record, spec, body, sigLabel, videoCaption } = t.landing.factoryChapter;
   const demoVideoId = "qQQoK-IuPGw";
   const inputWeight = d(manufacturing, "Input Weight (kg)");
@@ -241,19 +240,14 @@ function TheFactory({ lot, inventory, manufacturing }: {
         <figure className={styles.factoryMedia}>
           <div className={styles.factoryPhone}>
             <div className={styles.factoryVideo}>
-              {videoRequested ? (
-                <iframe
-                  src={`https://www.youtube-nocookie.com/embed/${demoVideoId}?rel=0&autoplay=1`}
-                  title={videoCaption}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                  className={styles.factoryPlayer}
-                />
-              ) : (
-                <button type="button" className={styles.factoryPlay} onClick={() => setVideoRequested(true)} aria-label={videoCaption}>
-                  <Play size={32} strokeWidth={1.5} aria-hidden="true" />
-                </button>
-              )}
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${demoVideoId}?rel=0&playsinline=1`}
+                title={videoCaption}
+                loading="eager"
+                allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                className={styles.factoryPlayer}
+              />
             </div>
           </div>
           <figcaption>

@@ -4,6 +4,11 @@ Newest first. One entry per work session: what was done, verified, and what's
 next. **Update this at the end of every session** — it's the cheapest way for
 any agent (or human) to resume without re-reading the codebase.
 
+## 2026-12-07 - Load the Factory demo player up front
+
+- Removed the custom Play button and rendered the YouTube iframe as soon as the page loads. The video starts when the viewer presses YouTube's Play button, with inline playback enabled on iOS.
+- TypeScript passed. Checked that the iframe is rendered unconditionally. Local network restrictions blocked a browser playback check.
+
 ## 2026-12-07 - Add the animated Process Overview
 
 - Added the six-stage route after the tuna can, with synchronized gold waypoints, bilingual verification details, and app and web demo dialogs. The route follows the reduced-motion preference.
