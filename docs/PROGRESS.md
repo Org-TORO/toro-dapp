@@ -4,6 +4,13 @@ Newest first. One entry per work session: what was done, verified, and what's
 next. **Update this at the end of every session** — it's the cheapest way for
 any agent (or human) to resume without re-reading the codebase.
 
+## 2026-12-07 - Explorer follows the Toro field app
+
+- `/explorer` now lists the batches co-signed in the Toro field app (toro.com.vn/sandbox), read live from Solana devnet (`/api/field-batches`). The old program's mock lots are no longer listed; their pages still open by code (TORO-01…).
+- `/explorer/[id]` falls back to the field-ledger program (`FIELD_PROGRAM_ID`, PDA `["batch", sha256(code)]`) when a code is not in the static index. `src/lib/field-batch.ts` reads it with no indexer and no new dependency. The passport shows the catch as stage 1, a "Two people, two signatures" card (both signer keys, data hash, batch account, commit time) and stages 2-5 as not recorded yet.
+- `next.config.ts` forwards `/sandbox` and `/sandbox/monitor` to the sandbox's Vercel projects. This replaces the archived repo's `sandbox-route` branch.
+- Build passed. A browser check against devnet passed 14 of 14 checks, in English and Vietnamese.
+
 ## 2026-11-16 — Repo split: dapp and contracts are now separate repos (session 13)
 
 **Problem:** one repo held the Anchor program, the Next.js dapp, and shared

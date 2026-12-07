@@ -1,37 +1,34 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Search } from "lucide-react";
 import { useT } from "@/src/lib/i18n";
-import traceIndex from "@/src/data/traceIndex.json";
-
-type TraceEntry = { timestamp: number };
-type LotEntry = {
-  packagingDate?: number;
-  batches?: { trace?: TraceEntry[] }[];
-  lotTraces?: TraceEntry[];
-};
-
-/** The 5 most recently recorded demo lots (by latest on-chain tx timestamp). */
-const DEMO_LOTS = (Object.entries(traceIndex.lots) as [string, LotEntry][])
-  .map(([code, lot]) => {
-    const stamps = [
-      ...(lot.batches ?? []).flatMap((b) => b.trace ?? []),
-      ...(lot.lotTraces ?? []),
-    ].map((t) => t.timestamp);
-    return [code, stamps.length ? Math.max(...stamps) : (lot.packagingDate ?? 0)] as const;
-  })
-  .sort((a, b) => b[1] - a[1])
-  .slice(0, 5)
-  .map(([code]) => code);
+type LiveBatch = { batchCode: string; fishType: string; committedAt: number };
 
 export default function ExplorerPage() {
   const { t } = useT();
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [isFocused, setIsFocused] = useState(false);
+  // Batches co-signed in the Toro field app, read live from devnet (app/api/field-batches).
+  // The old program's mock lots (TORO-01…) are no longer listed here; their pages still open by code.
+  const [live, setLive] = useState<LiveBatch[] | null>(null);
+  const [liveFailed, setLiveFailed] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/field-batches")
+      .then((response) => {
+        if (!response.ok) throw new Error(String(response.status));
+        return response.json() as Promise<LiveBatch[]>;
+      })
+      .then(setLive)
+      .catch(() => {
+        setLive([]);
+        setLiveFailed(true);
+      });
+  }, []);
 
   const handleSearch = () => {
     if (searchQuery.trim()) {
@@ -100,24 +97,35 @@ export default function ExplorerPage() {
               </div>
             </div>
 
-            {DEMO_LOTS.length > 0 && (
-              <div className="mt-8">
-                <p className="font-mono-data text-[11px] tracking-[0.25em] uppercase text-white/30 mb-3">
-                  {t.trace.search.demoLabel}
-                </p>
+            <div className="mt-8">
+              <p className="font-mono-data text-[11px] tracking-[0.25em] uppercase text-gold/70 mb-3">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-gold mr-2 align-middle animate-pulse" />
+                {t.trace.search.liveLabel}
+              </p>
+              {live === null ? (
+                <p className="text-white/40 text-sm">{t.trace.search.liveLoading}</p>
+              ) : live.length > 0 ? (
                 <div className="flex flex-wrap justify-center gap-2">
-                  {DEMO_LOTS.map((code) => (
+                  {live.map((batch) => (
                     <button
-                      key={code}
-                      onClick={() => router.push(`/explorer/${code}`)}
-                      className="font-mono-data text-xs px-4 py-2 rounded-full border border-white/10 text-white/50 hover:text-white hover:border-ocean/50 hover:bg-ocean/10 transition-all"
+                      key={batch.batchCode}
+                      onClick={() => router.push(`/explorer/${batch.batchCode}`)}
+                      title={batch.fishType}
+                      className="font-mono-data text-xs px-4 py-2 rounded-full border border-gold/25 text-white/60 hover:text-white hover:border-gold/60 hover:bg-gold/10 transition-all"
                     >
-                      {code}
+                      {batch.batchCode}
                     </button>
                   ))}
                 </div>
-              </div>
-            )}
+              ) : (
+                <p className="text-white/40 text-sm">
+                  {liveFailed ? t.trace.search.liveError : t.trace.search.liveEmpty}{" "}
+                  <a href="/sandbox" className="text-ocean hover:text-white underline underline-offset-4">
+                    {t.trace.search.trySandbox}
+                  </a>
+                </p>
+              )}
+            </div>
           </motion.div>
         </div>
       </section>

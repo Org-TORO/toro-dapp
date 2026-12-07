@@ -1,5 +1,6 @@
 import traceIndex from "../data/traceIndex.json";
 import { solscanTxUrl } from "./toro";
+import type { FieldBatch } from "./field-batch";
 
 // ───────── Types ─────────
 
@@ -25,6 +26,8 @@ export type ProductLot = {
   packagingDate: number;
   batches: ProductBatch[];
   lotTraces: TraceStage[];
+  /** Set when the code is a batch co-signed in the Toro field app (read live from devnet). */
+  fieldBatch?: FieldBatch;
 };
 
 // ───────── Local JSON Index ─────────
@@ -38,8 +41,17 @@ const index = traceIndex as unknown as {
 export async function fetchProductLot(lotCode: string): Promise<ProductLot | null> {
   const wanted = lotCode.trim().toLowerCase();
   const key = Object.keys(index.lots).find((k) => k.toLowerCase() === wanted);
-  if (!key) return null;
-  return index.lots[key];
+  if (key) return index.lots[key];
+  return fetchFieldBatchLot(lotCode.trim());
+}
+
+/** Batches co-signed in the Toro field app are not in the static index: ask the live reader. */
+async function fetchFieldBatchLot(code: string): Promise<ProductLot | null> {
+  if (!code) return null;
+  const response = await fetch(`/api/field-batches/${encodeURIComponent(code)}`);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`field batch lookup failed: ${response.status}`);
+  return (await response.json()) as ProductLot;
 }
 
 // ───────── Explorer URL ─────────

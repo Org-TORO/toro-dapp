@@ -11,6 +11,16 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  // The Toro field app sandbox and its admin site are separate Vercel projects served under this domain.
+  // /sandbox/monitor must come before /sandbox.
+  async rewrites() {
+    return [
+      { source: "/sandbox/monitor", destination: "https://toro-sandbox-admin.vercel.app/sandbox/monitor" },
+      { source: "/sandbox/monitor/:path*", destination: "https://toro-sandbox-admin.vercel.app/sandbox/monitor/:path*" },
+      { source: "/sandbox", destination: "https://toro-sandbox.vercel.app/sandbox" },
+      { source: "/sandbox/:path*", destination: "https://toro-sandbox.vercel.app/sandbox/:path*" },
+    ];
+  },
   eslint: {
     ignoreDuringBuilds: true,
   },

@@ -7,7 +7,7 @@ import { fetchProductLot, explorerUrl } from "@/src/lib/trace";
 import type { ProductLot, TraceStage } from "@/src/lib/trace";
 import { useT } from "@/src/lib/i18n";
 import type { Locale } from "@/src/lib/i18n";
-import { PROGRAM_ID } from "@/src/lib/toro";
+import { FIELD_PROGRAM_ID, PROGRAM_ID, solscanAccountUrl } from "@/src/lib/toro";
 
 function getDetail(traces: TraceStage[], stage: number, key: string): string {
   const t = traces.find((x) => x.stage === stage);
@@ -20,6 +20,18 @@ function fmtDate(ts: number, locale: Locale): string {
   const d = new Date(ts * 1000);
   return d.toLocaleDateString(locale === "vi" ? "vi-VN" : "en-US");
 }
+
+function fmtDateTime(ts: number, locale: Locale): string {
+  return new Date(ts * 1000).toLocaleString(locale === "vi" ? "vi-VN" : "en-US", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
+// Sandbox organizations use on-chain ids 1_000_000_000 + their id, so they never share an entity
+// with the internal app.
+const SANDBOX_ORG_OFFSET = BigInt(1_000_000_000);
 
 const STAGE_STYLE = [
   { num: 1, color: "bg-blue-600", icon: "fa-ship" },
@@ -195,6 +207,14 @@ export default function TraceDetailClient() {
   }
 
   const stageMeta = STAGE_STYLE.map((s, i) => ({ ...s, ...td.stages[i] }));
+  // A batch co-signed in the Toro field app: only the catch (stage 1) is on chain so far.
+  const fb = product.fieldBatch;
+  const tf = td.field;
+  const orgLabel = fb?.orgId
+    ? BigInt(fb.orgId) >= SANDBOX_ORG_OFFSET
+      ? tf.sandboxOrg(String(BigInt(fb.orgId) - SANDBOX_ORG_OFFSET))
+      : fb.orgId
+    : "…";
 
   const batch = product.batches[Math.min(activeBatchIdx, product.batches.length - 1)];
   const batchTrace = batch?.trace || [];
@@ -207,8 +227,17 @@ export default function TraceDetailClient() {
   const recorder = custody.map((c) => c.trace?.recorder).find(Boolean);
 
   const kpi = [
-    { icon: "fa-regular fa-calendar", title: td.kpi.departure, value: fmtDate(product.packagingDate, locale) },
-    { icon: "fa-solid fa-fish", title: td.kpi.productType, value: td.kpi.cannedTuna },
+    {
+      icon: "fa-regular fa-calendar",
+      title: fb ? td.labels.catchDate : td.kpi.departure,
+      // Field batches: day/month in both languages, matching the catch date in the journey below.
+      value: fb ? getDetail(batchTrace, 1, "Catch Date") : fmtDate(product.packagingDate, locale),
+    },
+    {
+      icon: "fa-solid fa-fish",
+      title: td.kpi.productType,
+      value: fb ? (fb.batchType === "frozen" ? tf.productFrozen : tf.productFresh) : td.kpi.cannedTuna,
+    },
     { icon: "fa-solid fa-water", title: td.kpi.species, value: getDetail(batchTrace, 1, "Fish Species") },
     { icon: "fa-solid fa-location-dot", title: td.kpi.region, value: getDetail(batchTrace, 1, "Region") },
   ];
@@ -249,7 +278,7 @@ export default function TraceDetailClient() {
               <img src="/Logo_darkbg.png" alt="TORO" className="w-16 h-auto mx-auto mb-4 opacity-90" />
               <p className="text-[#c7d2fe] text-[11px] tracking-[2px] font-medium mb-2">{td.heroEyebrow}</p>
               <h1 className="text-white text-xl font-extrabold leading-relaxed">
-                {td.heroTitle[0]}<br />{td.heroTitle[1]}
+                {(fb ? tf.heroTitle : td.heroTitle)[0]}<br />{(fb ? tf.heroTitle : td.heroTitle)[1]}
               </h1>
             </div>
           </section>
@@ -263,12 +292,12 @@ export default function TraceDetailClient() {
               <div className="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center text-xs">
                 <i className="fa-solid fa-check" />
               </div>
-              {td.verified}
+              {fb ? tf.verified : td.verified}
             </div>
             <div className="flex justify-between items-start gap-6">
               <div className="flex-1 min-w-0">
                 <p className="text-slate-500 text-xs font-bold tracking-wide mb-2">{td.traceCode}</p>
-                <p className="text-[#0f172a] text-2xl font-extrabold leading-tight mb-5 break-words">
+                <p className={`text-[#0f172a] ${id.length > 14 ? "text-lg" : "text-2xl"} font-extrabold leading-tight mb-5 break-words`}>
                   {id}
                 </p>
                 {qrUrl && (
@@ -302,6 +331,56 @@ export default function TraceDetailClient() {
               </div>
             ))}
           </div>
+
+          {fb && (
+            <div className="bg-white rounded-3xl p-6 shadow-sm mb-8">
+              <p className="text-[10px] tracking-[2px] font-bold text-slate-400">{tf.cosignTitle}</p>
+              <h2 className="text-xl font-extrabold text-[#0f2a5f] mt-1 mb-2">{tf.cosignSubtitle}</h2>
+              <p className="text-slate-500 text-sm leading-relaxed mb-5">{tf.cosignBody}</p>
+              <div className="border-t border-slate-100">
+                {[
+                  { label: tf.mainStaff, key: fb.mainStaff },
+                  { label: tf.secondStaff, key: fb.secondStaff },
+                ].map((signer) => (
+                  <a
+                    key={signer.label}
+                    href={solscanAccountUrl(signer.key)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-3 py-3 border-b border-slate-100 group"
+                  >
+                    <span className="w-8 h-8 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-sm flex-shrink-0">
+                      <i className="fa-solid fa-signature" />
+                    </span>
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-[#0f172a] text-sm font-bold">{signer.label}</span>
+                      <span className="block font-mono-data text-[11px] text-slate-500 group-hover:text-blue-600 transition-colors">
+                        {shortKey(signer.key)}
+                      </span>
+                    </span>
+                    <i className="fa-solid fa-circle-check text-green-600" />
+                  </a>
+                ))}
+              </div>
+              <div className="grid grid-cols-2 gap-4 mt-5">
+                <Detail label={tf.committedAt} value={fmtDateTime(fb.committedAt, locale)} t={td} />
+                <Detail label={tf.organization} value={orgLabel} t={td} />
+              </div>
+              <div className="mt-4">
+                <p className="text-slate-500 text-xs mb-1 font-semibold">{tf.dataHash}</p>
+                <p className="font-mono-data text-[11px] text-[#0f172a] break-all leading-relaxed">{fb.dataHash}</p>
+              </div>
+              <a
+                href={solscanAccountUrl(fb.batchAccount)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 mt-4 text-xs text-blue-600 font-semibold hover:underline"
+              >
+                <i className="fa-solid fa-arrow-up-right-from-square text-[10px]" />
+                {tf.batchAccount} · {shortKey(fb.batchAccount)}
+              </a>
+            </div>
+          )}
 
           {/* Section Title */}
           <div className="mb-6">
@@ -361,6 +440,7 @@ export default function TraceDetailClient() {
                           <Detail label={td.labels.fishingMethod} value={getDetail(batchTrace, 1, "Fishing Method")} t={td} />
                           <Detail label={td.labels.catchArea} value={getDetail(batchTrace, 1, "Catch Area")} t={td} />
                           <Detail label={td.labels.catchWeight} value={withUnit(getDetail(batchTrace, 1, "Catch Weight (kg)"), " kg")} t={td} />
+                          {fb && <Detail label={tf.grade} value={getDetail(batchTrace, 1, "Grade")} t={td} />}
                         </>
                       )}
                       {stage.num === 2 && (
@@ -466,8 +546,9 @@ export default function TraceDetailClient() {
               </div>
               <div className="mt-5 font-mono-data text-[10px] text-white/30 space-y-1.5">
                 <p>{td.recorderLabel} · {recorder ? shortKey(recorder) : "…"}</p>
-                <p>{td.programLabel} · {shortKey(PROGRAM_ID)}</p>
+                <p>{td.programLabel} · {shortKey(fb ? FIELD_PROGRAM_ID : PROGRAM_ID)}</p>
                 <p>{td.networkLabel} · {td.networkValue}</p>
+                {fb && <p className="pt-2 text-white/40">{tf.sandboxNote}</p>}
               </div>
           </div>
         </div>
