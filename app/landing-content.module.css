@@ -238,6 +238,13 @@
   color: var(--color-gold);
 }
 
+.processChapter .chapterKicker {
+  font-family: inherit;
+  font-size: 0.875rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
 .chapterBody {
   max-width: 54ch;
   color: rgb(255 255 255 / 88%);

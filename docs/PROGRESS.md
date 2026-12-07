@@ -4,6 +4,10 @@ Newest first. One entry per work session: what was done, verified, and what's
 next. **Update this at the end of every session** — it's the cheapest way for
 any agent (or human) to resume without re-reading the codebase.
 
+## 2026-12-07 - Add the animated Process Overview
+
+- Added the six-stage route after the tuna can, with synchronized gold waypoints, bilingual verification details, and app and web demo dialogs. The route follows the reduced-motion preference.
+
 ## 2026-12-05 - Simplify the Expansion map
 
 - Removed the globe outline and grid, focused the view on Europe and Asia, and used fine static pilot connections with a gold marker for Quy Nhơn. All four port names stay visible.

@@ -13,6 +13,8 @@ import StampButton from "@/components/StampButton";
 import { useT } from "@/src/lib/i18n";
 import type { ProductLot, TraceStage } from "@/src/lib/trace";
 import { PROGRAM_ID, solscanAccountUrl, solscanTxUrl as explorerUrl } from "@/src/lib/toro";
+import ProcessDiagram from "./ProcessDiagram";
+import ProcessDemos from "./ProcessDemos";
 import styles from "./landing-content.module.css";
 
 const Can3D = dynamic(() => import("@/components/Can3D"), {
@@ -419,6 +421,23 @@ const VOYAGE_START = "M 60 210";
 const VOYAGE_ROUTE = VOYAGE_START + VOYAGE_PORTS.map(({ approach }) => approach).join(" ") +
   " C 1065 215, 1100 160, 1140 185";
 
+function ProcessOverview() {
+  const { t } = useT();
+  const contentRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(contentRef, { margin: "0px 0px -12% 0px" });
+  const process = t.landing.process;
+  return (
+    <section id="process" aria-labelledby="process-title" className={styles.chapterSection}>
+      <div ref={contentRef} data-landing-center className={`${styles.chapterContent} ${styles.chapterStack} ${styles.processChapter}`}>
+        <ChapterHeading id="process-title" num="05" kicker={process.kicker}
+          title={process.title} />
+        <ProcessDiagram copy={process} inView={inView} />
+        <ProcessDemos copy={process.demos} />
+      </div>
+    </section>
+  );
+}
+
 function Voyage() {
   const { t } = useT();
   const { phases, kicker, titleA, titleEm, youAreHere, statusLabels } = t.landing.voyage;
@@ -452,7 +471,7 @@ function Voyage() {
   return (
     <section id="voyage" aria-labelledby="voyage-title" className={styles.chapterSection}>
       <div data-landing-center className={`${styles.chapterContent} ${styles.chapterStack}`}>
-        <ChapterHeading id="voyage-title" num="05" kicker={kicker}
+        <ChapterHeading id="voyage-title" num="06" kicker={kicker}
           title={<>{titleA} <em className={styles.goldEmphasis}>{titleEm}</em></>} />
 
         <div ref={chartRef} className={styles.voyageChart} data-in-view={inView}>
@@ -536,7 +555,7 @@ function Expansion({ map }: { map: ReactNode }) {
   return (
     <section id="expansion" aria-labelledby="expansion-title" className={styles.chapterSection}>
       <div data-landing-center className={`${styles.chapterContent} ${styles.expansionContent}`}>
-        <ChapterHeading id="expansion-title" num="06" kicker={t.landing.expansion.kicker}
+        <ChapterHeading id="expansion-title" num="07" kicker={t.landing.expansion.kicker}
           title={<>{t.landing.expansion.titleA} <em className={styles.goldEmphasis}>{t.landing.expansion.titleEm}</em></>} />
         <div className={styles.expansionMap} role="img" aria-label={t.landing.expansion.mapLabel}>{map}</div>
         <div className={styles.expansionDetails}>
@@ -600,7 +619,7 @@ function Epilogue() {
   return (
     <section id="epilogue" aria-labelledby="epilogue-title" className={styles.chapterSection}>
       <div data-landing-center className={`${styles.chapterContent} ${styles.chapterStack}`}>
-        <ChapterHeading id="epilogue-title" num="07" title={t.landing.epilogue.title} />
+        <ChapterHeading id="epilogue-title" num="08" title={t.landing.epilogue.title} />
         <PartnerStrip />
 
         <div className={`${styles.chapterSplit} ${styles.epilogueDetails}`}>
@@ -682,6 +701,7 @@ export default function LandingPageClient({ lot, expansionMap }: {
       <TheFactory inventory={inventory} manufacturing={manufacturing} lot={lot} />
       <TheProof {...{ source, inventory, manufacturing, warehouse, distribution }} />
       <YourTurn animated={animated} />
+      <ProcessOverview />
       <Voyage />
       <Expansion map={expansionMap} />
       <Epilogue />
