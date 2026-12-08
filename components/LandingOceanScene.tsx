@@ -14,8 +14,18 @@ import {
 } from "./landingOceanShaders";
 import styles from "./LandingOcean.module.css";
 
-const schoolLanes = [0, -0.52, 0.20, -0.24];
-const schoolDepths = [-2.2, -5.4, -9.2, -13.8, -19, -24, -29.5, -34.3];
+const tunaSchools = [
+  {
+    y: -6.8, z: -1.8, direction: 1, startX: -7, speed: 2.16,
+    // Stagger each fish by distance behind the leader, height, and depth.
+    offsets: [[0, 0, 0], [2.6, -0.36, -1.15], [5.5, 0.2, 0.65]],
+  },
+  {
+    y: -16, z: -3.2, direction: -1, startX: 12, speed: 2.32,
+    offsets: [[0, 0, 0], [2.2, 0.48, -1.45], [4.8, -0.34, 0.8], [7.6, 0.08, -0.7]],
+  },
+];
+const fullTurn = 2 * Math.PI;
 const jellyLocations = [
   [-1.35, -5.5, 0], [1.9, -10.2, -2.6], [-2.2, -16.7, -2.8],
   [1.7, -22.1, 0.5], [-1.45, -27.7, -1.5], [2.1, -33.2, -3.2],
@@ -142,25 +152,34 @@ export default function LandingOceanScene({
       (color) => paint(color, false, "net"), { time, renderHeight, breachImpact });
     const { whale, clearanceBounds } = makeHumpback(paint("#ffffff", true, "whale"));
     const updateWhale = makeWhaleMotion(whale, whaleStroke.value, breachImpact.value, clearanceBounds);
+    const whaleGlowAxis = { value: new THREE.Vector3(1, 0, 0) };
+    const whaleGlowPower = { value: 0 };
     const plankton = makeWhalePlankton({ time, nightPhase, renderHeight, breachImpact });
     whale.add(plankton);
     const breachSpray = makeBreachSpray(breachImpact.value, renderHeight, nightPhase);
     const lensSplash = makeWhaleSplash(styles.whaleSplash);
     const gulls = Array.from({ length: 4 }, () => makeGull(paintAboveWater));
-    const tunaModels = [makeTuna(paint, "yellowfin"), makeTuna(paint, "bluefin")];
-    const cloneTuna = (model: ReturnType<typeof makeTuna>) => {
-      const fish = model.fish.clone();
-      return { fish, tail: fish.children[model.fish.children.indexOf(model.tail)] };
+    const tunaModel = makeTuna(paint, "yellowfin");
+    const tailIndex = tunaModel.fish.children.indexOf(tunaModel.tail);
+    const cloneTuna = (scale: number) => {
+      const fish = tunaModel.fish.clone();
+      fish.scale.setScalar(scale);
+      return { fish, tail: fish.children[tailIndex] };
     };
-    const schools = schoolDepths.map((_, depth) =>
-      schoolLanes.map(() => cloneTuna(tunaModels[depth % 2])));
-    const dodgingTuna = [cloneTuna(tunaModels[0]), cloneTuna(tunaModels[1]), cloneTuna(tunaModels[0])];
+    const schools = tunaSchools.map((school, level) => ({
+      ...school,
+      members: school.offsets.map((offset, index) => ({
+        ...cloneTuna(0.96 + level * 0.06 + (index % 3 - 1) * 0.028),
+        offset,
+      })),
+    }));
+    const dodgingTuna = [cloneTuna(0.95), cloneTuna(0.92)];
     const jellies = jellyLocations.map((_, index) => makeJellyfish(time, nightPhase, index));
     const marineSnow = makeMarineSnow(time);
     const ocean = new THREE.Group();
     ocean.add(boat, whale, breachSpray, fisherman.gear, marineSnow, ...gulls.map(({ bird }) => bird),
       ...dodgingTuna.map(({ fish }) => fish),
-      ...schools.flat().map(({ fish }) => fish), ...jellies.map(({ jelly }) => jelly));
+      ...schools.flatMap(({ members }) => members.map(({ fish }) => fish)), ...jellies.map(({ jelly }) => jelly));
     scene.add(ocean);
 
     let assetsReady = false;
@@ -273,6 +292,11 @@ export default function LandingOceanScene({
       const boatX = boatDistance * lens.x * THREE.MathUtils.lerp(0.09, 0.25, wide);
       const surface = catchApproach < -0.29;
       const lensAge = updateWhale(t, surface, animate, camera, lens.x, boatDistance, boatZ);
+      whaleGlowPower.value = 0;
+      if (whale.visible && plankton.visible) {
+        whaleGlowAxis.value.set(1, 0, 0).applyQuaternion(whale.quaternion);
+        whaleGlowPower.value = 0.92 + 0.08 * Math.sin(t * 1.7);
+      }
       breachSpray.visible = breachImpact.value.z >= 0 && breachImpact.value.z < 1.8;
       const waterHeight = (x: number, z: number) => waveHeight(x, z, t, breachImpact.value);
       const lensZ = cameraZ - waterlineDistance;
@@ -294,26 +318,28 @@ export default function LandingOceanScene({
       worldToBoat.copy(boat.matrixWorld).invert();
       const cast = fisherman.update(still ? 0 : fishingClock(t), t);
       const splash = fisherman.splashPoint;
-      const fishRunway = Math.max(0, (openingCameraZ - splash.z) * lens.x * 1.4 - 2.2);
       dodgingTuna.forEach(({ fish, tail }, index) => {
-        const beat = cast.time - index * 0.19;
-        fish.visible = beat > 8.08 && beat < 12.22;
+        const beat = cast.time - index * 1.08;
+        fish.visible = beat > 3.4 && beat < 18 && camera.position.y < -0.65 && camera.position.y > -10.5;
         if (!fish.visible) return;
 
-        const approach = ease(progress(beat, 8.08, 9.42));
-        const escape = ease(progress(beat, 9.42, 12.22));
-        const bend = progress(beat, 8.95, 9.78);
+        const turnDuration = 1.32;
+        const bend = progress(beat, 8.96, 8.96 + turnDuration);
         const dodge = ease(bend);
-        const turn = 4 * bend * (1 - bend);
-        const side = index === 1 ? -1 : 1;
+        const dodgeSpeed = 6 * bend * (1 - bend) / turnDuration;
+        const forwardSpeed = 2.14 + 2.8 * dodgeSpeed;
         fish.position.set(
-          splash.x - 1.72 + (beat - 9.42) * 2.45 + (approach + escape - 1) * fishRunway,
-          splash.y - 1.52 - index * 0.26 - dodge * (2.08 + index * 0.14) + Math.sin(t * 3.1 + index) * 0.065,
-          splash.z + (index - 1) * 0.57 + dodge * side * 2.82,
+          splash.x - 0.68 + (beat - 8.96) * 2.14 + dodge * 2.8,
+          splash.y - 1.38 - index * 0.23 - dodge * 1.85,
+          splash.z - index * 1.12 - dodge * 2.3,
         );
-        fish.rotation.set(0, -side * turn * 0.62, -turn * 0.57, "YZX");
-        fish.scale.setScalar(0.94 - index * 0.082);
-        tail.rotation.y = Math.sin(t * (8.4 + index) + index * 1.6 + dodge * 5.6) * (0.26 + turn * 0.36);
+        fish.rotation.set(
+          -0.18 * dodgeSpeed,
+          Math.atan2(2.3 * dodgeSpeed, forwardSpeed),
+          Math.atan2(-1.85 * dodgeSpeed, Math.hypot(forwardSpeed, 2.3 * dodgeSpeed)),
+          "YZX",
+        );
+        tail.rotation.y = Math.sin(fullTurn * (t * 2.6 + dodge * 1.9) + index * 1.6) * (0.23 + dodgeSpeed * 0.12);
       });
       gulls.forEach(({ bird, wings }, i) => {
         bird.visible = boat.visible;
@@ -324,20 +350,30 @@ export default function LandingOceanScene({
         wings[0].rotation.z = flap;
         wings[1].rotation.z = -flap;
       });
-      schools.forEach((school, level) => {
-        const schoolY = schoolDepths[level];
-        const direction = level % 2 === 0 ? -1 : 1;
-        const distance = Math.abs(camera.position.y - schoolY);
-        school.forEach(({ fish, tail }, i) => {
-          fish.visible = distance < 9.5;
+      schools.forEach(({ members, y, z, startX, direction, speed }, level) => {
+        const inDepth = Math.abs(camera.position.y - y) < 8.2;
+        // Wrap the whole school beyond the viewport so it travels as one group.
+        const runway = Math.max(39, (openingCameraZ - z + 4) * lens.x + 11);
+        const travel = THREE.MathUtils.euclideanModulo(t * speed + startX * direction + runway, runway * 2) - runway;
+        members.forEach(({ fish, tail, offset: [behind, heightOffset, depthOffset] }, i) => {
+          fish.visible = inDepth;
           if (!fish.visible) return;
-          const displacement = direction * (t * (0.84 + (level % 3) * 0.17) - (i - 1.5) * 1.78);
-          const x = THREE.MathUtils.euclideanModulo(displacement + level % 4 * 1.15 + 18, 40) - 20;
-          fish.position.set(x, schoolY + Math.sin(t * 1.45 + i + level) * 0.14 + schoolLanes[i],
-            -0.9 - (level % 3) * 2.1 - i * 1.05);
-          fish.rotation.y = (direction < 0 ? Math.PI : 0) + Math.sin(t * 3.3 + i * 0.48) * 0.10;
-          fish.scale.setScalar(1.28 - i * 0.14);
-          tail.rotation.y = Math.sin(t * 6.9 + i * 0.78) * 0.35;
+          const weave = (t - behind / speed) * 0.63 + level * 1.7;
+          const climb = weave * 0.6;
+          const forwardSpeed = direction * (speed + Math.cos(weave) * 0.28);
+          const sideSpeed = Math.cos(weave) * 0.76;
+          fish.position.set(
+            direction * (travel - behind + Math.sin(weave) * 0.44),
+            y + heightOffset + Math.sin(climb) * 0.42,
+            z + depthOffset + Math.sin(weave) * 1.2,
+          );
+          fish.rotation.set(
+            Math.sin(weave) * direction * 0.10,
+            Math.atan2(-sideSpeed, forwardSpeed),
+            Math.atan2(Math.cos(climb) * 0.16, Math.hypot(forwardSpeed, sideSpeed)),
+            "YZX",
+          );
+          tail.rotation.y = Math.sin(fullTurn * t * (2.4 + level * 0.2 + i * 0.08) + i * 1.28) * 0.24;
         });
       });
       jellies.forEach(({ jelly, bell, arms }, i) => {
@@ -436,7 +472,8 @@ export default function LandingOceanScene({
           uniforms: { skyPaint: { value: skyPaint }, waterPaint, waterAmbient, shaftMasks, shaftLevels,
             depthPaint: { value: depthPaint },
             viewToWorld: { value: camera.matrixWorld }, worldToBoat: { value: worldToBoat },
-            lens: { value: lens }, time, nightPhase, breachImpact },
+            lens: { value: lens }, time, nightPhase, breachImpact,
+            whaleGlowCenter: { value: whale.position }, whaleGlowAxis, whaleGlowPower },
           vertexShader: oceanVertex,
           fragmentShader: oceanFragment,
           depthWrite: false,

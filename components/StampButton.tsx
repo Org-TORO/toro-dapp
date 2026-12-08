@@ -26,7 +26,7 @@ export default function StampButton({
       <span className="border border-gold/50 rounded-lg p-[3px] group-hover:border-gold/80 transition-colors duration-300">
         {/* inner ring */}
         <span className="flex items-center gap-3 border border-gold/25 rounded-[5px] px-7 py-3.5 bg-gold/[0.04] group-hover:bg-gold/10 transition-colors duration-300">
-          <span className="font-mono-data text-[13px] tracking-[0.25em] uppercase text-gold">
+          <span className="font-mono-data text-sm tracking-[0.12em] uppercase text-gold">
             {children}
           </span>
         </span>

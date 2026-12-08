@@ -1,5 +1,6 @@
 import traceIndex from "../data/traceIndex.json";
 import { solscanTxUrl } from "./toro";
+import type { FieldBatch } from "./field-batch";
 
 // ───────── Types ─────────
 
@@ -25,6 +26,8 @@ export type ProductLot = {
   packagingDate: number;
   batches: ProductBatch[];
   lotTraces: TraceStage[];
+  /** Set when the code is a batch co-signed in the Toro field app (read live from devnet). */
+  fieldBatch?: FieldBatch;
 };
 
 // ───────── Local JSON Index ─────────
@@ -38,8 +41,7 @@ const index = traceIndex as unknown as {
 export async function fetchProductLot(lotCode: string): Promise<ProductLot | null> {
   const wanted = lotCode.trim().toLowerCase();
   const key = Object.keys(index.lots).find((k) => k.toLowerCase() === wanted);
-  if (!key) return null;
-  return index.lots[key];
+  return key ? index.lots[key] : null;
 }
 
 // ───────── Explorer URL ─────────

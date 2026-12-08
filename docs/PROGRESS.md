@@ -4,24 +4,264 @@ Newest first. One entry per work session: what was done, verified, and what's
 next. **Update this at the end of every session** — it's the cheapest way for
 any agent (or human) to resume without re-reading the codebase.
 
+## 2026-12-08 - Resolve pull request #1 on dev
+
+- Merged the live field-batch Explorer and current landing design into dev. The Factory video still loads its YouTube player eagerly, and the sandbox rewrites match the PR.
+
+## 2026-12-08 - Prepare the landing and Explorer changes for main
+
+- Verified the combined changes with TypeScript and Git's whitespace check. Confirmed the sandbox rewrites are unchanged.
+
+## 2026-12-08 - Fix Explorer stylesheet compilation
+
+- Removed the stray brace after the journey overview styles. The stylesheet passed Tailwind and Next.js CSS Modules processing, and TypeScript passed.
+
+## 2026-12-08 - Give the Explorer result an illustrated passport
+
+- Reused the landing artwork for a species-led passport and separated the trace code and QR from the key facts. The journey overview distinguishes recorded and missing stages and jumps to each stage's details.
+- Edge verified the artwork, QR, stage links, and catch-only status on bilingual fixtures from 320 to 1440 px.
+
+## 2026-12-08 - Unify Explorer lookup and results
+
+- Moved recently co-signed batch IDs directly below the lookup as clickable suggestions. Missing and unavailable results offer the same form for editing a code or retrying.
+- Updated the passport with a navy summary, an aligned facts strip, numbered journey entries, and lighter proof sections.
+- TypeScript passed. Edge checked sample layouts from 320 to 1440 px in English and Vietnamese, covering the suggestion links, QR, journey stages, signatures, and lookup recovery.
+
+## 2026-12-07 - Refine the Explorer search and catch register
+
+- Replaced the centered search with a left-aligned lookup over the landing page's painted underwater scene. The register shows species, batch code, and recording time in flat rows.
+- TypeScript passed. Edge checked the English and Vietnamese layouts from 320 to 1440 px using populated, loading, empty, and error fixtures. The search handler also passed a route-encoding check.
+
+## 2026-12-07 - Restore the original Process Overview design
+
+- Restored the original gold station rings, blue record bars, and color-coded connectors. Kept the Staff and Consumer labels, traveling route light, and both demo buttons.
+- TypeScript passed. An isolated Edge check confirmed stage and connector alignment, reduced motion, and no horizontal overflow in English and Vietnamese from 320 to 1440 px.
+
+## 2026-12-07 - Redesign Explorer for quick scanning
+
+- Reused the landing page's painted boat scene, display type, and ocean palette. The search has a visible code label and action. The recent batch list leads with species and shows the code and signing time.
+- The passport leads with the recorded species and groups the trace code, QR, product facts, and links to the journey and verification. Existing stage and signature data remain available.
+- TypeScript passed. Checked English and Vietnamese render fixtures in Edge at five widths from 320 to 1440 px, including loading, empty, unavailable, and unrecognized-code states. Filesystem permissions blocked the isolated production build, and network restrictions prevented a live devnet check.
+
+## 2026-12-07 - Refine the restored process diagram
+
+- Grouped staff logging at the event-based hypergraph and kept the consumer QR branch connected directly to the database. Used gold for the supply-chain route and quieter strokes for data flow.
+- TypeScript passed. Standalone Edge checks verified all six stages, connector endpoints, reduced motion, and overflow in English and Vietnamese from 320 to 1440 px.
+
+## 2026-12-07 - Restore and simplify the original process diagram
+
+- Restored the six connected stations and the original branches into the hypergraph, database, and monitoring. Simplified the station icons, record bars, and connector strokes. Kept the cyan Staff labels and the consumer’s QR lookup at distribution.
+- The layout switches to a vertical route on narrow screens. Edge checks passed in English and Vietnamese at six widths from 320 to 1440 px, including station alignment and reduced motion.
+
+## 2026-12-07 - Integrate the field-app Explorer updates from main
+
+- Kept the responsive Explorer and prerendered demo passports. Added the live batch list and co-signer details from main, and preserved the sandbox rewrites.
+- TypeScript and the isolated production build passed. Mocked RPC checks covered the batch list, case-insensitive lookup, signer data, and RPC failures. The generated demo passport and sandbox rewrite order were also verified.
+
+## 2026-12-07 - Explorer follows the Toro field app
+
+- `/explorer` now lists the batches co-signed in the Toro field app (toro.com.vn/sandbox), read live from Solana devnet (`/api/field-batches`). The old program's mock lots are no longer listed; their pages still open by code (TORO-01…).
+- `/explorer/[id]` falls back to the field-ledger program (`FIELD_PROGRAM_ID`, PDA `["batch", sha256(code)]`) when a code is not in the static index. `src/lib/field-batch.ts` reads it with no indexer and no new dependency. The passport shows the catch as stage 1, a "Two people, two signatures" card (both signer keys, data hash, batch account, commit time) and stages 2-5 as not recorded yet.
+- `next.config.ts` forwards `/sandbox` and `/sandbox/monitor` to the sandbox's Vercel projects. This replaces the archived repo's `sandbox-route` branch.
+- Build passed. A browser check against devnet passed 14 of 14 checks, in English and Vietnamese.
+
+## 2026-12-07 - Redesign Process Overview as a field log
+
+- Replaced the icon grid and boxed connectors with six numbered stops along a thin gold route. Staff logging has a single cyan label, and the last stop shows the consumer QR action.
+- Set the trace records, SMPC verification, and monitoring beside the route on desktop and below it on mobile. Kept both video demos and gave the route a single light pass on entry.
+- TypeScript passed. Standalone Edge checks covered both languages, the 320 px layout, route alignment, reduced motion, and both demo dialogs with focus restoration.
+
+## 2026-12-07 - Make Explorer results responsive
+
+- Replaced the fixed phone-width result with a dark TORO layout. Desktop places the traceability journey beside the Solana chain of custody. Mobile stacks them below the lot code, QR, and product facts.
+- Updated the unrecognized-code screen to use the same layout. The search page, data sources, and sandbox routes were left untouched.
+- The production build passed. Edge checks on the rendered pages confirmed the layout, QR visibility, and 44 px controls from 320 to 1440 px, including a long unrecognized code.
+
+## 2026-12-07 - Identify who performs each process action
+
+- Added staff and consumer prefixes to the logging and QR scanning labels in English and Vietnamese. TypeScript and server-rendered label checks passed.
+
+## 2026-12-07 - Give the hero emphasis an ocean-blue accent
+
+- Changed the italic word in the opening headline to a richer ocean blue by day and a lighter blue at night. Verified that both color rules parse.
+
+## 2026-12-07 - Cast the whale's glow into the ocean
+
+- Strengthened the whale's bioluminescence and made it cast a blue halo into the water and air. The halo follows the body, and nearby wave crests pick up its light.
+- TypeScript passed. An isolated Edge WebGL check confirmed the halo underwater and during the breach, separately verified light on the waves, and checked that the glow fades out in daylight.
+
+## 2026-12-07 - Brighten the whale through the breach
+
+- Added a soft fill and stronger highlights to the whale. Its blue bioluminescence stays bright across the waterline at night, with a short trail of glowing droplets in the air.
+- TypeScript passed. A standalone Edge WebGL check rendered the whale and its particles underwater and above the surface, including a daylight breach.
+
+## 2026-12-07 - Standardize landing-page typography, color, and spacing
+
+- Applied six text styles across the eight chapters, shared spacing, and a coordinated palette for daylight and dark water. Kept the chapter numerals and reserved gold for route highlights and the main trace action.
+- Matched map labels and demo controls to the compact text size. Limited the hero title width to leave room for the animated fishing boat.
+- Verified the isolated production build and checked heading sizes, map labels, mobile route alignment, and horizontal overflow in English and Vietnamese at five widths from 320 to 1440 px. Checked the night toggle in the lightweight scene and reviewed the desktop hero with WebGL active.
+
+## 2026-12-07 - Review landing-page typography and color
+
+- Reviewed the landing styles and proposed a shared type scale, reusable foreground colors for bright and dark scenes, and consistent spacing across chapters.
+- The proposal is ready for review. Contrast still needs a browser check against the moving ocean scene during implementation.
+
 ## 2026-12-07 - Load the Factory demo player up front
 
-- Removed the custom Play button and rendered the YouTube iframe as soon as the page loads. The video starts when the viewer presses YouTube's Play button, with inline playback enabled on iOS.
-- TypeScript passed. Checked that the iframe is rendered unconditionally. Local network restrictions blocked a browser playback check.
+- Changed the Factory phone's YouTube iframe to eager loading and enabled inline playback on iOS. The player waits for the viewer to press Play.
+- TypeScript passed. Local network restrictions blocked a browser playback check.
+
+## 2026-12-07 - Animate the Process Overview
+
+- Added a soft viewport entrance. As the gold light reaches each stop, the waypoint brightens and the stage icon lifts slightly. The motion stops offscreen and follows the reduced-motion preference.
+- TypeScript passed. Standalone Edge checks confirmed arrival timing for all six stops in the vertical and horizontal routes, including reduced-motion behavior.
+
+## 2026-12-07 - Investigate unstyled local reloads
+
+- Confirmed that Next.js 15.5.15 uses the same `.next` directory for `dev` and `build`. The root layout imports the global stylesheet, and the landing components import their CSS modules. A build in the live checkout can replace the dev server's CSS output.
+- Local HTTP access and the Chrome executable were unavailable, so the failing request could not be captured. The isolated build check was blocked by filesystem permissions. The new CSS modules and pnpm lockfile were untracked at inspection time.
+
+## 2026-12-07 - Polish the Process Overview
+
+- Aligned the six stages on a gold route, kept the traveling light with a softer pulse, and gave the records and verification details quieter styling. Clarified the transport and QR labels in English and Vietnamese.
+- TypeScript passed. Standalone Edge checks covered route alignment, overflow, and reduced motion from 320 to 1440 px in both languages. Both demo dialogs passed open, close, player removal, and focus restoration checks. Local HTTP restrictions prevented a full landing-page check.
+
+## 2026-12-06 - Animate the process route
+
+- Enlarged the gold stage icons and replaced the route chevrons with a traveling light and a softly pulsing halo. The vertical mobile route has its own pulse. The static route remains visible with reduced motion enabled.
+- TypeScript passed. Edge checked alignment, desktop pulse movement, and reduced-motion behavior across six widths in both locales.
 
 ## 2026-12-07 - Add the animated Process Overview
 
 - Added the six-stage route after the tuna can, with synchronized gold waypoints, bilingual verification details, and app and web demo dialogs. The route follows the reduced-motion preference.
+
+## 2026-12-06 - Redraw the process icons
+
+- Restored gold on the stage and signature icons. Replaced the stock outlines with solid silhouettes and removed the rings around those icons.
+
+## 2026-12-06 - Restrain the process icon palette
+
+- Switched the stage and outcome icons to pale ink with a single slate-blue outline. Gold still marks the route and its stage numbers. Demo play icons stay neutral on hover.
+
+## 2026-12-06 - Simplify the demo controls and overlay
+
+- Replaced the decorated demo buttons with underlined actions and a single play symbol. Removed the frame around the overlay so the title, close control, and YouTube link sit directly around the video.
+- TypeScript passed. Edge verified both buttons, dismissal, and focus restoration on desktop and at 320 × 568.
+
+## 2026-12-06 - Refine the process demo controls
+
+- Gave the app and web buttons distinct phone and browser icons with gold and ocean-blue accents. Reworked the overlay around a wider video frame, an editorial heading, and a close control sized for touch.
+- The isolated production build and TypeScript passed. Reviewed the desktop overlay in Edge and verified both buttons, player removal, and focus restoration at desktop and 320 × 568. Live YouTube playback was outside the scoped visual check.
+
+## 2026-12-06 - Add video overlays to the process chapter
+
+- Added bilingual app and web demo buttons below the diagram. Both use the current TORO YouTube video, which is also shown in the Factory chapter.
+- The isolated production build passed. Standalone Edge verified both buttons and confirmed that dismissal removes the iframe and restores focus, including at 320 × 568.
+
+## 2026-12-06 - Add the supply-chain process chapter
+
+- Added the approved horizontal route below the tuna can as chapter 05 and renumbered the chapters after it. The diagram shows the proposed logging, QR lookup, SMPC verification, and monitoring workflow over the shared ocean scene.
+- Added English and Vietnamese labels. TypeScript passed, and standalone Edge checks verified alignment and overflow at six widths from 320 to 1440 px in both languages.
+- The isolated production build passed. Its prerendered landing page contains all six stages immediately after the tuna-can chapter.
+
+## 2026-12-06 - Preview a nautical process chart
+
+- Rendered a third desktop concept that places six stages on a gold arc around the shared records hub, with QR lookup, SMPC roles, and admin monitoring visible below the route.
+
+## 2026-12-06 - Preview a vertical supply-chain route
+
+- Rendered and visually checked a second Vietnamese desktop concept. A vertical product journey sits beside the signature, data, and monitoring flow. Customer QR lookup connects directly to the database.
+
+## 2026-12-06 - Preview the supply-chain process chapter
+
+- Rendered a Vietnamese desktop concept for the chapter below the tuna can. It uses the existing ocean artwork, a gold route for the six stages, and separate tracks for logging and QR lookup.
+- Visually checked the rendered labels and role colors. The landing page awaits design approval.
+
+## 2026-12-06 - Reduce tuna crowding in the landing ocean
+
+- Replaced eight evenly spaced schools with two occasional passes of three and four similarly sized yellowfin. The deepest part of the dive has open water between other wildlife.
+- Matched routine swimming to roughly one body length per second, with staggered spacing, steady bodies, and quick tail beats. Two tuna accelerate and bank away during the net cast.
+- TypeScript passed. Sampled the animation paths across phone, desktop, and ultrawide camera projections to check spacing in frame, cruise speed, and turning direction. Live browser viewing was blocked by the missing Chrome executable and restricted local HTTP access.
+
+## 2026-12-06 - Improve the mobile UI
+
+- Added a compact, bilingual navigation menu and working landing links for Docs, About, and Team.
+- Reduced mobile chapter spacing, enlarged the Factory player, and made Charted Course fit the screen with numbered ports and a vertical milestone list. Touch scrolling stays native, with the dive hook showing progress.
+- Increased mobile tap targets and adjusted the Explorer, lot details, TrustGraph, and Contact layouts for narrow screens.
+- The isolated production build passed. Standalone Edge checks covered five public pages at widths from 320 to 1440 px and verified the mobile menu's controls and language switch in a short viewport.
+
+## 2026-12-06 - Align Charted Course milestones with the route
+
+- Used the route's port coordinates to position the milestone columns and added a guide from each port to its label. The chart and milestones scroll together on narrow screens.
+- TypeScript passed. Standalone Edge checks verified all five guides, label fit, and horizontal scrolling in English and Vietnamese at widths from 320 to 1440 px.
+
+## 2026-12-06 - Remove the landing chapter dividers
+
+- Removed the line and gold diamond between chapters. Kept the existing open-water spacing.
 
 ## 2026-12-05 - Simplify the Expansion map
 
 - Removed the globe outline and grid, focused the view on Europe and Asia, and used fine static pilot connections with a gold marker for Quy Nhơn. All four port names stay visible.
 - TypeScript passed. Standalone Edge checks confirmed the geography loads and the port labels fit at map widths from 272 to 704 px.
 
+## 2026-12-05 - Restore the original Expansion design
+
+- Restored the map artwork, route animations, responsive layout, and copy from the version of the landing page before the Expansion redesigns.
+
+## 2026-12-05 - Add painted cargo tags to Expansion
+
+- Replaced the route map with three painted brass cargo tags that sit over the deep-sea scene. Busan, Tokyo, and Rotterdam each show a national flag, and the chapter identifies Quy Nhơn as the pilot origin.
+- TypeScript passed. Standalone Edge checks verified artwork loading, the contact link, and layout in English and Vietnamese at 320, 390, 768, and 1024 px.
+
+## 2026-12-05 - Paint the Expansion map
+
+- Added layered turquoise, ultramarine, and coral brushwork. The projected coastlines stencil the land pigments, and the pilot connections and port labels sit above the art.
+- TypeScript passed. Standalone Edge checks verified that both assets load and all four labels fit at map widths from 288 to 832 px.
+
 ## 2026-12-05 - Redesign the Expansion map
 
 - Focused the map on the spread from Quy Nhơn to Busan, Tokyo, and Rotterdam. The blue geography fades into the ocean, and dashed gold connections indicate pilot destinations. Kept the shared chapter heading and partner action.
 - TypeScript passed. Standalone Edge checks confirmed all four labels fit without overlap at map widths from 288 to 832 px. The production build was blocked by a Windows permission error when Next.js created its output directories.
+
+## 2026-12-05 - Explore alternatives to the Expansion map
+
+- Mocked up three map replacements using the existing chapter heading and pilot destinations. The port manifest is the suggested direction. The cargo stencils and pilot invitation give more weight to shipping and partner recruitment respectively.
+- Checked the three concepts for overlap and horizontal overflow in standalone Edge at 320, 390, 736, and 1024 px. The landing page awaits a design choice.
+
+## 2026-12-05 - Separate the landing chapters
+
+- Added responsive open-water space and a small gold divider before each chapter after the hero. The numbered headings and section content retain their existing layouts.
+- TypeScript passed. Standalone Edge layout checks verified the seven dividers, transparent sections, and centered content at mobile and desktop widths. Local HTTP access blocked a full-page preview.
+
+## 2026-12-05 - Match Charted Course to the other chapters
+
+- Applied the shared chapter heading with 05 behind the title and removed the solid navy section background so the ocean shows through.
+- TypeScript and heading render checks passed. Standalone Edge checks confirmed the centered title, number overlap, and transparency at mobile and desktop viewport sizes.
+
+## 2026-12-05 - Show the Factory YouTube player directly
+
+- Replaced the phone's click-to-load screen with a YouTube iframe in the initial markup. The browser lazy-loads it near the viewport, and playback starts with the player's Play button.
+- TypeScript and an initial HTML render check passed. Live playback could not be verified because Chrome DevTools could not find Chrome.
+
+## 2026-12-05 - Repair the restored Charted Course layout
+
+- Moved the restored chart and milestone layout into the landing CSS module. The navy panel sits over the ocean, the map has a constrained width, and milestone numbers sit above their titles.
+- TypeScript passed. Standalone Edge checks verified the five-column desktop layout, the swipeable Vietnamese mobile layout, and the solid chart palette.
+
+## 2026-12-05 - Restore Charted Course from main
+
+- Restored the centered heading, dark navy chart, scroll-driven ship, and original milestone layout from local main at `56f1d9d`. The traveled route uses solid gold. Mobile milestones scroll horizontally with snap points.
+- TypeScript passed. Render checks passed for English and Vietnamese. Local browser verification was blocked.
+
+## 2026-12-05 - Use solid colors in Charted Course
+
+- Replaced the traveled route gradient with solid gold and kept its breathing animation and the dashed planned route.
+- TypeScript and source checks passed.
+
+## 2026-12-05 - Refine the landing tuna can
+
+- Rebuilt the can shell with rolled seams and a recessed, brushed-steel lid. Enlarged the yellowfin illustration and moved the trace QR to a dedicated back panel.
+- Regenerated the lightweight WebP from the updated model at 41 KB. TypeScript passed, and standalone Edge WebGL renders showed both label faces.
 
 ## 2026-12-05 - Remove ambient rising bubbles
 

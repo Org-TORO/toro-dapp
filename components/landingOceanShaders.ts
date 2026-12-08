@@ -234,6 +234,9 @@ export const oceanFragment = `
   uniform mat4 viewToWorld;
   uniform mat4 worldToBoat;
   uniform float time;
+  uniform vec3 whaleGlowCenter;
+  uniform vec3 whaleGlowAxis;
+  uniform float whaleGlowPower;
   varying vec2 clipPosition;
   ${waveHeightGLSL}
   ${waterlineGLSL}
@@ -298,6 +301,27 @@ export const oceanFragment = `
     return light;
   }
 
+  float whaleGlowDistanceSquared(vec3 offset) {
+    vec3 radial = offset - whaleGlowAxis * clamp(dot(offset, whaleGlowAxis), -3.6, 3.6);
+    return dot(radial, radial);
+  }
+
+  float whaleHalo(vec3 eye, vec3 ray, float surfaceHit, bool submerged) {
+    // Find the closest approach to the whale's body along the visible ray.
+    vec3 offset = eye - whaleGlowCenter;
+    float alignment = dot(ray, whaleGlowAxis);
+    float bodyPoint = clamp((dot(offset, whaleGlowAxis) - dot(offset, ray) * alignment)
+      / max(0.01, 1.0 - alignment * alignment), -3.6, 3.6);
+    float alongRay = dot(whaleGlowAxis * bodyPoint - offset, ray);
+    if (alongRay < 0.0) return 0.0;
+    if (surfaceHit > 0.0) alongRay = min(alongRay, surfaceHit);
+    float radiusSquared = whaleGlowDistanceSquared(offset + ray * alongRay);
+    float spread = submerged ? 7.6 : 4.2;
+    float core = exp(-radiusSquared * 0.50);
+    float haze = exp(-radiusSquared / spread) * (1.0 - smoothstep(spread, spread * 2.3, radiusSquared));
+    return (core * 0.42 + haze * 0.58) * (1.0 - smoothstep(15.0, 33.0, alongRay));
+  }
+
   void main() {
     vec3 eye = viewToWorld[3].xyz;
     vec3 ray = normalize(mat3(viewToWorld) * vec3(clipPosition * lens, -1.0));
@@ -337,6 +361,9 @@ export const oceanFragment = `
 
     vec3 color;
     float moonPath = 0.0;
+    float evening = nightAmount();
+    float whalePower = evening * whaleGlowPower;
+    float whaleReflection = 0.0;
     if (submerged) {
       float depth = smoothstep(0.0, 21.0, -eye.y);
       vec3 farWater = waterPaintPoint(eye, ray);
@@ -414,6 +441,10 @@ export const oceanFragment = `
           + breakWater.y * (0.18 + bubbles * 0.79);
         foam = max(foam, min(0.96, breakFoam) * nearby);
       }
+      if (whalePower > 0.0) {
+        float footprint = whaleGlowDistanceSquared(surface - whaleGlowCenter);
+        whaleReflection = exp(-footprint * 0.23) * (0.25 + 0.45 * bristles + 0.65 * foam) * nearby;
+      }
       vec3 sun = keyLightDirection();
       float illumination = facing * 0.36 + dot(rippleNormal, sun) * 0.59;
       float tone = clamp(illumination + (wash - 0.5) * 0.17 + h * 0.52, 0.0, 1.0);
@@ -454,7 +485,6 @@ export const oceanFragment = `
     float flecks = 0.38 + 0.62 * smoothstep(-0.45, 0.8, sin(p.x * 18.0 + p.z * 4.0 - time * 5.0));
     color = mix(color, vec3(0.87, 0.97, 0.85), exposure * waterline * flecks * 0.40);
     float dusk = sin(nightPhase * 3.14159);
-    float evening = nightAmount();
     if (submerged) {
       color = mix(color, color * vec3(0.20, 0.39, 0.64) + vec3(0.012, 0.020, 0.051), evening);
     } else {
@@ -466,6 +496,11 @@ export const oceanFragment = `
       color += vec3(1.0, 0.38, 0.12) * horizon * dusk * (hit > 0.0 ? 0.10 : 0.20);
       if (hit < 0.0) color += celestialLight(ray);
       color += vec3(0.25, 0.68, 0.91) * moonPath;
+    }
+    if (whalePower > 0.0) {
+      vec3 haloColor = submerged ? vec3(0.035, 0.44, 0.60) : vec3(0.055, 0.31, 0.53);
+      color += whalePower * (haloColor * whaleHalo(eye, ray, hit, submerged)
+        + vec3(0.08, 0.72, 0.88) * whaleReflection);
     }
     gl_FragColor = vec4(color, 1.0);
   }
@@ -586,9 +621,14 @@ export const whalePlanktonVertex = `
     gl_PointSize = clamp((0.022 + position.z * 0.051) * renderHeight / max(0.4, -eye.z), 1.4, 21.0);
     float exposure = surfaceExposure(cameraPosition, time);
     vec3 throughLens = cameraPosition + normalize(p - cameraPosition) * lensDistance(exposure);
-    float below = smoothstep(-0.015, 0.06, waveHeight(throughLens.xz, time) - throughLens.y);
-    float submerged = smoothstep(-0.02, 0.18, waveHeight(p.xz, time) - p.y);
-    opacity = smoothstep(0.24, 0.82, nightPhase) * mix(below, 1.0, 1.0 - exposure) * submerged
+    float lensClearance = throughLens.y - waveHeight(throughLens.xz, time);
+    float clearance = p.y - waveHeight(p.xz, time);
+    float below = 1.0 - smoothstep(-0.04, 0.04, lensClearance);
+    float emerged = smoothstep(-0.06, 0.08, clearance);
+    float underwater = mix(below, 1.0, 1.0 - exposure) * (1.0 - emerged);
+    // Above the surface, only the fresh droplets close to the whale stay lit.
+    float airborne = exposure * (1.0 - below) * emerged * (1.0 - smoothstep(0.15, 0.46, life)) * 0.55;
+    opacity = smoothstep(0.24, 0.82, nightPhase) * (underwater + airborne)
       * smoothstep(0.0, 0.15, life) * (1.0 - smoothstep(0.32, 1.0, life))
       * (1.0 - smoothstep(16.0, 30.0, -eye.z));
     tint = position.z;
@@ -603,7 +643,7 @@ export const whalePlanktonFragment = `
     float halo = exp(-r * r * 19.0) * (1.0 - smoothstep(0.3, 0.5, r));
     float core = 1.0 - smoothstep(0.02, 0.21, r);
     vec3 color = mix(vec3(0.06, 0.46, 1.0), vec3(0.58, 1.0, 0.96), core * tint);
-    gl_FragColor = vec4(color, opacity * (halo * 0.36 + core * 0.61));
+    gl_FragColor = vec4(color, opacity * (halo * 0.52 + core * 0.72));
   }
 `;
 
@@ -689,7 +729,7 @@ export const paintedFragment = `
       vec3 viewDirection = normalize(mat3(viewMatrix) * -ray);
       float sheen = pow(max(0.0, dot(normal, normalize(viewDirection + fromSun))), 23.0);
       float rim = pow(1.0 - max(0.0, dot(viewDirection, normal)), 3.0) * max(0.0, sun);
-      color += vec3(0.24, 0.35, 0.38) * (sheen * 0.40 + rim * 0.27) * (0.70 + freckles * 0.3);
+      color += vec3(0.24, 0.35, 0.38) * (sheen * mix(0.75, 0.48, wet) + rim * 0.38) * (0.70 + freckles * 0.3);
       haze *= 0.76;
     #endif
     color = mix(color, mix(color * vec3(0.37, 0.70, 0.78), vec3(0.008, 0.035, 0.057), haze), wet);
@@ -698,6 +738,9 @@ export const paintedFragment = `
       vec3 oceanHaze = mix(vec3(0.034, 0.192, 0.212), vec3(0.013, 0.028, 0.055),
         smoothstep(4.0, 29.0, -cameraPosition.y));
       color = mix(color, oceanHaze, distanceHaze * 0.53);
+      float fill = 0.25 + 0.48 * light + 0.27 * max(0.0, dot(normal, viewDirection));
+      vec3 reflectedLight = mix(vec3(0.16, 0.23, 0.27), vec3(0.06, 0.23, 0.29), wet);
+      color += reflectedLight * fill * fade * (0.68 + 0.32 * pigmentCloud);
     #endif
     color = mix(color, vec3(0.008, 0.03, 0.049),
       smoothstep(0.15, 4.2, -cameraPosition.y) * (1.0 - wet) * 0.83);
@@ -733,9 +776,10 @@ export const paintedFragment = `
         float spark = exp(-dot(fleck, fleck) * 21.0) * smoothstep(0.63, 0.90, seed);
         float silhouette = pow(1.0 - abs(dot(normal, viewDirection)), 3.0);
         float flow = smoothstep(0.35, 0.82, currents) * (0.35 + silhouette * 0.65);
-        float scatter = mix(0.24, 1.0, wet) * (0.45 + 0.55 * fade);
-        color += night * scatter * pulse * (vec3(0.015, 0.39, 0.65) * (flow + silhouette * 0.62)
-          + vec3(0.23, 0.78, 0.91) * spark * (0.39 + currents));
+        float scatter = mix(1.18, 1.34, wet) * (0.36 + 0.64 * fade);
+        color += night * scatter * (vec3(0.018, 0.14, 0.22) * fill
+          + pulse * (vec3(0.055, 0.62, 0.88) * (flow + silhouette * 0.62)
+          + vec3(0.38, 0.91, 1.0) * spark * (0.39 + currents)));
       }
     #endif
     gl_FragColor = vec4(color, 1.0);

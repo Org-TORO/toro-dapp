@@ -10,6 +10,7 @@ const COAST_DECAY_MS = 135;
 const HOOK_RESTORING_FORCE = 88;
 const HOOK_WATER_DRAG = 7;
 const HOOK_INERTIA = 0.0025;
+const NATIVE_SCROLL_QUERY = "(max-width: 47.999rem), (pointer: coarse)";
 
 function chapterStop(
   chapters: NodeListOf<HTMLElement>,
@@ -53,7 +54,11 @@ function chapterStop(
   return stop;
 }
 
-export default function LandingScroll({ children, animated }: { children: ReactNode; animated: boolean }) {
+export default function LandingScroll({ children, animated, className }: {
+  children: ReactNode;
+  animated: boolean;
+  className: string;
+}) {
   const { t } = useT();
   const progress = useRef<HTMLDivElement>(null);
   const slider = useRef<HTMLInputElement>(null);
@@ -65,6 +70,7 @@ export default function LandingScroll({ children, animated }: { children: ReactN
     if (!indicator || !input) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const nativeScroll = window.matchMedia(NATIVE_SCROLL_QUERY);
     let swingFrame = 0;
     let lastSwingTime = 0;
     let previousScroll = window.scrollY;
@@ -117,7 +123,7 @@ export default function LandingScroll({ children, animated }: { children: ReactN
 
     const onScroll = () => {
       update();
-      if (!animated || swingFrame || reducedMotion.matches || window.scrollY === previousScroll) return;
+      if (!animated || swingFrame || reducedMotion.matches || nativeScroll.matches || window.scrollY === previousScroll) return;
       lastSwingTime = performance.now();
       swingFrame = requestAnimationFrame(swing);
     };
@@ -127,6 +133,7 @@ export default function LandingScroll({ children, animated }: { children: ReactN
     window.addEventListener("resize", update);
     window.addEventListener("scroll", onScroll, { passive: true });
     reducedMotion.addEventListener("change", stopSwing);
+    nativeScroll.addEventListener("change", stopSwing);
     update();
 
     return () => {
@@ -135,12 +142,14 @@ export default function LandingScroll({ children, animated }: { children: ReactN
       window.removeEventListener("resize", update);
       window.removeEventListener("scroll", onScroll);
       reducedMotion.removeEventListener("change", stopSwing);
+      nativeScroll.removeEventListener("change", stopSwing);
     };
   }, [animated]);
 
   useEffect(() => {
     if (!animated || !stage.current) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const nativeScroll = window.matchMedia(NATIVE_SCROLL_QUERY);
     const root = document.documentElement;
     const chapters = stage.current.querySelectorAll<HTMLElement>("[data-landing-center]");
     const navbar = document.querySelector("nav");
@@ -195,7 +204,7 @@ export default function LandingScroll({ children, animated }: { children: ReactN
       const mode = event.deltaMode;
       const { deltaX, deltaY } = event;
       if (
-        reducedMotion.matches || event.defaultPrevented || !event.cancelable ||
+        reducedMotion.matches || nativeScroll.matches || event.defaultPrevented || !event.cancelable ||
         event.ctrlKey || event.metaKey || event.shiftKey ||
         Math.abs(deltaX) >= Math.abs(deltaY)
       ) return;
@@ -227,6 +236,7 @@ export default function LandingScroll({ children, animated }: { children: ReactN
     window.addEventListener("keydown", cancel);
     window.addEventListener("pointerdown", cancel);
     reducedMotion.addEventListener("change", cancel);
+    nativeScroll.addEventListener("change", cancel);
 
     return () => {
       cancel();
@@ -234,6 +244,7 @@ export default function LandingScroll({ children, animated }: { children: ReactN
       window.removeEventListener("keydown", cancel);
       window.removeEventListener("pointerdown", cancel);
       reducedMotion.removeEventListener("change", cancel);
+      nativeScroll.removeEventListener("change", cancel);
     };
   }, [animated]);
 
@@ -263,7 +274,7 @@ export default function LandingScroll({ children, animated }: { children: ReactN
           </svg>
         </span>
       </div>
-      <div ref={stage} className="landing-scroll relative isolate flex min-h-full flex-col overflow-x-clip">
+      <div ref={stage} className={`landing-scroll relative isolate flex min-h-full flex-col overflow-x-clip ${className}`}>
         {children}
       </div>
     </>

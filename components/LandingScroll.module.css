@@ -102,8 +102,20 @@
   border-radius: 4px;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 47.999rem), (pointer: coarse) {
   .progress {
-    inset-inline-end: env(safe-area-inset-right, 0px);
+    inset-inline-end: max(0.15rem, env(safe-area-inset-right));
+    width: 12px;
+    pointer-events: none;
+  }
+
+  .slider {
+    display: none;
+  }
+
+  .hook {
+    width: 12px;
+    height: 17px;
+    transform: translate(-50%, -2px);
   }
 }

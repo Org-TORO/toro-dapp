@@ -19,7 +19,7 @@ export default function TrustGraphPage() {
   return (
     <div className="flex flex-col min-h-full bg-[#0a1628]">
       {/* ─── HERO ─── */}
-      <section className="relative px-6 py-16 md:py-20 text-center overflow-hidden">
+      <section className="relative overflow-hidden px-4 pt-24 pb-8 text-center sm:px-6 md:pt-28 md:pb-16">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-0 right-0 w-96 h-96 bg-ocean/5 rounded-full blur-3xl" />
           <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-gold/5 rounded-full blur-3xl" />
@@ -43,7 +43,7 @@ export default function TrustGraphPage() {
       </section>
 
       {/* ─── MAIN CONTENT ─── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-10 px-4 py-6 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-10">
         {/* LEFT: Interactive Simulator */}
         <div className="lg:col-span-5 flex flex-col gap-6 lg:sticky lg:top-24 self-start">
           <TrustGraphSimulator />

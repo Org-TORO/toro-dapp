@@ -98,6 +98,7 @@ export default function LandingOcean({ state, onReady }: {
         type="button"
         className={styles.nightToggle}
         data-active={night}
+        aria-label={night ? t.landing.controls.dayMode : t.landing.controls.nightMode}
         onClick={() => setNight((active) => !active)}
       >
         {night ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}

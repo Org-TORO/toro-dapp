@@ -14,7 +14,7 @@ import { useT } from "@/src/lib/i18n";
 import type { ProductLot, TraceStage } from "@/src/lib/trace";
 import { PROGRAM_ID, solscanAccountUrl, solscanTxUrl as explorerUrl } from "@/src/lib/toro";
 import ProcessDiagram from "./ProcessDiagram";
-import ProcessDemos from "./ProcessDemos";
+import ProcessDemos, { TORO_DEMO_VIDEO_ID } from "./ProcessDemos";
 import styles from "./landing-content.module.css";
 
 const Can3D = dynamic(() => import("@/components/Can3D"), {
@@ -64,12 +64,12 @@ function Signature({ trace, label }: { trace: TraceStage | undefined; label: str
       href={explorerUrl(trace.txHash)}
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex items-baseline justify-between gap-x-3 gap-y-1 py-1.5"
+      className={`${styles.signatureLink} flex min-h-11 items-center justify-between gap-x-3 gap-y-1 py-1`}
     >
-      <span className="text-sm text-white/50 group-hover:text-white/80 transition-colors">
+      <span className={`${styles.compact} ${styles.muted}`}>
         {label}
       </span>
-      <span className="font-mono-data text-xs text-ocean group-hover:text-white transition-colors inline-flex items-center gap-1.5">
+      <span className={`${styles.metadata} ${styles.textLink} font-mono-data inline-flex shrink-0 items-center gap-1.5`}>
         {shortSig(trace.txHash)}
         <ArrowUpRight className="w-3.5 h-3.5" />
       </span>
@@ -157,7 +157,7 @@ function TheCatch({ lot, source }: { lot: ProductLot | null; source: TraceStage 
   return (
     <section id="catch" aria-labelledby="catch-title" className={styles.chapterSection}>
       <div data-landing-center className={`${styles.chapterContent} ${styles.chapterSplit}`}>
-        <div className={styles.chapterStack}>
+        <div id="about" className={`${styles.chapterStack} scroll-mt-24`}>
           <ChapterHeading id="catch-title" num="01" kicker={t.landing.catchChapter.kicker}
             title={<>{titleA}<br /><em>{titleB}</em></>} />
           <p className={styles.chapterBody}>{body}</p>
@@ -165,13 +165,13 @@ function TheCatch({ lot, source }: { lot: ProductLot | null; source: TraceStage 
 
         <div className={styles.chapterPanel}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pb-2">
-            <h3 className="font-display text-lg font-medium">{manifest}</h3>
-            <p className={`${styles.catchAccent} font-mono-data text-xs`}>{batch?.batchId ?? STORY_LOT_CODE}</p>
+            <h3 className={`${styles.subheading} font-display font-medium`}>{manifest}</h3>
+            <p className={`${styles.catchAccent} ${styles.metadata} font-mono-data`}>{batch?.batchId ?? STORY_LOT_CODE}</p>
           </div>
           <dl className={styles.catchFacts}>
             {fields.map(({ label, value, featured }) => (
               <div key={label} className={featured ? styles.catchFeatured : "min-w-0"}>
-                <dt className={`${styles.catchAccent} text-xs font-medium`}>{label}</dt>
+                <dt className={`${styles.catchAccent} ${styles.metadata} font-medium`}>{label}</dt>
                 <dd className={featured ? "font-display" : undefined}>{value}</dd>
               </div>
             ))}
@@ -196,7 +196,6 @@ function TheFactory({ lot, inventory, manufacturing }: {
   const contentRef = useRef<HTMLDivElement>(null);
   const inView = useInView(contentRef, { amount: 0.5 });
   const { title, location, input, output, record, spec, body, sigLabel, videoCaption } = t.landing.factoryChapter;
-  const demoVideoId = "qQQoK-IuPGw";
   const inputWeight = d(manufacturing, "Input Weight (kg)");
   const wastage = d(manufacturing, "Wastage (kg)");
   const fields = [
@@ -227,7 +226,7 @@ function TheFactory({ lot, inventory, manufacturing }: {
             <dl className={styles.factoryYield}>
               <div>
                 <dt>{output}</dt>
-                <dd className="font-display text-gold">{lot?.totalCans?.toLocaleString("en-US") ?? "."}</dd>
+              <dd className="font-display">{lot?.totalCans?.toLocaleString("en-US") ?? "."}</dd>
               </div>
               <div>
                 <dt>{input}</dt>
@@ -241,7 +240,7 @@ function TheFactory({ lot, inventory, manufacturing }: {
           <div className={styles.factoryPhone}>
             <div className={styles.factoryVideo}>
               <iframe
-                src={`https://www.youtube-nocookie.com/embed/${demoVideoId}?rel=0&playsinline=1`}
+                src={`https://www.youtube-nocookie.com/embed/${TORO_DEMO_VIDEO_ID}?rel=0&playsinline=1`}
                 title={videoCaption}
                 loading="eager"
                 allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -252,7 +251,7 @@ function TheFactory({ lot, inventory, manufacturing }: {
           </div>
           <figcaption>
             <a
-              href={`https://www.youtube.com/watch?v=${demoVideoId}`}
+              href={`https://www.youtube.com/watch?v=${TORO_DEMO_VIDEO_ID}`}
               target="_blank"
               rel="noopener noreferrer"
               className={styles.factoryDemoLink}
@@ -264,7 +263,7 @@ function TheFactory({ lot, inventory, manufacturing }: {
         </figure>
 
         <div className={styles.factoryRecord}>
-          <h3 className="font-display">{record}</h3>
+          <h3 className={`${styles.subheading} font-display`}>{record}</h3>
           <dl className={styles.factoryFacts}>
             {fields.map(([label, value]) => (
               <div key={label}>
@@ -329,8 +328,8 @@ function TheProof({ source, inventory, manufacturing, warehouse, distribution }:
             ))}
           </dl>
         </div>
-        <div className={styles.chapterPanel}>
-          <h3 className="mb-2 font-display text-xl text-white">{receiptTitle}</h3>
+        <div id="docs" className={`${styles.chapterPanel} scroll-mt-24`}>
+          <h3 className={`${styles.subheading} mb-2 font-display`}>{receiptTitle}</h3>
           <div className="divide-y divide-white/10 border-y border-white/10">
             {signatures.map((s) => <Signature key={s.label} trace={s.trace} label={s.label} />)}
           </div>
@@ -373,7 +372,7 @@ function YourTurn({ animated }: { animated: boolean }) {
               <Link
                 href={`/explorer/${STORY_LOT_CODE}`}
                 prefetch={false}
-                className="rounded-xl bg-ocean px-4 py-2.5 font-semibold text-white transition-colors hover:bg-ocean/80"
+                  className={`${styles.tracePrimary} ${styles.compact} inline-flex min-h-11 items-center rounded-xl px-4 py-2 font-semibold`}
               >
                 {t.landing.yourTurn.cta(STORY_LOT_CODE)}
               </Link>
@@ -381,7 +380,7 @@ function YourTurn({ animated }: { animated: boolean }) {
                 href={PROGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-mono-data text-xs text-white/75 hover:text-ocean transition-colors inline-flex items-center gap-1.5"
+                  className={`${styles.textLink} ${styles.compact} inline-flex min-h-11 items-center gap-2`}
               >
                 {t.landing.yourTurn.solscan}
                 <ArrowUpRight className="w-3.5 h-3.5" />
@@ -404,139 +403,283 @@ function YourTurn({ animated }: { animated: boolean }) {
 
 /* ═══ THE VOYAGE · roadmap as a nautical chart ═══ */
 
-const VOYAGE_PORTS = [
-  { x: 60, y: 210, approach: "" },
-  { x: 300, y: 185, approach: "C 140 70, 230 70, 300 185" },
-  { x: 520, y: 125, approach: "C 370 300, 430 50, 520 125" },
-  { x: 760, y: 265, approach: "C 610 200, 640 340, 760 265" },
-  { x: 1000, y: 145, approach: "C 880 190, 890 40, 1000 145" },
-];
-const VOYAGE_START = "M 60 210";
-const VOYAGE_ROUTE = VOYAGE_START + VOYAGE_PORTS.map(({ approach }) => approach).join(" ") +
-  " C 1065 215, 1100 160, 1140 185";
+/* The charted course: a winding sea route through five ports. */
+const CHART_WIDTH = 1200;
+const CHART_HEIGHT = 400;
+const ROUTE =
+  "M 60 210 C 140 70, 230 70, 300 185 C 370 300, 430 50, 520 125 C 610 200, 640 340, 760 265 C 880 190, 890 40, 1000 145 C 1065 215, 1100 160, 1140 185";
 
-function ProcessOverview() {
-  const { t } = useT();
-  const contentRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(contentRef, { margin: "0px 0px -12% 0px" });
-  const process = t.landing.process;
-  return (
-    <section id="process" aria-labelledby="process-title" className={styles.chapterSection}>
-      <div ref={contentRef} data-landing-center className={`${styles.chapterContent} ${styles.chapterStack} ${styles.processChapter}`}>
-        <ChapterHeading id="process-title" num="05" kicker={process.kicker}
-          title={process.title} />
-        <ProcessDiagram copy={process} inView={inView} />
-        <ProcessDemos copy={process.demos} />
-      </div>
-    </section>
-  );
-}
+const PORTS = [
+  { x: 60, y: 210 },
+  { x: 300, y: 185 },
+  { x: 520, y: 125 },
+  { x: 760, y: 265 },
+  { x: 1000, y: 145 },
+];
+
+const PHASE_COLUMNS = [
+  PORTS[0].x,
+  ...PORTS.map((port, i) => (PORTS[i + 1]?.x ?? CHART_WIDTH) - port.x),
+].map((width) => `minmax(0, ${width}fr)`).join(" ");
 
 function Voyage() {
   const { t } = useT();
   const { phases, kicker, titleA, titleEm, youAreHere, statusLabels } = t.landing.voyage;
+  const reduceMotion = useReducedMotion();
+  const activePort = PORTS[phases.findIndex((phase) => phase.status === "active")];
+  const ref = useRef<HTMLElement>(null);
   const chartRef = useRef<HTMLDivElement>(null);
   const routeRef = useRef<SVGPathElement>(null);
-  const [routeLength, setRouteLength] = useState(0);
-  const inView = useInView(chartRef);
-  const reduceMotion = useReducedMotion();
-  const activeIndex = phases.findIndex((phase) => phase.status === "active");
-  const activePort = VOYAGE_PORTS[activeIndex];
-  const traveledRoute = VOYAGE_START + VOYAGE_PORTS
-    .slice(0, activeIndex + 1).map(({ approach }) => approach).join(" ");
-  const { scrollYProgress } = useScroll({
-    target: chartRef,
-    offset: ["start 90%", "center 55%"],
-  });
-  useEffect(() => {
-    setRouteLength(routeRef.current?.getTotalLength() ?? 0);
-  }, [traveledRoute]);
+  // fraction of the route where the ship stops (active port); measured on mount
+  const [activeAt, setActiveAt] = useState(0.2);
+  // the chart keeps a fixed 1200:400 aspect, so the CSS offset-path for the
+  // ship just needs the route coordinates scaled to the rendered width
+  const [chartScale, setChartScale] = useState(1);
+  // CSS offset-path: path() has spotty support (notably older iOS Safari):
+  // the ship only renders where the browser can actually sail it. Beam,
+  // ports and the tag still tell the story everywhere.
+  const [canSail, setCanSail] = useState(false);
 
-  const shipTransform = useTransform(scrollYProgress, (progress) => {
-    const route = routeRef.current;
-    if (!route || !routeLength) return undefined;
-    const distance = (reduceMotion ? 1 : progress) * routeLength * 0.92;
-    const point = route.getPointAtLength(distance);
-    const ahead = route.getPointAtLength(distance + 1);
-    const bearing = Math.atan2(ahead.y - point.y, ahead.x - point.x);
-    return `translate(${point.x}px, ${point.y}px) rotate(${bearing}rad)`;
+  useEffect(() => {
+    try {
+      setCanSail(
+        typeof CSS !== "undefined" &&
+          CSS.supports("offset-path", 'path("M0 0 L10 10")')
+      );
+    } catch {
+      setCanSail(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const el = chartRef.current;
+    if (!el) return;
+    const update = () => setChartScale(el.getBoundingClientRect().width / CHART_WIDTH);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const scaledRoute = ROUTE.replace(/-?\d+(\.\d+)?/g, (m) =>
+    `${parseFloat(m) * chartScale}`
+  );
+
+  useEffect(() => {
+    const el = routeRef.current;
+    if (!el || !activePort) return;
+    const L = el.getTotalLength();
+    let best = 0;
+    let bestDist = Infinity;
+    for (let i = 0; i <= 400; i++) {
+      const f = i / 400;
+      const p = el.getPointAtLength(f * L);
+      const dd = (p.x - activePort.x) ** 2 + (p.y - activePort.y) ** 2;
+      if (dd < bestDist) {
+        bestDist = dd;
+        best = f;
+      }
+    }
+    setActiveAt(best);
+  }, [activePort]);
+
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start 85%", "center 55%"],
   });
+  const traveled = useTransform(scrollYProgress, [0, 1], [0, 1], {
+    clamp: true,
+  });
+  const beamPathLength = useTransform(traveled, (t) => t * activeAt);
+  const shipDistance = useTransform(traveled, (t) => `${t * activeAt * 100}%`);
 
   return (
-    <section id="voyage" aria-labelledby="voyage-title" className={styles.chapterSection}>
-      <div data-landing-center className={`${styles.chapterContent} ${styles.chapterStack}`}>
-        <ChapterHeading id="voyage-title" num="06" kicker={kicker}
-          title={<>{titleA} <em className={styles.goldEmphasis}>{titleEm}</em></>} />
+    <section
+      id="voyage"
+      aria-labelledby="voyage-title"
+      ref={ref}
+      className={styles.chapterSection}
+    >
+      <div data-landing-center className={`${styles.chapterContent} ${styles.voyageContent}`}>
+        <ChapterHeading
+          id="voyage-title"
+          num="06"
+          kicker={kicker}
+          title={<>{titleA} <em className={styles.goldEmphasis}>{titleEm}</em></>}
+        />
 
-        <div ref={chartRef} className={styles.voyageChart} data-in-view={inView}>
-          <svg viewBox="0 0 1200 400" fill="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="voyageGradient" x1="0" x2="1">
-                <stop offset="0" stopColor="#7bd8ff" />
-                <stop offset="1" stopColor="#ffd17c" />
-              </linearGradient>
-            </defs>
+        <div className={styles.voyageFrame}>
+          <div>
+            <div ref={chartRef} className={styles.voyageChart}>
+              <svg
+                viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
+                className={styles.voyageMap}
+                fill="none"
+                aria-hidden
+              >
+                {/* decorative waves */}
+                <path
+                  d="M 0 360 C 100 340, 200 380, 300 360 S 500 340, 600 362 S 800 382, 900 360 S 1100 340, 1200 362"
+                  stroke="#3e96cc"
+                  strokeOpacity="0.08"
+                  strokeWidth="2"
+                />
+                <path
+                  d="M 0 385 C 120 370, 220 400, 340 385 S 540 368, 660 387 S 880 402, 1000 385 S 1120 370, 1200 388"
+                  stroke="#3e96cc"
+                  strokeOpacity="0.05"
+                  strokeWidth="2"
+                />
 
-            <g stroke="#78bbbb" strokeWidth="2" opacity="0.2">
-              <path d="M 0 360 C 100 340, 200 380, 300 360 S 500 340, 600 362 S 800 382, 900 360 S 1100 340, 1200 362" />
-              <path d="M 0 385 C 120 370, 220 400, 340 385 S 540 368, 660 387 S 880 402, 1000 385 S 1120 370, 1200 388" />
-            </g>
-
-            <g transform="translate(1130 60)" opacity="0.6" color="#b7e1f2">
-              <circle r="26" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 5" />
-              <circle r="2.5" fill="currentColor" />
-              <path d="M 0 -22 L 4 0 L 0 22 L -4 0 Z" fill="currentColor" />
-              <text y="-32" textAnchor="middle" fill="currentColor" fontSize="15">N</text>
-            </g>
-
-            <path d={VOYAGE_ROUTE} className={styles.voyagePlanned} />
-            {activeIndex > 0 && (
-              <>
-                <path ref={routeRef} d={traveledRoute} stroke="url(#voyageGradient)" className={styles.voyageTraveled} />
-                <path d={traveledRoute} stroke="url(#voyageGradient)" className={styles.voyageRouteBreath} />
-                {routeLength > 0 && (
-                  <motion.g style={{ transform: shipTransform }}>
-                    <path data-voyage-ship="" d="M 10 0 L -7 -6 L -3 0 L -7 6 Z" fill="#ffe0a4" />
-                  </motion.g>
-                )}
-              </>
-            )}
-
-            {VOYAGE_PORTS.map(({ x, y }, i) => {
-              const status = phases[i].status;
-              return (
-                <g key={phases[i].n} transform={`translate(${x} ${y})`} data-status={status}
-                  className={styles.voyagePort}>
-                  {status === "active" && <circle r="15" className={styles.voyageBeacon} />}
-                  <circle r={status === "active" ? 8 : 7} className={styles.voyageDot} />
-                  {status === "done" && (
-                    <path d="M -3 0 L -1 2.5 L 3.5 -2.5" stroke="#102033"
-                      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                  )}
+                {/* compass rose */}
+                <g transform="translate(1130 60)" opacity="0.15">
+                  <circle r="26" stroke="#ffffff" strokeWidth="1" strokeDasharray="2 5" />
+                  <circle r="2.5" fill="#ffffff" />
+                  <path d="M 0 -22 L 4 0 L 0 22 L -4 0 Z" fill="#ffffff" />
+                  <text
+                    y="-32"
+                    textAnchor="middle"
+                    fill="#ffffff"
+                    fontSize="11"
+                    fontFamily="JetBrains Mono, monospace"
+                  >
+                    N
+                  </text>
                 </g>
-              );
-            })}
-          </svg>
 
-          {activePort && (
-            <span className={`${styles.voyageCurrent} font-mono-data`}
-              style={{ left: `${activePort.x / 12}%`, top: `${activePort.y / 4}%` }}>
-              {youAreHere}
-            </span>
-          )}
+                {PORTS.map(({ x, y }, i) => (
+                  <line
+                    key={i}
+                    className={styles.voyageGuide}
+                    x1={x}
+                    y1={y}
+                    x2={x}
+                    y2={CHART_HEIGHT}
+                    stroke="var(--landing-highlight)"
+                    strokeOpacity={PORTS[i] === activePort ? 0.45 : 0.28}
+                    strokeWidth="1"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                ))}
+
+                {/* planned course: dotted chart line */}
+                <path
+                  ref={routeRef}
+                  d={ROUTE}
+                  stroke="#ffffff"
+                  strokeOpacity="0.14"
+                  strokeWidth="2"
+                  strokeDasharray="1 9"
+                  strokeLinecap="round"
+                />
+
+                {/* Traveled course */}
+                {activePort && (
+                  <motion.path
+                    d={ROUTE}
+                  stroke="var(--landing-highlight)"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    style={{ pathLength: reduceMotion ? activeAt : beamPathLength }}
+                  />
+                )}
+
+                {/* ports */}
+                {PORTS.map((p, i) => {
+                  const status = phases[i].status;
+                  return (
+                    <g key={i} transform={`translate(${p.x} ${p.y})`}>
+                      {status === "active" && !reduceMotion && (
+                        <motion.circle
+                          r="7"
+                          fill="none"
+                      stroke="var(--landing-highlight)"
+                          strokeWidth="1.5"
+                          animate={{ r: [7, 16], opacity: [0.7, 0] }}
+                          transition={{ duration: 1.8, repeat: Infinity, ease: "easeOut" }}
+                        />
+                      )}
+                      <circle
+                        r={status === "active" ? 6 : 5}
+                        fill={status === "done" || status === "active" ? "var(--landing-highlight)" : "var(--color-surface)"}
+                        stroke={status === "upcoming" || status === "next" ? "rgba(255,255,255,0.25)" : "none"}
+                        strokeWidth="1.5"
+                      />
+                      {status === "done" && (
+                        <path
+                          d="M -2.5 0 L -0.5 2.5 L 3 -2"
+                          stroke="#081222"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      )}
+                      <text
+                        aria-hidden="true"
+                        className={styles.voyagePortNumber}
+                        textAnchor="middle"
+                        y="46"
+                      fill={status === "done" || status === "active" ? "var(--landing-highlight)" : "var(--landing-text-muted)"}
+                      >
+                        {phases[i].n}
+                      </text>
+                    </g>
+                  );
+                })}
+              </svg>
+
+              {/* the ship: sails along the route, rotated with the current bearing */}
+              {canSail && activePort && (
+                <motion.div
+                  aria-hidden
+                  className={styles.voyageShip}
+                  style={{
+                    offsetPath: `path("${scaledRoute}")`,
+                    offsetDistance: reduceMotion ? `${activeAt * 100}%` : shipDistance,
+                    offsetRotate: "auto",
+                  }}
+                >
+                  <div className={styles.voyageShipMarker}>
+                    <span className={styles.voyageShipWake} />
+                    <svg width="22" height="22" viewBox="0 0 22 22">
+                    <path d="M 19 11 L 3 4 L 7 11 L 3 18 Z" fill="var(--landing-highlight)" />
+                    </svg>
+                  </div>
+                </motion.div>
+              )}
+
+              {activePort && (
+                <span className={`${styles.voyageCurrent} font-mono-data`}
+                  style={{
+                    left: `${activePort.x / CHART_WIDTH * 100}%`,
+                    top: `${activePort.y / CHART_HEIGHT * 100}%`,
+                  }}>
+                  {youAreHere}
+                </span>
+              )}
+            </div>
+
+            <ol role="list" className={styles.voyagePhases} style={{ "--phase-columns": PHASE_COLUMNS } as React.CSSProperties}>
+              {phases.map((p, i) => (
+                <motion.li
+                  key={p.n}
+                  aria-current={p.status === "active" ? "step" : undefined}
+                  data-status={p.status}
+                  initial={false}
+                  whileInView={reduceMotion ? undefined : { opacity: [0.75, 1] }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ delay: i * 0.1, duration: 0.6 }}
+                  className={styles.voyagePhase}
+                >
+                  <span aria-hidden className={`${styles.voyageNumber} font-display`}>{p.n}</span>
+                  <h3 className={styles.voyagePhaseTitle}>{p.title}</h3>
+                  <p className={`${styles.voyageDates} font-mono-data`}>{p.dates}</p>
+                  <p className={`${styles.voyageStatus} font-mono-data`}>{statusLabels[p.status]}</p>
+                </motion.li>
+              ))}
+            </ol>
+          </div>
         </div>
-
-        <ol role="list" className={styles.voyagePhases}>
-          {phases.map((phase) => (
-            <li key={phase.n} className={styles.voyagePhase} data-status={phase.status}
-              aria-current={phase.status === "active" ? "step" : undefined}>
-              <span aria-hidden="true" className={`${styles.voyagePhaseNumber} font-display`}>{phase.n}</span>
-              <h3 className={styles.voyagePhaseTitle}>{phase.title}</h3>
-              <p className={`${styles.voyageDates} font-mono-data`}>{phase.dates}</p>
-              <p className={`${styles.voyageStatus} font-mono-data`}>{statusLabels[phase.status]}</p>
-            </li>
-          ))}
-        </ol>
       </div>
     </section>
   );
@@ -571,11 +714,30 @@ const partners = [
   { name: "Superteam", logo: "/partner/superteam-logo-white.svg" },
 ];
 
+function ProcessOverview() {
+  const { t } = useT();
+  const contentRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(contentRef, { margin: "0px 0px -12% 0px" });
+  const process = t.landing.process;
+  return (
+    <section id="process" aria-labelledby="process-title" className={styles.chapterSection}>
+      <div ref={contentRef} data-landing-center className={`${styles.chapterContent} ${styles.chapterStack} ${styles.processChapter}`}>
+        <div>
+          <ChapterHeading id="process-title" num="05" title={process.title} />
+          <p className={styles.processSubtitle}>{process.kicker}</p>
+        </div>
+        <ProcessDiagram copy={process} inView={inView} />
+        <ProcessDemos copy={process.demos} />
+      </div>
+    </section>
+  );
+}
+
 function PartnerStrip() {
   const { t } = useT();
   return (
     <div className={styles.partnerStrip}>
-      <p className="font-mono-data text-[11px] tracking-[0.3em] uppercase text-white/65 mb-2">
+      <p className={`${styles.groupLabel} font-mono-data`}>
         {t.landing.epilogue.partnersLabel}
       </p>
       <div className={styles.partnerWindow}>
@@ -618,7 +780,7 @@ function Epilogue() {
 
         <div className={`${styles.chapterSplit} ${styles.epilogueDetails}`}>
           <section className={styles.chapterPanel} aria-labelledby="epilogue-recognition-title">
-            <h3 id="epilogue-recognition-title" className="font-mono-data text-[11px] tracking-[0.3em] uppercase text-white/65 mb-2">
+              <h3 id="epilogue-recognition-title" className={`${styles.subheading} mb-2 font-display`}>
               {t.landing.epilogue.recognitionLabel}
             </h3>
             <div className="space-y-2">
@@ -628,8 +790,8 @@ function Epilogue() {
                   <div key={i} className="flex items-start gap-3">
                     <Icon className={`w-4 h-4 mt-1 flex-shrink-0 ${AWARD_COLORS[i]}`} />
                     <div>
-                      <p className="text-white font-medium text-sm">{award.title}</p>
-                      <p className="text-white/65 text-xs mt-0.5">{award.sub}</p>
+                        <p className={`${styles.compact} font-medium`}>{award.title}</p>
+                        <p className={`${styles.compact} ${styles.muted} mt-1`}>{award.sub}</p>
                     </div>
                   </div>
                 );
@@ -638,8 +800,8 @@ function Epilogue() {
           </section>
 
           {/* Team */}
-          <div>
-            <p className="font-mono-data text-[11px] tracking-[0.3em] uppercase text-white/65 mb-2">
+          <div id="team" className="scroll-mt-24">
+            <p className={`${styles.groupLabel} font-mono-data`}>
               {t.landing.epilogue.crewLabel}
             </p>
             <div className="grid grid-cols-4 gap-2">
@@ -655,12 +817,12 @@ function Epilogue() {
                       href={member.twitter}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-white/50 hover:text-white text-xs transition-colors"
+                      className={`${styles.textLink} ${styles.metadata}`}
                     >
                       {member.name}
                     </a>
                   ) : (
-                    <span className="text-white/50 text-xs">{member.name}</span>
+                    <span className={`${styles.muted} ${styles.metadata}`}>{member.name}</span>
                   )}
                 </div>
               ))}
@@ -688,7 +850,7 @@ export default function LandingPageClient({ lot, expansionMap }: {
   const distribution = stageOf(lot?.lotTraces, 5);
 
   return (
-    <LandingScroll animated={animated}>
+    <LandingScroll animated={animated} className={styles.landing}>
       <LandingOcean state={state} onReady={onReady} />
       <Hero source={source} animated={animated} />
       <TheCatch source={source} lot={lot} />

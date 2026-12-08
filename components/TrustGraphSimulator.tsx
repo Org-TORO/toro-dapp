@@ -593,7 +593,7 @@ export default function TrustGraphSimulator() {
   return (
     <div className="flex flex-col gap-4">
       {/* Graph Canvas */}
-      <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0a1628]" style={{ height: "420px" }}>
+      <div className="relative h-[clamp(18rem,56svh,26.25rem)] overflow-hidden rounded-2xl border border-white/10 bg-[#0a1628] sm:h-[420px]">
         <GraphCanvas status={status} scanStage={scanStage} />
 
         {isScanning && scanStage < 3 && (
@@ -603,7 +603,7 @@ export default function TrustGraphSimulator() {
         {/* Header overlay */}
         <div className="absolute left-4 top-4 z-10">
           <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl px-4 py-3">
-            <h2 className="text-xl font-semibold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[#3e96cc] to-[#00bf63]">
+            <h2 className="text-base font-semibold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[#3e96cc] to-[#00bf63] sm:text-xl">
               TORO GRAPH 2.0
             </h2>
             <p className="text-[10px] uppercase tracking-[0.3em] text-slate-400 font-mono mt-0.5">
@@ -644,7 +644,7 @@ export default function TrustGraphSimulator() {
           <div className="flex gap-3 flex-col sm:flex-row w-full sm:w-auto">
             <button
               onClick={handleNormal}
-              className={`flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition ${
+              className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition ${
                 status === "NORMAL"
                   ? "bg-[#00bf63] text-slate-900 shadow-[0_0_16px_rgba(0,191,99,0.4)]"
                   : "border border-[#00bf63]/50 text-[#00bf63] hover:bg-[#00bf63]/10"
@@ -654,7 +654,7 @@ export default function TrustGraphSimulator() {
             </button>
             <button
               onClick={handleCollusion}
-              className={`flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition ${
+              className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition ${
                 status === "COLLUSION"
                   ? "bg-[#ffc354] text-slate-900 shadow-[0_0_16px_rgba(255,195,84,0.4)]"
                   : "border border-[#ffc354]/50 text-[#ffc354] hover:bg-[#ffc354]/10"
@@ -664,7 +664,7 @@ export default function TrustGraphSimulator() {
             </button>
             <button
               onClick={handleAnomaly}
-              className={`flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition ${
+              className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition ${
                 status === "ANOMALY"
                   ? "bg-red-500 text-white shadow-[0_0_16px_rgba(239,68,68,0.4)]"
                   : "border border-red-400/50 text-red-300 hover:bg-red-400/10"

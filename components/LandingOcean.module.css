@@ -64,14 +64,14 @@
   inset-block-end: max(1rem, env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--landing-space-2);
   min-height: 44px;
-  padding: 0 0.85rem;
+  padding: 0 var(--landing-space-3);
   border: 1px solid #bce5ed60;
   border-radius: 999px;
   background: #0a1628eb;
-  color: #edf8ff;
-  font-size: 0.8125rem;
+  color: var(--landing-text);
+  font-size: var(--landing-type-compact);
   font-weight: 600;
   cursor: pointer;
 }
@@ -87,6 +87,20 @@
 
 .nightToggle[data-active="true"] svg {
   color: var(--color-gold);
+}
+
+@media (max-width: 47.999rem) {
+  .nightToggle {
+    inset-inline-end: max(0.75rem, env(safe-area-inset-right));
+    inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+
+  .nightToggle span {
+    display: none;
+  }
 }
 
 .liteNight {

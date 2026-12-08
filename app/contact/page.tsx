@@ -32,7 +32,7 @@ export default function ContactPage() {
 
   return (
     <main className="min-h-screen bg-[#0a1628] flex flex-col">
-      <div className="flex-1 flex items-center justify-center px-6 py-32">
+      <div className="flex flex-1 items-center justify-center px-4 pt-24 pb-14 sm:px-6 md:py-32">
         <div className="w-full max-w-2xl">
           {status === "success" ? (
             <div className="text-center">
@@ -48,7 +48,7 @@ export default function ContactPage() {
             </div>
           ) : (
             <>
-              <div className="mb-10">
+              <div className="mb-7 md:mb-10">
                 <p className="font-mono-data text-xs tracking-[0.35em] uppercase text-ocean mb-3">
                   {t.contact.kicker}
                 </p>
@@ -65,10 +65,12 @@ export default function ContactPage() {
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-[11px] font-mono-data tracking-[0.2em] uppercase text-white/35 mb-2">
+                    <label htmlFor="contact-name" className="block text-[11px] font-mono-data tracking-[0.2em] uppercase text-white/65 mb-2">
                       {t.contact.labels.name}
                     </label>
                     <input
+                      id="contact-name"
+                      autoComplete="name"
                       type="text"
                       required
                       value={form.name}
@@ -78,10 +80,12 @@ export default function ContactPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-mono-data tracking-[0.2em] uppercase text-white/35 mb-2">
+                    <label htmlFor="contact-email" className="block text-[11px] font-mono-data tracking-[0.2em] uppercase text-white/65 mb-2">
                       {t.contact.labels.email}
                     </label>
                     <input
+                      id="contact-email"
+                      autoComplete="email"
                       type="email"
                       required
                       value={form.email}
@@ -93,10 +97,12 @@ export default function ContactPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-mono-data tracking-[0.2em] uppercase text-white/35 mb-2">
+                  <label htmlFor="contact-company" className="block text-[11px] font-mono-data tracking-[0.2em] uppercase text-white/65 mb-2">
                     {t.contact.labels.company}
                   </label>
                   <input
+                    id="contact-company"
+                    autoComplete="organization"
                     type="text"
                     value={form.company}
                     onChange={(e) => setForm({ ...form, company: e.target.value })}
@@ -106,10 +112,11 @@ export default function ContactPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-mono-data tracking-[0.2em] uppercase text-white/35 mb-2">
+                  <label htmlFor="contact-message" className="block text-[11px] font-mono-data tracking-[0.2em] uppercase text-white/65 mb-2">
                     {t.contact.labels.message}
                   </label>
                   <textarea
+                    id="contact-message"
                     required
                     rows={5}
                     value={form.message}
@@ -128,10 +135,10 @@ export default function ContactPage() {
                 <button
                   type="submit"
                   disabled={status === "sending"}
-                  className="group inline-flex -rotate-1 hover:rotate-0 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="group inline-flex w-full transition-all duration-300 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:-rotate-1 sm:hover:rotate-0 sm:hover:scale-[1.03]"
                 >
-                  <span className="border border-gold/50 rounded-lg p-[3px] group-hover:border-gold/80 transition-colors duration-300">
-                    <span className="flex items-center gap-3 border border-gold/25 rounded-[5px] px-7 py-3.5 bg-gold/[0.04] group-hover:bg-gold/10 transition-colors duration-300">
+                  <span className="w-full border border-gold/50 rounded-lg p-[3px] group-hover:border-gold/80 transition-colors duration-300">
+                    <span className="flex items-center justify-center border border-gold/25 rounded-[5px] px-4 py-3.5 bg-gold/[0.04] group-hover:bg-gold/10 transition-colors duration-300 sm:px-7">
                       <span className="font-mono-data text-[13px] tracking-[0.25em] uppercase text-gold">
                         {status === "sending" ? t.contact.form.sending : t.contact.form.submit}
                       </span>

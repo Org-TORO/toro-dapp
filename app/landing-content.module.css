@@ -1,3 +1,28 @@
+.landing {
+  --landing-type-hero: clamp(2.5rem, min(6.8vw, 9svh), 6.5rem);
+  --landing-type-chapter: clamp(2rem, min(6vw, 8svh), 4rem);
+  --landing-type-subheading: clamp(1.25rem, 2vw, 1.5rem);
+  --landing-type-body: clamp(1rem, 1.3vw, 1.125rem);
+  --landing-type-compact: 0.875rem;
+  --landing-type-meta: 0.75rem;
+  --landing-leading-body: 1.6;
+  --landing-text: #f1f7fa;
+  --landing-text-muted: #bed0dc;
+  --landing-light-text: #183e4c;
+  --landing-light-muted: #275564;
+  --landing-light-surface: #e4f0e9;
+  --landing-link: var(--color-ocean);
+  --landing-highlight: var(--color-gold);
+  --landing-space-1: 0.25rem;
+  --landing-space-2: 0.5rem;
+  --landing-space-3: 0.75rem;
+  --landing-space-4: 1rem;
+  --landing-space-6: 1.5rem;
+  --landing-space-8: 2rem;
+  --landing-space-12: 3rem;
+  --landing-space-16: 4rem;
+}
+
 .heroLayout {
   --hero-waterline: 41svh;
   display: grid;
@@ -14,11 +39,12 @@
 }
 
 .heroTitle {
-  font-size: clamp(2.5rem, min(5.6vw, 8.6svh), 6.75rem);
+  max-inline-size: 30rem;
+  font-size: var(--landing-type-hero);
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.05em;
-  color: #275564;
+  color: var(--landing-light-text);
 }
 
 .heroTitle > span {
@@ -27,16 +53,16 @@
 }
 
 .heroEmphasis {
-  color: #316f78;
+  color: color-mix(in srgb, var(--color-ocean) 73%, var(--color-deep));
   font-style: italic;
 }
 
 :global([data-night="true"]) + section .heroTitle {
-  color: #edf8ff;
+  color: var(--landing-text);
 }
 
 :global([data-night="true"]) + section .heroEmphasis {
-  color: #a6e4ee;
+  color: color-mix(in srgb, var(--color-ocean) 62%, var(--landing-text));
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -49,15 +75,15 @@
   display: flex;
   flex-direction: column;
   align-items: start;
-  gap: 1.15rem;
+  gap: var(--landing-space-4);
   margin-block-start: calc(clamp(1.5rem, 8svh, 4.5rem) - 4svh);
-  color: #f8fff9;
+  color: var(--landing-text);
 }
 
 .heroDetails {
   max-width: 44ch;
-  font-size: clamp(1rem, 1.15vw, 1.125rem);
-  line-height: 1.55;
+  font-size: var(--landing-type-body);
+  line-height: var(--landing-leading-body);
   text-shadow: 0 1px 3px #0b353e, 0 0 8px #0b353e;
 }
 
@@ -65,9 +91,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 0.75rem;
-  margin-block-start: 0.8rem;
-  font-size: 0.75rem;
+  gap: var(--landing-space-2) var(--landing-space-3);
+  margin-block-start: var(--landing-space-3);
+  font-size: var(--landing-type-meta);
 }
 
 .heroLot > :first-child {
@@ -79,15 +105,15 @@
 .heroDive {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--landing-space-2);
   width: fit-content;
   min-height: 2.75rem;
-  padding-inline: 1rem;
-  border: 1px solid #e4f0e9;
+  padding-inline: var(--landing-space-4);
+  border: 1px solid var(--landing-light-surface);
   border-radius: 2px;
-  background-color: #e4f0e9;
-  color: #183e4c;
-  font-size: 0.75rem;
+  background-color: var(--landing-light-surface);
+  color: var(--landing-light-text);
+  font-size: var(--landing-type-compact);
   text-underline-offset: 0.25em;
 }
 
@@ -107,8 +133,8 @@
 }
 
 @media (max-width: 47.99rem) {
-  .heroTitle {
-    font-size: clamp(2.125rem, min(9.5vw, 8svh), 4rem);
+  .landing {
+    --landing-type-hero: clamp(2.5rem, min(9.5vw, 8svh), 4rem);
   }
 }
 
@@ -167,24 +193,26 @@
 }
 
 .chapterSection {
+  --chapter-break: clamp(3.5rem, 14svh, 8.5rem);
   --chapter-gutter: clamp(0.75rem, 2.5svh, 1.75rem);
   position: relative;
   display: grid;
   align-items: center;
   min-block-size: 100svh;
+  margin-block-start: var(--chapter-break);
   padding: calc(5rem + var(--chapter-gutter)) clamp(1.25rem, 4vw, 2.5rem) var(--chapter-gutter);
-  overflow: clip;
+  overflow-x: clip;
 }
 
 .chapterContent {
-  --chapter-accent: color-mix(in srgb, var(--color-ocean) 40%, white);
-  --chapter-gap: clamp(0.75rem, 2.5svh, 1.5rem);
+  --chapter-accent: var(--landing-text-muted);
+  --chapter-gap: var(--landing-space-6);
   position: relative;
   z-index: 10;
   width: 100%;
   max-width: 72rem;
   margin-inline: auto;
-  color: white;
+  color: var(--landing-text);
 }
 
 .chapterSplit,
@@ -217,17 +245,18 @@
 }
 
 .chapterKicker {
-  margin-block-end: 0.35rem;
+  margin-block-end: var(--landing-space-2);
   color: var(--chapter-accent);
-  font-size: 0.75rem;
-  letter-spacing: 0.2em;
+  font-size: var(--landing-type-meta);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .chapterHeading h2 {
-  font-size: clamp(2rem, min(6vw, 7svh), 3.75rem);
+  font-size: var(--landing-type-chapter);
   font-weight: 350;
-  line-height: 1.05;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
 }
 
 .chapterHeading em {
@@ -235,26 +264,77 @@
 }
 
 .chapterHeading .goldEmphasis {
-  color: var(--color-gold);
+  color: var(--landing-highlight);
 }
 
-.processChapter .chapterKicker {
-  font-family: inherit;
-  font-size: 0.875rem;
-  letter-spacing: normal;
-  text-transform: none;
+.processChapter {
+  max-inline-size: 62rem;
+}
+
+.processSubtitle {
+  margin-block-start: var(--landing-space-2);
+  color: var(--landing-text-muted);
+  font-size: var(--landing-type-compact);
+  line-height: var(--landing-leading-body);
 }
 
 .chapterBody {
   max-width: 54ch;
-  color: rgb(255 255 255 / 88%);
-  font-size: clamp(0.875rem, 1.3vw, 1rem);
-  line-height: 1.5;
+  color: var(--landing-text);
+  font-size: var(--landing-type-body);
+  line-height: var(--landing-leading-body);
+}
+
+.subheading {
+  font-size: var(--landing-type-subheading);
+  line-height: 1.2;
+}
+
+.compact {
+  font-size: var(--landing-type-compact);
+}
+
+.metadata {
+  font-size: var(--landing-type-meta);
+}
+
+.muted {
+  color: var(--landing-text-muted);
+}
+
+.groupLabel {
+  margin-block-end: var(--landing-space-2);
+  color: var(--landing-text-muted);
+  font-size: var(--landing-type-meta);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tracePrimary {
+  background: var(--landing-highlight);
+  color: var(--color-deep);
+}
+
+.tracePrimary:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.textLink {
+  color: var(--landing-text-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--landing-link);
+  text-underline-offset: 0.25em;
+}
+
+.textLink:is(:hover, :focus-visible),
+.signatureLink:is(:hover, :focus-visible) .textLink {
+  color: var(--landing-text);
 }
 
 .chapterPanel {
   min-width: 0;
-  padding: clamp(0.75rem, 2vw, 1.5rem);
+  padding: clamp(var(--landing-space-3), 2vw, var(--landing-space-6));
   border: 1px solid rgb(255 255 255 / 18%);
   background: rgb(4 16 32 / 46%);
 }
@@ -263,8 +343,8 @@
 .proofFacts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(0.375rem, 1.2svh, 0.75rem) 0.75rem;
-  padding-block: 0.5rem;
+  gap: var(--landing-space-2) var(--landing-space-3);
+  padding-block: var(--landing-space-2);
   border-block: 1px solid rgb(255 255 255 / 20%);
 }
 
@@ -280,18 +360,18 @@
 .catchFacts dd,
 .proofFacts dd {
   overflow-wrap: anywhere;
-  font-size: 0.875rem;
+  font-size: var(--landing-type-compact);
   line-height: 1.3;
 }
 
 .proofFacts dt {
   margin-bottom: 0.15rem;
-  font-size: 0.75rem;
+  font-size: var(--landing-type-meta);
 }
 
 .catchFeatured dd {
-  color: var(--color-gold);
-  font-size: clamp(1.25rem, 2.6vw, 2rem);
+  color: var(--landing-text);
+  font-size: var(--landing-type-subheading);
   font-variant-numeric: lining-nums tabular-nums;
 }
 
@@ -301,7 +381,7 @@
 }
 
 .catchSignature a > span:first-child {
-  color: white;
+  color: var(--landing-text);
 }
 
 .catchSignature a:is(:hover, :focus-visible) > span:first-child {
@@ -311,10 +391,10 @@
 
 .receiptMeta {
   display: grid;
-  gap: 0.25rem;
-  margin-block-start: 0.75rem;
-  color: rgb(255 255 255 / 75%);
-  font-size: 0.6875rem;
+  gap: var(--landing-space-1);
+  margin-block-start: var(--landing-space-3);
+  color: var(--landing-text-muted);
+  font-size: var(--landing-type-meta);
 }
 
 .receiptMeta > div {
@@ -337,7 +417,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: clamp(0.75rem, 2vw, 1.5rem);
+  gap: clamp(var(--landing-space-3), 2vw, var(--landing-space-6));
 }
 
 .traceActions > :last-child {
@@ -356,6 +436,7 @@
 }
 
 .expansionMap {
+  position: relative;
   justify-self: center;
   width: min(100%, 44rem, 120svh);
 }
@@ -364,194 +445,174 @@
   display: block;
   width: 100%;
   height: auto;
-  font-size: 24px;
+}
+
+.portLabel {
+  position: absolute;
+  color: var(--landing-text);
+  font-size: var(--landing-type-compact);
+  line-height: 1;
+  white-space: nowrap;
+  -webkit-text-stroke: 3px var(--color-deep);
+  paint-order: stroke fill;
+  translate: var(--port-anchor, 0%) -50%;
+}
+
+.portLabel[data-anchor="end"] {
+  --port-anchor: -100%;
+}
+
+.portLabel[data-home="true"] {
+  color: var(--landing-highlight);
 }
 
 @media (min-width: 48rem) {
-  .expansionMap svg {
-    font-size: 19px;
-  }
-
   .expansionDetails {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
   }
 }
 
-.voyageChart {
-  position: relative;
-  width: min(100%, 111svh);
-  aspect-ratio: 3;
-  justify-self: center;
+.voyageContent {
+  display: grid;
+  gap: var(--chapter-gap);
+  min-width: 0;
 }
 
-.voyageChart > svg {
+.voyageContent > .chapterHeading {
+  justify-self: center;
+  text-align: center;
+}
+
+.voyageFrame {
+  justify-self: center;
+  width: min(100%, 120svh);
+  margin-block-start: var(--landing-space-3);
+}
+
+.voyageChart {
+  position: relative;
+  aspect-ratio: 3;
+}
+
+.voyageMap {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
-.voyagePlanned,
-.voyageTraveled,
-.voyageRouteBreath {
-  vector-effect: non-scaling-stroke;
-  stroke-linecap: round;
+.voyagePortNumber {
+  display: none;
 }
 
-.voyagePlanned {
-  stroke: #aed9ea;
-  stroke-opacity: 0.7;
-  stroke-width: 1.6;
-  stroke-dasharray: 1 6;
+.voyageShip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
 }
 
-.voyageTraveled {
-  stroke-width: 2.5;
+.voyageShipMarker {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0 8px rgb(255 195 84 / 55%));
 }
 
-.voyageRouteBreath {
-  stroke-width: 6;
-  opacity: 0.22;
+.voyageShipWake {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-gold);
+  border-radius: 50%;
+  opacity: 0;
 }
 
-.voyagePort {
-  color: #a8d2e7;
+@media (prefers-reduced-motion: no-preference) {
+  .voyageShipWake {
+    animation: voyage-ship-wake 1.8s ease-out infinite;
+  }
 }
 
-.voyageDot {
-  fill: #152b45;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  vector-effect: non-scaling-stroke;
-}
-
-.voyagePort[data-status="active"] {
-  color: #80ddff;
-}
-
-.voyagePort[data-status="done"] {
-  color: #ffd17c;
-}
-
-.voyagePort:is([data-status="active"], [data-status="done"]) .voyageDot {
-  fill: currentColor;
-}
-
-.voyageBeacon {
-  stroke: currentColor;
-  stroke-width: 1.5;
-  vector-effect: non-scaling-stroke;
-  opacity: 0.65;
-  transform-box: fill-box;
-  transform-origin: center;
+@keyframes voyage-ship-wake {
+  from { opacity: 0.5; transform: scale(0.55); }
+  to { opacity: 0; transform: scale(1.6); }
 }
 
 .voyageCurrent {
   position: absolute;
   transform: translate(-50%, calc(-100% - 0.5rem));
-  padding: 0.2rem 0.5rem;
-  border: 1px solid #80ddff9c;
+  border: 1px solid #407ba0;
   border-radius: 99px;
+  padding: 0.2rem 0.55rem;
   background: #10283f;
-  color: #b4ecff;
-  font-size: 0.625rem;
-  font-weight: 650;
-  letter-spacing: 0.08em;
+  color: var(--landing-highlight);
+  font-size: var(--landing-type-meta);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
 .voyagePhases {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: var(--phase-columns);
   margin: 0;
-  padding: 0;
+  padding: 0.375rem 0 0.5rem;
   list-style: none;
 }
 
 .voyagePhase {
-  --port-accent: #b7d7e8;
-  position: relative;
+  --voyage-status: var(--landing-text-muted);
   min-width: 0;
-  padding-top: 0.5rem;
-  border-top: 1px solid #c0e2f454;
+  padding-inline-end: 0.625rem;
 }
 
+.voyagePhase:first-child {
+  grid-column-start: 2;
+}
+
+.voyagePhase[data-status="done"],
 .voyagePhase[data-status="active"] {
-  --port-accent: #80ddff;
-  border-color: currentColor;
-  color: var(--port-accent);
+  --voyage-status: var(--landing-highlight);
 }
 
-.voyagePhase[data-status="done"] {
-  --port-accent: #ffd17c;
-}
-
-.voyagePhaseNumber {
-  position: absolute;
-  top: 0.25rem;
-  right: 0;
-  color: var(--port-accent);
-  opacity: 0.22;
-  font-size: 2.25rem;
+.voyageNumber {
+  display: block;
+  width: fit-content;
+  color: var(--voyage-status);
+  opacity: 0.35;
+  font-size: clamp(2rem, 5svh, 3.75rem);
   font-style: italic;
   line-height: 1;
   user-select: none;
 }
 
-.voyagePhaseTitle,
-.voyageDates,
-.voyageStatus {
-  position: relative;
+.voyagePhaseTitle {
+  margin: 0.25rem 0;
+  font-size: var(--landing-type-compact);
+  font-weight: 650;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
-.voyagePhaseTitle {
-  margin-bottom: 0.25rem;
-  color: #f5faff;
-  font-size: 0.875rem;
-  font-weight: 650;
-  line-height: 1.25;
+.voyageDates,
+.voyageStatus {
+  font-size: var(--landing-type-meta);
+  line-height: 1.4;
 }
 
 .voyageDates {
-  margin-bottom: 0.25rem;
-  color: #c9dde9;
-  font-size: 0.6875rem;
+  color: var(--landing-text-muted);
 }
 
 .voyageStatus {
-  color: var(--port-accent);
-  font-size: 0.6875rem;
-  letter-spacing: 0.1em;
+  margin-block-start: var(--landing-space-2);
+  color: var(--voyage-status);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-}
-
-@media (min-width: 48rem) {
-  .voyagePhases {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .voyageChart[data-in-view="true"] .voyageBeacon {
-    animation: voyage-port-breathe 3.6s ease-in-out infinite;
-  }
-
-  .voyageChart[data-in-view="true"] .voyageRouteBreath {
-    animation: voyage-route-breathe 3.6s ease-in-out infinite;
-  }
-}
-
-@keyframes voyage-port-breathe {
-  0%, 100% { opacity: 0.4; transform: scale(0.84); }
-  50% { opacity: 0.95; transform: scale(1.15); }
-}
-
-@keyframes voyage-route-breathe {
-  0%, 100% { opacity: 0.1; }
-  50% { opacity: 0.4; }
 }
 
 .partnerLogos {
@@ -589,7 +650,7 @@
 }
 
 .epilogueDetails {
-  margin-block-start: clamp(0.75rem, 2.5svh, 1.5rem);
+  margin-block-start: var(--landing-space-4);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -623,21 +684,93 @@
 }
 
 @media (max-width: 47.999rem) {
+  .heroLayout {
+    grid-template-rows: minmax(min-content, calc(var(--hero-waterline) - 4.25rem)) auto;
+    padding: 4.25rem 1.25rem 2rem;
+  }
+
+  .heroDetails {
+    max-width: 36ch;
+  }
+
   .chapterSection {
-    --chapter-gutter: clamp(0.625rem, 1.5svh, 1rem);
+    min-block-size: 0;
+    margin-block-start: 0;
+    padding: clamp(var(--landing-space-12), 9svh, var(--landing-space-16))
+      var(--landing-space-4) clamp(var(--landing-space-6), 5svh, var(--landing-space-12));
+    scroll-margin-block-start: 3.75rem;
   }
 
   .chapterContent {
-    --chapter-gap: clamp(0.625rem, 1.75svh, 1rem);
+    --chapter-gap: var(--landing-space-4);
   }
 
   .receiptMeta {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
   }
 
   .receiptMeta > div {
     display: block;
     overflow-wrap: anywhere;
+  }
+
+  .traceActions > :last-child {
+    gap: 0.25rem;
+  }
+
+  .voyageChart {
+    margin-block-start: 0.5rem;
+  }
+
+  .voyageGuide {
+    display: none;
+  }
+
+  .voyagePortNumber {
+    display: block;
+    font: 500 42px ui-monospace, monospace;
+  }
+
+  .voyageCurrent {
+    transform: translate(-50%, calc(-100% - 0.25rem));
+    letter-spacing: 0.05em;
+  }
+
+  .voyagePhases {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.375rem;
+    padding-block-end: 0;
+  }
+
+  .voyagePhase,
+  .voyagePhase:first-child {
+    display: grid;
+    grid-column: auto;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 0.625rem;
+    border-inline-start: 2px solid color-mix(in srgb, var(--voyage-status) 40%, transparent);
+    padding: 0.5rem 0.625rem;
+    background: rgb(4 16 32 / 46%);
+  }
+
+  .voyagePhase[data-status="active"] {
+    border-color: var(--voyage-status);
+    background: #10283f;
+  }
+
+  .voyageNumber {
+    grid-row: span 3;
+    font-size: 1.5rem;
+    opacity: 0.85;
+  }
+
+  .voyagePhaseTitle {
+    margin-block: 0 0.15rem;
+  }
+
+  .voyageStatus {
+    margin-block-start: 0.2rem;
   }
 }
 
@@ -650,7 +783,7 @@
 @media (min-width: 48rem) {
   .chapterSplit {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: clamp(1.5rem, 5vw, 4rem);
+    column-gap: clamp(var(--landing-space-6), 5vw, var(--landing-space-16));
   }
 
   .traceCan {
@@ -665,7 +798,7 @@
     "lead media"
     "record record" / minmax(0, 1fr) auto;
   align-items: center;
-  gap: clamp(0.625rem, 2.25svh, 1.5rem) clamp(0.875rem, 4vw, 3.5rem);
+  gap: var(--chapter-gap) clamp(var(--landing-space-4), 4vw, var(--landing-space-12));
 }
 
 .factoryIntro {
@@ -676,21 +809,17 @@
   grid-area: heading;
 }
 
-.factoryHeading h2 {
-  font-size: clamp(2.25rem, 7svh, 4.75rem);
-}
-
 .factoryHeading p {
-  margin-block-start: 0.25rem;
+  margin-block-start: var(--landing-space-1);
   color: var(--chapter-accent);
-  font-size: 0.875rem;
+  font-size: var(--landing-type-compact);
 }
 
 .factoryLead {
   grid-area: lead;
   display: grid;
   align-self: center;
-  gap: clamp(0.625rem, 2.25svh, 1.5rem);
+  gap: var(--chapter-gap);
   min-width: 0;
 }
 
@@ -700,7 +829,7 @@
 
 .factoryYield {
   display: grid;
-  gap: 0.5rem clamp(1rem, 2.5vw, 2rem);
+  gap: var(--landing-space-2) clamp(var(--landing-space-4), 2.5vw, var(--landing-space-8));
 }
 
 .factoryYield > div {
@@ -711,19 +840,19 @@
 
 .factoryYield dt,
 .factoryFacts dt {
-  font-size: 0.75rem;
+  font-size: var(--landing-type-meta);
   font-weight: 500;
   line-height: 1.35;
 }
 
 .factoryYield dd {
-  font-size: clamp(1.25rem, 3.6svh, 2rem);
+  font-size: var(--landing-type-subheading);
   font-variant-numeric: lining-nums tabular-nums;
   line-height: 1;
 }
 
 .factoryYield > div:first-child dd {
-  font-size: clamp(2.25rem, min(9.5vw, 8svh), 4.25rem);
+  font-size: var(--landing-type-chapter);
 }
 
 .factoryRecord {
@@ -732,20 +861,18 @@
 }
 
 .factoryRecord h3 {
-  margin-block-end: 0.625rem;
-  font-size: clamp(1.125rem, 3svh, 1.625rem);
-  line-height: 1.15;
+  margin-block-end: var(--landing-space-3);
 }
 
 .factoryFacts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(0.5rem, 1.5svh, 0.875rem) clamp(0.625rem, 3vw, 1.75rem);
+  gap: var(--landing-space-2) clamp(var(--landing-space-3), 3vw, var(--landing-space-6));
 }
 
 .factoryFacts dd {
   margin-block-start: 0.15rem;
-  font-size: 0.875rem;
+  font-size: var(--landing-type-compact);
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
@@ -760,12 +887,12 @@
 }
 
 .factorySignature a > span:first-child {
-  color: white;
+  color: var(--landing-text);
 }
 
 .factorySignature a:is(:hover, :focus-visible) > span:first-child,
 .factoryDemoLink:is(:hover, :focus-visible) {
-  color: var(--color-gold);
+  color: var(--landing-text);
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
@@ -808,11 +935,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.375rem;
+  gap: var(--landing-space-2);
   min-height: 2.75rem;
   color: var(--chapter-accent);
-  font-size: 0.8125rem;
+  font-size: var(--landing-type-compact);
   line-height: 1.2;
+  text-decoration: underline;
+  text-decoration-color: var(--landing-link);
+  text-underline-offset: 0.25em;
 }
 
 .factoryDemoLink svg {
@@ -858,6 +988,26 @@
   }
 }
 
+@media (max-width: 37.999rem) {
+  .factoryContent {
+    grid-template: "heading" "lead" "media" "record" / minmax(0, 1fr);
+    gap: var(--chapter-gap);
+  }
+
+  .factoryYield {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+
+  .factoryMedia {
+    max-width: 100%;
+  }
+
+  .factoryVideo {
+    height: clamp(16rem, 42svh, 23rem);
+  }
+}
+
 @media (min-width: 38rem) {
   .factoryContent {
     grid-template:
@@ -892,7 +1042,7 @@
   .factoryIntro {
     display: grid;
     grid-area: lead;
-    gap: clamp(0.75rem, 3svh, 2.25rem);
+    gap: var(--chapter-gap);
   }
 
   .factoryHeading,

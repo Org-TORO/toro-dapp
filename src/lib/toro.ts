@@ -8,6 +8,11 @@
 export const PROGRAM_ID = "2cbYretd93guxpURxqhq1UedBtwSHzT2NX6MsrBc4FWc";
 export const CLUSTER = "devnet";
 
+// The field-ledger program: batches that main staff and second staff co-sign (2 of 2) in the Toro
+// field app (toro.com.vn/sandbox) are committed here. Read live by src/lib/field-batch.ts.
+export const FIELD_PROGRAM_ID = "BsjrWm8pVsSvyBzjDCPZR86PFH4HXK1HhJaVMTiD55ep";
+export const SOLANA_RPC_URL = process.env.SOLANA_RPC_URL || "https://api.devnet.solana.com";
+
 export const solscanAccountUrl = (address: string = PROGRAM_ID) =>
   `https://solscan.io/account/${address}?cluster=${CLUSTER}`;
 

@@ -1,91 +1,64 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Search } from "lucide-react";
 import { useT } from "@/src/lib/i18n";
+import type { FieldBatchSummary } from "@/src/lib/field-batch";
+import BatchLookup from "./BatchLookup";
+import styles from "./explorer.module.css";
 
-export default function ExplorerSearch({ demoLots }: { demoLots: string[] }) {
+export default function ExplorerSearch() {
   const { t } = useT();
-  const router = useRouter();
-  const [searchQuery, setSearchQuery] = useState("");
-  const [isFocused, setIsFocused] = useState(false);
+  const copy = t.trace.search;
+  const [batches, setBatches] = useState<FieldBatchSummary[] | null>(null);
+  const [liveFailed, setLiveFailed] = useState(false);
 
-  const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (searchQuery.trim()) {
-      router.push(`/explorer/${encodeURIComponent(searchQuery.trim())}`);
-    }
-  };
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/field-batches", { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error(String(response.status));
+        return response.json() as Promise<FieldBatchSummary[]>;
+      })
+      .then(setBatches)
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setLiveFailed(true);
+        setBatches([]);
+      });
+    return () => controller.abort();
+  }, []);
 
   return (
-    <div className="flex flex-col bg-[#0a1628] pt-20">
-      <section className="relative px-6 md:px-10 py-24 md:py-32 bg-gradient-to-b from-[#0c1f3a] to-[#0a1628]">
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <div className="absolute top-20 right-0 w-96 h-96 bg-ocean/5 rounded-full blur-3xl" />
-          <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-gold/5 rounded-full blur-3xl" />
-        </div>
+    <div className={styles.explorer}>
+      <section className={styles.lookup}>
+        <div className={styles.wrap}>
+          <div className={styles.lookupContent}>
+            <h1 className={`font-display ${styles.title}`}>{copy.title}</h1>
+            <p>{copy.subtitle}</p>
+            <BatchLookup />
 
-        <div className="relative z-10 max-w-3xl mx-auto text-center">
-          <div>
-            <p className="font-mono-data text-xs tracking-[0.35em] uppercase text-ocean mb-6">
-              {t.trace.search.kicker}
-            </p>
-            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-light text-white mb-4 leading-[1.05]">
-              {t.trace.search.title}
-            </h1>
-            <p className="text-lg md:text-xl text-white/50 mb-12">
-              {t.trace.search.subtitle}
-            </p>
-          </div>
-
-          <div>
-            <div
-              className={`relative max-w-2xl mx-auto transition-all duration-300 ${
-                isFocused ? "scale-105" : "scale-100"
-              }`}
-            >
-              <form onSubmit={handleSearch} className="relative flex items-center gap-4 px-6 py-4 rounded-2xl bg-white/[0.03] border border-white/[0.1] hover:border-white/[0.2] transition-all duration-300 backdrop-blur-sm">
-                <button
-                  type="submit"
-                  aria-label={t.trace.search.title}
-                  className="flex-shrink-0 text-ocean hover:text-white transition-colors"
-                >
-                  <Search className="w-5 h-5" />
-                </button>
-                <input
-                  type="text"
-                  placeholder={t.trace.search.placeholder}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  aria-label={t.trace.search.placeholder}
-                  onFocus={() => setIsFocused(true)}
-                  onBlur={() => setIsFocused(false)}
-                  className="min-w-0 flex-1 bg-transparent text-white placeholder-white/40 focus:outline-none text-lg"
-                />
-              </form>
-            </div>
-
-            {demoLots.length > 0 && (
-              <div className="mt-8">
-                <p className="font-mono-data text-[11px] tracking-[0.25em] uppercase text-white/30 mb-3">
-                  {t.trace.search.demoLabel}
-                </p>
-                <div className="flex flex-wrap justify-center gap-2">
-                  {demoLots.map((code) => (
-                    <Link
-                      key={code}
-                      href={`/explorer/${encodeURIComponent(code)}`}
-                      prefetch={false}
-                      className="font-mono-data text-xs px-4 py-2 rounded-full border border-white/10 text-white/50 hover:text-white hover:border-ocean/50 hover:bg-ocean/10 transition-all"
-                    >
-                      {code}
-                    </Link>
+            <section className={styles.suggestions} aria-labelledby="live-batches">
+              <h2 id="live-batches">{copy.liveLabel}</h2>
+              {batches === null || batches.length === 0 ? (
+                <>
+                  <p role="status">
+                    {batches === null ? copy.liveLoading : liveFailed ? copy.liveError : copy.liveEmpty}
+                  </p>
+                  {batches !== null && <a href="/sandbox" className={styles.textLink}>{copy.trySandbox}</a>}
+                </>
+              ) : (
+                <ul>
+                  {batches.map(({ batchCode }) => (
+                    <li key={batchCode}>
+                      <Link href={`/explorer/${encodeURIComponent(batchCode)}`} prefetch={false} className="font-mono-data">
+                        {batchCode}
+                      </Link>
+                    </li>
                   ))}
-                </div>
-              </div>
-            )}
+                </ul>
+              )}
+            </section>
           </div>
         </div>
       </section>
