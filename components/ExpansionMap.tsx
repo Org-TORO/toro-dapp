@@ -1,220 +1,100 @@
-"use client";
-
-/* Expansion map: global nautical chart with Vietnam home port and dotted
-   trade lanes to pilot markets. Ports are quiet dots; their names surface
-   on hover.
-   Map data: world-atlas countries-110m (public/maps/countries-110m.json),
-   rendered with react-simple-maps, routes drawn as great-circle arcs. */
-
-import { useMemo, useState } from "react";
-import {
-  ComposableMap,
-  Geographies,
-  Geography,
-  Graticule,
-  Sphere,
-} from "react-simple-maps";
-import { geoNaturalEarth1, geoInterpolate } from "d3-geo";
-import type { GeoProjection } from "d3-geo";
-
-const GEO_URL = "/maps/countries-110m.json";
+import { geoNaturalEarth1, geoPath } from "d3";
+import styles from "../app/landing-content.module.css";
 
 interface Port {
-  id: string;
   coords: [number, number];
   label: string;
-  sub: string;
-  anchor: "start" | "middle" | "end";
-  dx: number;
-  dy: number;
+  anchor: "start" | "end";
+  offset: [number, number];
 }
 
-const HOME_PORT: Port = {
-  id: "home",
-  coords: [109.22, 13.78], // Quy Nhơn
-  label: "QUY NHƠN",
-  sub: "VIETNAM · HOME PORT",
-  anchor: "end",
-  dx: -12,
-  dy: -6,
+const HOME: Port = {
+  coords: [109.22, 13.78], label: "Quy Nhơn", anchor: "end", offset: [-12, 23],
 };
 
 const DESTINATIONS: Port[] = [
-  { id: "busan", coords: [129.07, 35.18], label: "BUSAN", sub: "KOREA", anchor: "end", dx: -12, dy: -6 },
-  { id: "tokyo", coords: [139.69, 35.68], label: "TOKYO", sub: "JAPAN", anchor: "end", dx: -12, dy: -6 },
-  { id: "rotterdam", coords: [4.48, 51.92], label: "ROTTERDAM", sub: "NETHERLANDS", anchor: "start", dx: 12, dy: -6 },
+  { coords: [4.48, 51.92], label: "Rotterdam", anchor: "start", offset: [12, 0] },
+  { coords: [129.07, 35.18], label: "Busan", anchor: "end", offset: [-10, -12] },
+  { coords: [139.69, 35.68], label: "Tokyo", anchor: "start", offset: [8, 10] },
 ];
 
-/* Dotted great-circle lane, dots flowing toward the destination. */
-function RouteArc({
-  from,
-  to,
-  projection,
-}: {
-  from: [number, number];
-  to: [number, number];
-  projection: GeoProjection;
-}) {
-  const d = useMemo(() => {
-    const interpolate = geoInterpolate(from, to);
-    const parts: string[] = [];
-    for (let i = 0; i <= 96; i++) {
-      const pt = projection(interpolate(i / 96));
-      if (!pt) continue;
-      parts.push(`${i === 0 ? "M" : "L"}${pt[0].toFixed(1)},${pt[1].toFixed(1)}`);
-    }
-    return parts.join("");
-  }, [from, to, projection]);
+// The coastline artwork uses this Natural Earth projection at 1000 × 520.
+const projection = geoNaturalEarth1().fitExtent([[8, 8], [992, 512]], { type: "Sphere" });
+const path = geoPath(projection);
+const frame = { x: 363, y: 48, width: 575, height: 246 };
 
-  return (
-    <path
-      d={d}
-      fill="none"
-      stroke="#3e96cc"
-      strokeOpacity={0.5}
-      strokeWidth={1.4}
-      strokeDasharray="1 7"
-      strokeLinecap="round"
-      className="map-route-flow"
-    />
-  );
-}
-
-function PortNode({
-  port,
-  projection,
-  home = false,
-  hovered,
-  onHover,
-}: {
-  port: Port;
-  projection: GeoProjection;
-  home?: boolean;
-  hovered: boolean;
-  onHover: (id: string | null) => void;
-}) {
+function PortMarker({ port, home = false }: { port: Port; home?: boolean }) {
   const [x, y] = projection(port.coords) ?? [0, 0];
-  const r = home ? 5 : 3.5;
+  const color = home ? "var(--landing-highlight)" : "var(--landing-text)";
 
   return (
-    <g
-      transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}
-      onMouseEnter={() => onHover(port.id)}
-      onMouseLeave={() => onHover(null)}
-      style={{ cursor: "pointer" }}
-    >
-      {/* generous invisible hit area */}
-      <circle r={18} fill="transparent" />
-      {home && (
-        <circle
-          r={7}
-          fill="none"
-          stroke="#ffc354"
-          strokeWidth={1}
-          className="map-port-ping"
-          style={{ opacity: hovered ? 1 : 0.6 }}
-        />
-      )}
-      <circle
-        r={hovered ? r + 1.5 : r}
-        fill={home ? "#ffc354" : "#3e96cc"}
-        stroke="#08101f"
-        strokeWidth={1.5}
-        style={{ transition: "r 0.2s ease" }}
-      />
-
-      {/* hover label: floating text, no box; rises slightly as it fades in */}
-      <g
-        className="map-port-label"
-        opacity={hovered ? 1 : 0}
-        style={{ transform: hovered ? "translateY(0)" : "translateY(4px)" }}
-      >
-        <text
-          x={port.dx}
-          y={port.dy}
-          textAnchor={port.anchor}
-          className="font-mono-data"
-          fontSize={12}
-          letterSpacing={2}
-          fill="#ffffff"
-        >
-          {port.label}
-        </text>
-        <text
-          x={port.dx}
-          y={port.dy + 14}
-          textAnchor={port.anchor}
-          className="font-mono-data"
-          fontSize={8.5}
-          letterSpacing={2}
-          fill="rgba(255,255,255,0.5)"
-        >
-          {port.sub}
-        </text>
-      </g>
+    <g fill={color}>
+      {home && <circle cx={x} cy={y} r={9} fill="none" stroke={color} strokeWidth={0.8} opacity={0.55} />}
+      <circle cx={x} cy={y} r={home ? 4.5 : 3.5} />
     </g>
   );
 }
 
-export default function ExpansionMap() {
-  const [hovered, setHovered] = useState<string | null>(null);
-
-  // full-world Natural Earth projection
-  const projection = useMemo(
-    () =>
-      geoNaturalEarth1().fitExtent(
-        [[8, 8], [992, 512]],
-        { type: "Sphere" } as never
-      ),
-    []
-  );
-
+function PortLabel({ port }: { port: Port }) {
+  const [x, y] = projection(port.coords) ?? [0, 0];
+  const [dx, dy] = port.offset;
   return (
-    <ComposableMap width={1000} height={520} projection={projection}>
-      {/* ocean */}
-      <Sphere fill="#0a1526" stroke="rgba(255,255,255,0.05)" strokeWidth={0.6} />
-      {/* graticule grid */}
-      <Graticule stroke="rgba(255,255,255,0.04)" strokeWidth={0.4} step={[30, 30]} />
-      {/* landmasses */}
-      <Geographies geography={GEO_URL}>
-        {({ geographies }) =>
-          geographies.map((g) => (
-            <Geography
-              key={g.rsmKey}
-              geography={g}
-              fill="#101f3a"
-              stroke="rgba(255,255,255,0.07)"
-              strokeWidth={0.4}
-            />
-          ))
-        }
-      </Geographies>
+    <span
+      aria-hidden="true"
+      className={styles.portLabel}
+      data-anchor={port.anchor}
+      data-home={port === HOME}
+      style={{
+        left: `${(x + dx - frame.x) / frame.width * 100}%`,
+        top: `${(y + dy - frame.y) / frame.height * 100}%`,
+      }}
+    >
+      {port.label}
+    </span>
+  );
+}
 
-      {DESTINATIONS.map((dest) => (
-        <RouteArc
-          key={dest.label}
-          from={HOME_PORT.coords}
-          to={dest.coords}
-          projection={projection}
-        />
-      ))}
-
-      {DESTINATIONS.map((dest) => (
-        <PortNode
-          key={dest.id}
-          port={dest}
-          projection={projection}
-          hovered={hovered === dest.id}
-          onHover={setHovered}
-        />
-      ))}
-      <PortNode
-        port={HOME_PORT}
-        projection={projection}
-        home
-        hovered={hovered === HOME_PORT.id}
-        onHover={setHovered}
-      />
-    </ComposableMap>
+export default function ExpansionMap() {
+  return (
+    <>
+      <svg
+        viewBox={`${frame.x} ${frame.y} ${frame.width} ${frame.height}`}
+        width={frame.width}
+        height={frame.height}
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="expansion-fade-sides">
+            <stop stopColor="white" stopOpacity={0} />
+            <stop offset="15%" stopColor="white" />
+            <stop offset="88%" stopColor="white" />
+            <stop offset="100%" stopColor="white" stopOpacity={0} />
+          </linearGradient>
+          <linearGradient id="expansion-fade-vertical" x2="0" y2="1">
+            <stop stopColor="white" stopOpacity={0} />
+            <stop offset="22%" stopColor="white" />
+            <stop offset="74%" stopColor="white" />
+            <stop offset="100%" stopColor="white" stopOpacity={0} />
+          </linearGradient>
+          <mask id="expansion-sides" maskUnits="userSpaceOnUse" {...frame}>
+            <rect {...frame} fill="url(#expansion-fade-sides)" />
+          </mask>
+          <mask id="expansion-vertical" maskUnits="userSpaceOnUse" {...frame}>
+            <rect {...frame} fill="url(#expansion-fade-vertical)" />
+          </mask>
+        </defs>
+        <g mask="url(#expansion-sides)">
+          <image href="/maps/expansion-chart.svg" width={1000} height={520} mask="url(#expansion-vertical)" />
+        </g>
+        <g fill="none" stroke="#aabfce" strokeWidth={1.4} strokeDasharray="3 4" strokeLinecap="round">
+          {DESTINATIONS.map((port) => (
+            <path key={port.label} d={path({ type: "LineString", coordinates: [HOME.coords, port.coords] }) ?? undefined} />
+          ))}
+        </g>
+        {DESTINATIONS.map((port) => <PortMarker key={port.label} port={port} />)}
+        <PortMarker port={HOME} home />
+      </svg>
+      {[...DESTINATIONS, HOME].map((port) => <PortLabel key={port.label} port={port} />)}
+    </>
   );
 }

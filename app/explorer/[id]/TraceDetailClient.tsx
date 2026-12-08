@@ -1,13 +1,16 @@
 "use client";
 
-import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import QRCode from "qrcode";
-import { fetchProductLot, explorerUrl } from "@/src/lib/trace";
+import { useState } from "react";
+import Link from "next/link";
+import {
+  ArrowDown, ArrowLeft, ArrowUpRight, Check, CircleCheck, Copy, Shield, TestTube,
+} from "lucide-react";
+import { FIELD_PROGRAM_ID, PROGRAM_ID, solscanAccountUrl, solscanTxUrl as explorerUrl } from "@/src/lib/toro";
 import type { ProductLot, TraceStage } from "@/src/lib/trace";
 import { useT } from "@/src/lib/i18n";
 import type { Locale } from "@/src/lib/i18n";
-import { FIELD_PROGRAM_ID, PROGRAM_ID, solscanAccountUrl } from "@/src/lib/toro";
+import BatchLookup from "../BatchLookup";
+import styles from "../explorer.module.css";
 
 function getDetail(traces: TraceStage[], stage: number, key: string): string {
   const t = traces.find((x) => x.stage === stage);
@@ -18,7 +21,7 @@ function getDetail(traces: TraceStage[], stage: number, key: string): string {
 function fmtDate(ts: number, locale: Locale): string {
   if (!ts) return "…";
   const d = new Date(ts * 1000);
-  return d.toLocaleDateString(locale === "vi" ? "vi-VN" : "en-US");
+  return d.toLocaleDateString(locale === "vi" ? "vi-VN" : "en-US", { timeZone: "Asia/Ho_Chi_Minh" });
 }
 
 function fmtDateTime(ts: number, locale: Locale): string {
@@ -29,61 +32,24 @@ function fmtDateTime(ts: number, locale: Locale): string {
   });
 }
 
-// Sandbox organizations use on-chain ids 1_000_000_000 + their id, so they never share an entity
-// with the internal app.
+// The sandbox reserves on-chain organization IDs at and above this offset.
 const SANDBOX_ORG_OFFSET = BigInt(1_000_000_000);
-
-const STAGE_STYLE = [
-  { num: 1, color: "bg-blue-600", icon: "fa-ship" },
-  { num: 2, color: "bg-cyan-600", icon: "fa-boxes-stacked" },
-  { num: 3, color: "bg-green-600", icon: "fa-industry" },
-  { num: 4, color: "bg-orange-500", icon: "fa-warehouse" },
-  { num: 5, color: "bg-purple-600", icon: "fa-truck-fast" },
-];
 
 const shortSig = (s: string, a = 6, b = 6) =>
   s.length > a + b + 1 ? `${s.slice(0, a)}…${s.slice(-b)}` : s;
 const shortKey = (s: string) => shortSig(s, 6, 6);
 const withUnit = (v: string, unit: string) => (v === "…" ? v : v + unit);
 
-export default function TraceDetailClient() {
-  const params = useParams();
-  const id = params.id as string;
+export default function TraceDetailClient({ id, product, qrUrl, lookupFailed }: {
+  id: string;
+  product: ProductLot | null;
+  qrUrl: string;
+  lookupFailed: boolean;
+}) {
   const { t, locale } = useT();
   const td = t.trace.detail;
-
-  const [product, setProduct] = useState<ProductLot | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [qrUrl, setQrUrl] = useState("");
   const [copied, setCopied] = useState(false);
   const [activeBatchIdx, setActiveBatchIdx] = useState(0);
-
-  useEffect(() => {
-    document.title = `TORO Trace · ${id}`;
-    loadProduct();
-    if (typeof window !== "undefined") {
-      QRCode.toDataURL(window.location.href, { width: 164, margin: 2, color: { dark: "#0f2a5f", light: "#ffffff" } })
-        .then(setQrUrl)
-        .catch(() => setQrUrl(""));
-    }
-  }, [id]);
-
-  async function loadProduct() {
-    setLoading(true);
-    try {
-      const lot = await fetchProductLot(id);
-      setProduct(lot);
-    } catch (e) {
-      console.error("Failed to load product:", e);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    setActiveBatchIdx(0);
-    setCopied(false);
-  }, [id]);
 
   async function copyLink() {
     try {
@@ -95,10 +61,27 @@ export default function TraceDetailClient() {
     }
   }
 
-  if (loading) {
+  const header = (
+    <header className="border-b border-white/12">
+      <div className={`${styles.wrap} flex min-h-16 items-center justify-between gap-4`}>
+        <Link href="/explorer" className="inline-flex min-h-11 items-center gap-2 text-sm text-slate-300 hover:text-white">
+          <ArrowLeft size={17} aria-hidden="true" />
+          {t.nav.explorer}
+        </Link>
+        <img src="/toro-trace-logo.webp" alt="TORO" className="h-8 w-auto" />
+      </div>
+    </header>
+  );
+
+  if (lookupFailed) {
     return (
-      <div className="min-h-screen bg-[#0a1628] flex items-center justify-center">
-        <div className="w-10 h-10 border-[3px] border-blue-600 border-t-transparent rounded-full animate-spin" />
+      <div className={styles.shell}>
+        {header}
+        <section className={`${styles.wrap} py-10`}>
+          <h1 className={`font-display ${styles.title}`}>{t.trace.search.lookupUnavailable}</h1>
+          <p className="mt-4 text-slate-300">{t.trace.search.lookupRetry}</p>
+          <BatchLookup initialCode={id} />
+        </section>
       </div>
     );
   }
@@ -106,115 +89,46 @@ export default function TraceDetailClient() {
   if (!product) {
     const uv = td.unverified;
     return (
-      <div className="relative min-h-screen bg-[#0a1628] sm:py-10">
-        {/* ambient ocean glow behind the phone sheet */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden hidden sm:block">
-          <div className="absolute top-24 left-1/2 -translate-x-1/2 w-[640px] h-[640px] bg-ocean/10 rounded-full blur-3xl" />
-        </div>
-        <div className="relative sm:max-w-[540px] sm:mx-auto sm:rounded-[32px] sm:overflow-hidden sm:border sm:border-white/10 sm:shadow-[0_0_90px_rgba(62,150,204,0.18)] min-h-screen sm:min-h-0 bg-[#0a1628]">
-          {/* Header */}
-          <div className="sticky top-0 z-40 px-4 py-4 border-b border-white/[0.06] bg-[#0a1628]/80 backdrop-blur-md">
-            <div className="flex items-center justify-between">
-              <a href="/explorer" className="flex items-center gap-2 text-white/60 hover:text-white transition-colors text-sm">
-                <i className="fa-solid fa-arrow-left" />
-                {td.back}
-              </a>
-              <span className="text-white/40 text-xs font-mono-data">{id}</span>
-            </div>
-          </div>
-
-          {/* Empty ledger: dark editorial, same voice as the landing chapters */}
-          <div className="relative px-6 sm:px-8 pt-14 pb-12 overflow-hidden">
-            <span
-              aria-hidden
-              className="font-display italic text-[7rem] leading-none text-white/[0.04] absolute top-4 right-2 select-none"
-            >
-              ∅
-            </span>
-
-            <p className="relative font-mono-data text-xs tracking-[0.35em] uppercase text-gold mb-5">
-              {uv.kicker}
-            </p>
-            <h1 className="relative font-display text-4xl sm:text-[2.75rem] font-light text-white leading-[1.05] mb-10">
-              {uv.title}
-            </h1>
-
-            {/* white ledger slip: the one light element on the page,
-                stamped void like a failed passport check */}
-            <div className="relative bg-white rounded-2xl px-6 py-6 mb-8 overflow-hidden">
-              <span
-                aria-hidden
-                className="font-display italic text-[5rem] leading-none text-[#0f172a]/[0.05] absolute -top-3 right-1 select-none"
-              >
-                ∅
-              </span>
-              <span className="absolute top-5 right-5 -rotate-6 font-mono-data text-[10px] tracking-[0.25em] uppercase text-red-800/70 border-2 border-red-800/40 rounded-md px-2.5 py-1">
-                {uv.voidStamp}
-              </span>
-              <p className="text-[11px] font-mono-data tracking-[0.2em] uppercase text-slate-500 mb-1">
-                {uv.scannedCode}
-              </p>
-              <p className="font-mono-data text-xl text-[#0f172a] break-words mb-4 pr-24">
-                {id}
-              </p>
-              <div className="border-t border-slate-200 pt-3">
-                <p className="text-[11px] font-mono-data tracking-[0.2em] uppercase text-slate-500 mb-1">
-                  {uv.statusLabel}
-                </p>
-                <p className="font-mono-data text-sm text-red-800/80">
-                  ○ {uv.noRecord}
-                </p>
+      <div className={styles.shell}>
+        {header}
+        <div className={`${styles.wrap} grid gap-8 py-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.72fr)] lg:gap-16 lg:py-20`}>
+          <section className="min-w-0">
+            <h1 className={`font-display ${styles.title}`}>{uv.title}</h1>
+            <p className="mt-4 max-w-prose text-base leading-relaxed text-slate-300 wrap-anywhere">{uv.body(id)}</p>
+            <dl className="mt-7 space-y-4 border-y border-white/15 py-5">
+              <div>
+                <dt className="text-sm text-slate-300">{uv.scannedCode}</dt>
+                <dd className="mt-1 font-mono-data text-lg wrap-anywhere">{id}</dd>
               </div>
-            </div>
-
-            <p className="relative text-white/55 leading-relaxed mb-10">
-              {uv.body(id)}
-            </p>
-
-            <p className="relative font-mono-data text-[11px] tracking-[0.25em] uppercase text-white/35 mb-2">
-              {uv.cautionTitle}
-            </p>
-            <div className="relative border-t border-white/10 mb-10">
-              {uv.steps.map((step, i) => (
-                <div key={i} className="flex gap-4 py-4 border-b border-white/[0.06]">
-                  <span className="font-display italic text-xl text-white/25 leading-none pt-0.5">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <p className="text-white/60 text-sm leading-relaxed">
-                    {step}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <p className="relative font-mono-data text-[11px] text-white/30 leading-relaxed mb-10">
-              {uv.disclaimer}
-            </p>
-
-            <div className="relative flex flex-col items-start gap-4">
-              <a
-                href="/explorer"
-                className="group inline-flex items-center gap-2 text-sm font-mono-data text-white/60 hover:text-white transition-colors"
-              >
-                {uv.backToExplorer}
-                <span className="w-8 h-px bg-current group-hover:w-12 transition-all" />
-              </a>
-            </div>
-          </div>
+              <div>
+                <dt className="text-sm text-slate-300">{uv.statusLabel}</dt>
+                <dd className="mt-1 font-medium text-red-300">{uv.noRecord}</dd>
+              </div>
+            </dl>
+            <BatchLookup initialCode={id} />
+          </section>
+          <section className={`${styles.evidence} self-start`}>
+            <h2 className="font-display text-2xl">{uv.cautionTitle}</h2>
+            <ol className="mt-4 list-decimal space-y-3 pl-5 text-sm leading-relaxed text-slate-200 marker:text-gold">
+              {uv.steps.map((step) => <li key={step} className="pl-1">{step}</li>)}
+            </ol>
+            <p className="mt-5 text-sm leading-relaxed text-slate-300">{uv.disclaimer}</p>
+            <Link href="/explorer" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-gold hover:underline">
+              {uv.backToExplorer}
+              <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
+          </section>
         </div>
       </div>
     );
   }
 
-  const stageMeta = STAGE_STYLE.map((s, i) => ({ ...s, ...td.stages[i] }));
-  // A batch co-signed in the Toro field app: only the catch (stage 1) is on chain so far.
-  const fb = product.fieldBatch;
+  const fieldBatch = product.fieldBatch;
   const tf = td.field;
-  const orgLabel = fb?.orgId
-    ? BigInt(fb.orgId) >= SANDBOX_ORG_OFFSET
-      ? tf.sandboxOrg(String(BigInt(fb.orgId) - SANDBOX_ORG_OFFSET))
-      : fb.orgId
-    : "…";
+  const orgId = fieldBatch?.orgId ? BigInt(fieldBatch.orgId) : null;
+  const organization = orgId !== null && orgId >= SANDBOX_ORG_OFFSET
+    ? tf.sandboxOrg(String(orgId - SANDBOX_ORG_OFFSET))
+    : fieldBatch?.orgId ?? ".";
 
   const batch = product.batches[Math.min(activeBatchIdx, product.batches.length - 1)];
   const batchTrace = batch?.trace || [];
@@ -228,293 +142,276 @@ export default function TraceDetailClient() {
 
   const kpi = [
     {
-      icon: "fa-regular fa-calendar",
-      title: fb ? td.labels.catchDate : td.kpi.departure,
-      // Field batches: day/month in both languages, matching the catch date in the journey below.
-      value: fb ? getDetail(batchTrace, 1, "Catch Date") : fmtDate(product.packagingDate, locale),
+      title: fieldBatch ? td.labels.catchDate : td.labels.packagingDate,
+      value: fieldBatch ? getDetail(batchTrace, 1, "Catch Date") : fmtDate(product.packagingDate, locale),
     },
     {
-      icon: "fa-solid fa-fish",
       title: td.kpi.productType,
-      value: fb ? (fb.batchType === "frozen" ? tf.productFrozen : tf.productFresh) : td.kpi.cannedTuna,
+      value: fieldBatch ? (fieldBatch.batchType === "frozen" ? tf.productFrozen : tf.productFresh) : td.kpi.cannedTuna,
     },
-    { icon: "fa-solid fa-water", title: td.kpi.species, value: getDetail(batchTrace, 1, "Fish Species") },
-    { icon: "fa-solid fa-location-dot", title: td.kpi.region, value: getDetail(batchTrace, 1, "Region") },
+    { title: td.kpi.species, value: getDetail(batchTrace, 1, "Fish Species") },
+    { title: td.kpi.region, value: getDetail(batchTrace, 1, "Region") },
   ];
 
   const certs = [
-    { key: "HACCP Certified", label: "HACCP", icon: "fa-circle-check" },
-    { key: "FDA Approved", label: "FDA", icon: "fa-shield" },
-    { key: "Lab Test Passed", label: "LAB TEST", icon: "fa-vial-circle-check" },
+    { key: "HACCP Certified", label: "HACCP", icon: CircleCheck },
+    { key: "FDA Approved", label: "FDA", icon: Shield },
+    { key: "Lab Test Passed", label: "LAB TEST", icon: TestTube },
   ].filter((c) => (batchTrace[0]?.details?.[c.key] as string)?.includes("✓"));
 
+  const species = kpi[2].value;
+  const title = species === "."
+    ? (fieldBatch ? t.trace.search.rawCatch : td.kpi.cannedTuna)
+    : species;
+
   return (
-    <div className="relative min-h-screen bg-[#0a1628] sm:py-10">
-      {/* ambient ocean glow behind the phone sheet (tablet/desktop only;
-          on phones the passport stays fullscreen for the QR-scan flow) */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden hidden sm:block">
-        <div className="absolute top-24 left-1/2 -translate-x-1/2 w-[640px] h-[640px] bg-ocean/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-gold/[0.06] rounded-full blur-3xl" />
-      </div>
-      <div className="relative sm:max-w-[540px] sm:mx-auto sm:rounded-[32px] sm:overflow-hidden sm:border sm:border-white/10 sm:shadow-[0_0_90px_rgba(62,150,204,0.18)] min-h-screen sm:min-h-0 bg-[#0a1628]">
-        {/* Header */}
-        <div className="sticky top-0 z-40 px-4 py-4 border-b border-white/[0.06] bg-[#0a1628]/80 backdrop-blur-md">
-          <div className="flex items-center justify-between">
-            <a href="/explorer" className="flex items-center gap-2 text-white/60 hover:text-white transition-colors text-sm">
-              <i className="fa-solid fa-arrow-left" />
-              {td.back}
-            </a>
-            <span className="text-white/40 text-xs">{id}</span>
-          </div>
-        </div>
-
-        {/* Light content area */}
-        <div className="bg-[#e9eef5]">
-          {/* Hero */}
-          <section className="relative bg-gradient-to-b from-[#001f5c] via-[#01296f] to-[#01337e] pt-10 pb-32 px-6 text-center overflow-hidden">
-            <div className="absolute w-80 h-80 rounded-full bg-white/[0.04] -top-44 -right-28" />
-            <div className="absolute w-60 h-60 rounded-full bg-white/[0.03] -bottom-36 -left-28" />
-            <div className="relative z-10">
-              <img src="/Logo_darkbg.png" alt="TORO" className="w-16 h-auto mx-auto mb-4 opacity-90" />
-              <p className="text-[#c7d2fe] text-[11px] tracking-[2px] font-medium mb-2">{td.heroEyebrow}</p>
-              <h1 className="text-white text-xl font-extrabold leading-relaxed">
-                {(fb ? tf.heroTitle : td.heroTitle)[0]}<br />{(fb ? tf.heroTitle : td.heroTitle)[1]}
-              </h1>
-            </div>
-          </section>
-
-          {/* Content */}
-          <div className="px-4 pb-12 -mt-24">
-
-          {/* Floating Card */}
-          <div className="relative z-20 bg-white rounded-[28px] p-6 shadow-xl">
-            <div className="flex items-center gap-2.5 mb-5 text-green-600 text-sm font-bold">
-              <div className="w-6 h-6 rounded-full bg-green-100 flex items-center justify-center text-xs">
-                <i className="fa-solid fa-check" />
-              </div>
-              {fb ? tf.verified : td.verified}
-            </div>
-            <div className="flex justify-between items-start gap-6">
-              <div className="flex-1 min-w-0">
-                <p className="text-slate-500 text-xs font-bold tracking-wide mb-2">{td.traceCode}</p>
-                <p className={`text-[#0f172a] ${id.length > 14 ? "text-lg" : "text-2xl"} font-extrabold leading-tight mb-5 break-words`}>
-                  {id}
-                </p>
-                {qrUrl && (
-                  <div className="w-24 h-24 rounded-xl overflow-hidden border border-gray-200 bg-white">
-                    <img src={qrUrl} alt="QR" className="w-full h-full" />
-                  </div>
-                )}
-                <button
-                  onClick={copyLink}
-                  className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-semibold text-blue-600 hover:text-blue-800 transition-colors"
-                >
-                  <i className={`fa-regular ${copied ? "fa-circle-check" : "fa-copy"}`} />
-                  {copied ? td.copiedLink : td.copyLink}
-                </button>
-              </div>
-              <div className="w-36 h-28 rounded-[22px] overflow-hidden shadow-lg border-4 border-white flex-shrink-0 bg-white flex items-center justify-center">
-                <img src="/tuna_on_can.png" alt="Tuna" className="w-full h-full object-contain" />
-              </div>
-            </div>
+    <div className={styles.shell}>
+      {header}
+      <section className={styles.passportCover}>
+        <div className={`${styles.wrap} ${styles.passportHero}`}>
+          <div className="min-w-0">
+            <h1 className={`font-display ${styles.title}`}>{title}</h1>
+            <p className={styles.passportType}>{(fieldBatch ? tf.heroTitle : td.heroTitle).join(" ")}</p>
+            <p className={styles.passportStatus}>
+              <Check size={16} className="shrink-0" aria-hidden="true" />
+              {fieldBatch ? tf.verified : td.verified}
+            </p>
           </div>
 
-          {/* KPI Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 mb-8">
-            {kpi.map((item, i) => (
-              <div key={i} className="bg-white rounded-2xl p-4 min-h-[120px] text-center shadow-sm flex flex-col justify-center">
-                <div className="w-10 h-10 mx-auto mb-3 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-base">
-                  <i className={item.icon} />
-                </div>
-                <p className="text-slate-400 text-[10px] leading-relaxed mb-1">{item.title}</p>
-                <p className="text-[#0f172a] text-sm leading-relaxed font-bold">{item.value}</p>
-              </div>
-            ))}
-          </div>
+          <img
+            src={!fieldBatch && product.lotCode === "TORO-01" ? "/toro-01-can.webp" : "/toro-tuna-art.webp"}
+            className={styles.passportArt}
+            alt=""
+          />
 
-          {fb && (
-            <div className="bg-white rounded-3xl p-6 shadow-sm mb-8">
-              <p className="text-[10px] tracking-[2px] font-bold text-slate-400">{tf.cosignTitle}</p>
-              <h2 className="text-xl font-extrabold text-[#0f2a5f] mt-1 mb-2">{tf.cosignSubtitle}</h2>
-              <p className="text-slate-500 text-sm leading-relaxed mb-5">{tf.cosignBody}</p>
-              <div className="border-t border-slate-100">
-                {[
-                  { label: tf.mainStaff, key: fb.mainStaff },
-                  { label: tf.secondStaff, key: fb.secondStaff },
-                ].map((signer) => (
-                  <a
-                    key={signer.label}
-                    href={solscanAccountUrl(signer.key)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-3 py-3 border-b border-slate-100 group"
-                  >
-                    <span className="w-8 h-8 rounded-full bg-green-100 text-green-600 flex items-center justify-center text-sm flex-shrink-0">
-                      <i className="fa-solid fa-signature" />
-                    </span>
-                    <span className="flex-1 min-w-0">
-                      <span className="block text-[#0f172a] text-sm font-bold">{signer.label}</span>
-                      <span className="block font-mono-data text-[11px] text-slate-500 group-hover:text-blue-600 transition-colors">
-                        {shortKey(signer.key)}
-                      </span>
-                    </span>
-                    <i className="fa-solid fa-circle-check text-green-600" />
-                  </a>
-                ))}
-              </div>
-              <div className="grid grid-cols-2 gap-4 mt-5">
-                <Detail label={tf.committedAt} value={fmtDateTime(fb.committedAt, locale)} t={td} />
-                <Detail label={tf.organization} value={orgLabel} t={td} />
-              </div>
-              <div className="mt-4">
-                <p className="text-slate-500 text-xs mb-1 font-semibold">{tf.dataHash}</p>
-                <p className="font-mono-data text-[11px] text-[#0f172a] break-all leading-relaxed">{fb.dataHash}</p>
-              </div>
-              <a
-                href={solscanAccountUrl(fb.batchAccount)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 mt-4 text-xs text-blue-600 font-semibold hover:underline"
+          <div className={styles.passportCode}>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm text-slate-300">{td.traceCode}</p>
+              <p className="mt-1 font-mono-data text-base wrap-anywhere sm:text-lg">{product.lotCode}</p>
+              <button
+                type="button"
+                onClick={copyLink}
+                className="mt-1 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-gold hover:underline"
               >
-                <i className="fa-solid fa-arrow-up-right-from-square text-[10px]" />
-                {tf.batchAccount} · {shortKey(fb.batchAccount)}
-              </a>
+                {copied ? <CircleCheck size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+                <span aria-live="polite">{copied ? td.copiedLink : td.copyLink}</span>
+              </button>
             </div>
-          )}
-
-          {/* Section Title */}
-          <div className="mb-6">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0f2a5f]">{td.journeyTitle}</h2>
-            {/* Batch selector */}
-            {product.batches.length > 1 && (
-              <div className="mt-3">
-                <div className="flex flex-wrap gap-2">
-                  {product.batches.map((b, i) => (
-                    <button
-                      key={b.batchId}
-                      onClick={() => setActiveBatchIdx(i)}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${
-                        i === activeBatchIdx
-                          ? "bg-[#0f2a5f] text-white shadow-sm"
-                          : "bg-white text-[#0f2a5f] border border-slate-200 hover:border-[#0f2a5f]/40"
-                      }`}
-                    >
-                      {b.batchId}
-                    </button>
-                  ))}
-                </div>
-                <p className="text-slate-400 text-[11px] mt-2">
-                  {td.batchHint(product.batches.length)}
-                </p>
-              </div>
+            {qrUrl && (
+              <img src={qrUrl} alt={`QR: ${product.lotCode}`} width={96} height={96} className={styles.passportQr} />
             )}
           </div>
+        </div>
+      </section>
 
-          {/* Timeline */}
-          <div className="relative pl-16 pr-0 sm:pl-20 pb-4">
-            <div className="absolute left-[38px] sm:left-[46px] top-0 bottom-0 w-0.5 bg-[#d7dee8]" />
-
-            {stageMeta.map((stage, idx) => {
-              const trace =
-                stage.num <= 3
-                  ? batchTrace.find((t) => t.stage === stage.num)
-                  : lotTrace.find((t) => t.stage === stage.num);
-
-              return (
-                <div key={idx} className="relative mb-6">
-                  <div
-                    className={`absolute left-[-50px] sm:left-[-58px] top-4 w-11 h-11 sm:w-12 sm:h-12 rounded-full ${stage.color} flex items-center justify-center text-white text-lg border-4 border-[#e9eef5] shadow-md z-10`}
+      <div className={`${styles.wrap} pb-14`}>
+        <dl className={styles.passportFacts}>
+          {kpi.map((item) => (
+            <div key={item.title} className="min-w-0">
+              <dt>{item.title}</dt>
+              <dd>
+                {item.value === "." ? td.notRecorded : item.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <section className={styles.routeOverview} aria-labelledby="trace-journey">
+          <div className={styles.routeHeading}>
+            <h2 id="trace-journey" className="font-display text-3xl sm:text-4xl">{td.journeyTitle}</h2>
+            <a href={fieldBatch ? "#trace-cosign" : "#trace-custody"} className={styles.textLink}>
+              {fieldBatch ? tf.cosignSubtitle : td.custodyTitle}<ArrowDown size={14} className="ml-1.5" aria-hidden="true" />
+            </a>
+          </div>
+          {product.batches.length > 1 && (
+            <div className="mt-3">
+              <div className="flex flex-wrap gap-2">
+                {product.batches.map((b, i) => (
+                  <button
+                    key={b.batchId}
+                    type="button"
+                    aria-pressed={i === activeBatchIdx}
+                    onClick={() => setActiveBatchIdx(i)}
+                    className={`min-h-11 max-w-full wrap-anywhere rounded-sm border px-3.5 py-1.5 text-sm font-semibold ${
+                      i === activeBatchIdx
+                        ? "border-gold bg-gold text-deep"
+                        : "border-white/20 text-slate-200 hover:border-sky-300"
+                    }`}
                   >
-                    <i className={`fa-solid ${stage.icon}`} />
-                  </div>
-                  <div className="bg-white rounded-3xl p-6 shadow-sm">
-                    <h3 className="text-base sm:text-lg font-extrabold text-[#0f2a5f] mb-5">
-                      {idx + 1}. {stage.title} <span className="text-slate-500">({stage.en})</span>
-                    </h3>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                      {stage.num === 1 && (
-                        <>
-                          <Detail label={td.labels.sourceType} value={getDetail(batchTrace, 1, "Source Type")} t={td} />
-                          <Detail label={td.labels.fishSpecies} value={getDetail(batchTrace, 1, "Fish Species")} t={td} />
-                          <Detail label={td.labels.catchDate} value={getDetail(batchTrace, 1, "Catch Date")} t={td} />
-                          <Detail label={td.labels.fishingMethod} value={getDetail(batchTrace, 1, "Fishing Method")} t={td} />
-                          <Detail label={td.labels.catchArea} value={getDetail(batchTrace, 1, "Catch Area")} t={td} />
-                          <Detail label={td.labels.catchWeight} value={withUnit(getDetail(batchTrace, 1, "Catch Weight (kg)"), " kg")} t={td} />
-                          {fb && <Detail label={tf.grade} value={getDetail(batchTrace, 1, "Grade")} t={td} />}
-                        </>
-                      )}
-                      {stage.num === 2 && (
-                        <>
-                          <Detail label={td.labels.receivedDate} value={getDetail(batchTrace, 2, "Inventory Received")} t={td} />
-                          <Detail label={td.labels.storageLocation} value={getDetail(batchTrace, 2, "Inventory Location")} t={td} />
-                        </>
-                      )}
-                      {stage.num === 3 && (
-                        <>
-                          <Detail label={td.labels.factory} value={getDetail(batchTrace, 3, "Factory Name")} t={td} />
-                          <Detail label={td.labels.batchCode} value={batch?.batchId || "…"} t={td} />
-                          <Detail label={td.labels.productionDate} value={getDetail(batchTrace, 3, "Production Date")} t={td} />
-                          <Detail label={td.labels.packagingDate} value={getDetail(lotTrace, 3, "Packaging Date")} t={td} />
-                          <Detail label={td.labels.inputWeight} value={withUnit(getDetail(batchTrace, 3, "Input Weight (kg)"), " kg")} t={td} />
-                          <Detail label={td.labels.outputCans} value={getDetail(batchTrace, 3, "Output Cans")} t={td} />
-                        </>
-                      )}
-                      {stage.num === 4 && (
-                        <>
-                          <Detail label={td.labels.coldStorage} value={getDetail(lotTrace, 4, "Warehouse Name")} t={td} />
-                          <Detail label={td.labels.storageStart} value={getDetail(lotTrace, 4, "Storage Start")} t={td} />
-                          <Detail label={td.labels.storageEnd} value={getDetail(lotTrace, 4, "Storage End")} t={td} />
-                          <Detail label={td.labels.temperature} value={withUnit(getDetail(lotTrace, 4, "Storage Temp (°C)"), "°C")} t={td} />
-                        </>
-                      )}
-                      {stage.num === 5 && (
-                        <>
-                          <Detail label={td.labels.shipmentCode} value={getDetail(lotTrace, 5, "Shipment Code")} t={td} />
-                          <Detail label={td.labels.departure} value={getDetail(lotTrace, 5, "Departure Date")} t={td} />
-                          <Detail label={td.labels.arrival} value={getDetail(lotTrace, 5, "Arrival Date")} t={td} />
-                        </>
-                      )}
-                    </div>
-
-                    {stage.num === 3 && certs.length > 0 && (
-                      <div className="mt-6 pt-5 border-t border-gray-200">
-                        <p className="text-center text-sm font-extrabold text-[#0f2a5f] mb-4">{td.certsTitle}</p>
-                        <div className="flex flex-wrap justify-center gap-3">
-                          {certs.map((c, ci) => (
-                            <div key={c.key} className="bg-slate-50 rounded-xl py-3 px-2 text-center">
-                              <i className={`fa-solid ${c.icon} text-green-600 text-base mb-2`} />
-                              <div className="text-green-600 text-xs font-bold">{td.certLabels[ci] ?? c.label}</div>
-                              <small className="block mt-1 text-slate-400 text-[10px]">{td.certified}</small>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {trace?.txHash && (
-                      <a
-                        href={explorerUrl(trace.txHash)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 mt-4 text-xs text-blue-600 font-semibold hover:underline"
-                      >
-                        <i className="fa-solid fa-arrow-up-right-from-square text-[10px]" />
-                        {td.viewTx}
-                      </a>
-                    )}
-                  </div>
-                </div>
+                    {b.batchId}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-sm text-slate-300">
+                {td.batchHint(product.batches.length)}
+              </p>
+            </div>
+          )}
+          <ol className={styles.routeStops} role="list">
+            {td.stages.map((stage, index) => {
+              const trace = custody[index].trace;
+              return (
+                <li key={stage.title} data-recorded={Boolean(trace)}>
+                  <a href={`#trace-stage-${index + 1}`}>
+                    <span className={styles.routePoint} aria-hidden="true">
+                      {trace && <Check size={13} strokeWidth={2.5} />}
+                    </span>
+                    <span>
+                      <strong>{stage.title}</strong>
+                      <small>
+                        {trace ? td.recorded : td.notRecorded}
+                        {trace?.timestamp ? ` ${fmtDate(trace.timestamp, locale)}` : ""}
+                      </small>
+                    </span>
+                  </a>
+                </li>
               );
             })}
+          </ol>
+        </section>
 
-          </div>
+        <div className="mt-5 grid items-start gap-8 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,0.52fr)] lg:gap-10">
+          <section className="min-w-0" aria-labelledby="trace-stage-records">
+            <h2 id="trace-stage-records" className="font-display text-2xl">{td.stageRecords}</h2>
+            <ol className={styles.journey} role="list">
+              {td.stages.map((stage, index) => {
+                const stageNumber = index + 1;
+                const trace = custody[index].trace;
+                return (
+                  <li key={stageNumber} id={`trace-stage-${stageNumber}`} className={styles.journeyEntry}>
+                    <span className={`font-mono-data ${styles.journeyIndex}`} data-recorded={Boolean(trace)} aria-hidden="true">
+                      {String(stageNumber).padStart(2, "0")}
+                    </span>
+                    <div className="min-w-0 pt-1">
+                      <h3 className="font-display text-xl leading-tight sm:text-2xl">
+                        {stage.title}
+                        {stage.title !== stage.en && <span className="ml-2 font-sans text-xs text-slate-300 sm:text-sm">({stage.en})</span>}
+                      </h3>
+                      <dl className="mt-4 grid grid-cols-1 gap-x-4 gap-y-3 min-[390px]:grid-cols-2 md:grid-cols-3">
+                        {stageNumber === 1 && (
+                          <>
+                            <Detail label={td.labels.sourceType} value={getDetail(batchTrace, 1, "Source Type")} t={td} />
+                            <Detail label={td.labels.fishSpecies} value={getDetail(batchTrace, 1, "Fish Species")} t={td} />
+                            <Detail label={td.labels.catchDate} value={getDetail(batchTrace, 1, "Catch Date")} t={td} />
+                            <Detail label={td.labels.fishingMethod} value={getDetail(batchTrace, 1, "Fishing Method")} t={td} />
+                            <Detail label={td.labels.catchArea} value={getDetail(batchTrace, 1, "Catch Area")} t={td} />
+                            <Detail label={td.labels.catchWeight} value={withUnit(getDetail(batchTrace, 1, "Catch Weight (kg)"), " kg")} t={td} />
+                            {fieldBatch && <Detail label={tf.grade} value={getDetail(batchTrace, 1, "Grade")} t={td} />}
+                          </>
+                        )}
+                        {stageNumber === 2 && (
+                          <>
+                            <Detail label={td.labels.receivedDate} value={getDetail(batchTrace, 2, "Inventory Received")} t={td} />
+                            <Detail label={td.labels.storageLocation} value={getDetail(batchTrace, 2, "Inventory Location")} t={td} />
+                          </>
+                        )}
+                        {stageNumber === 3 && (
+                          <>
+                            <Detail label={td.labels.factory} value={getDetail(batchTrace, 3, "Factory Name")} t={td} />
+                            <Detail label={td.labels.batchCode} value={batch?.batchId || "…"} t={td} />
+                            <Detail label={td.labels.productionDate} value={getDetail(batchTrace, 3, "Production Date")} t={td} />
+                            <Detail label={td.labels.packagingDate} value={getDetail(lotTrace, 3, "Packaging Date")} t={td} />
+                            <Detail label={td.labels.inputWeight} value={withUnit(getDetail(batchTrace, 3, "Input Weight (kg)"), " kg")} t={td} />
+                            <Detail label={td.labels.outputCans} value={getDetail(batchTrace, 3, "Output Cans")} t={td} />
+                          </>
+                        )}
+                        {stageNumber === 4 && (
+                          <>
+                            <Detail label={td.labels.coldStorage} value={getDetail(lotTrace, 4, "Warehouse Name")} t={td} />
+                            <Detail label={td.labels.storageStart} value={getDetail(lotTrace, 4, "Storage Start")} t={td} />
+                            <Detail label={td.labels.storageEnd} value={getDetail(lotTrace, 4, "Storage End")} t={td} />
+                            <Detail label={td.labels.temperature} value={withUnit(getDetail(lotTrace, 4, "Storage Temp (°C)"), "°C")} t={td} />
+                          </>
+                        )}
+                        {stageNumber === 5 && (
+                          <>
+                            <Detail label={td.labels.shipmentCode} value={getDetail(lotTrace, 5, "Shipment Code")} t={td} />
+                            <Detail label={td.labels.departure} value={getDetail(lotTrace, 5, "Departure Date")} t={td} />
+                            <Detail label={td.labels.arrival} value={getDetail(lotTrace, 5, "Arrival Date")} t={td} />
+                          </>
+                        )}
+                      </dl>
 
-          {/* Chain of custody */}
-          <div className="bg-[#0a1628] rounded-3xl p-6 shadow-sm">
-              <div className="mb-1">
-                <p className="text-[10px] tracking-[2px] font-bold text-white/40">{td.custodyTitle}</p>
-              </div>
-              <p className="font-display italic text-xl text-white mb-5">{td.custodySubtitle}</p>
+                      {stageNumber === 3 && certs.length > 0 && (
+                        <div className="mt-5 border-t border-white/12 pt-4">
+                          <p className="mb-2 text-sm font-semibold text-white">{td.certsTitle}</p>
+                          <div className="flex flex-wrap gap-2">
+                            {certs.map((c) => (
+                              <div key={c.key} className="flex items-center gap-2 pr-4 text-sm">
+                                <c.icon size={16} className="text-emerald-300" aria-hidden="true" />
+                                <span>{c.label}</span>
+                                <small className="text-xs text-slate-300">{td.certified}</small>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {trace?.txHash && (
+                        <a
+                          href={explorerUrl(trace.txHash)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-sky-300 hover:underline"
+                        >
+                          <ArrowUpRight size={12} aria-hidden="true" />
+                          {td.viewTx}
+                        </a>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+
+          <aside className={fieldBatch ? "min-w-0 space-y-6" : "min-w-0 lg:sticky lg:top-6"}>
+            {fieldBatch && (
+              <section className={styles.evidence} aria-labelledby="trace-cosign">
+                <h2 id="trace-cosign" className="font-display text-2xl leading-tight">{tf.cosignSubtitle}</h2>
+                <p className="mt-2 text-sm leading-relaxed text-slate-300">{tf.cosignBody}</p>
+                <ul className="mt-4 border-t border-white/10">
+                  {[
+                    { label: tf.mainStaff, address: fieldBatch.mainStaff },
+                    { label: tf.secondStaff, address: fieldBatch.secondStaff },
+                  ].map(({ label, address }) => (
+                    <li key={label} className="border-b border-white/12">
+                      <a
+                        href={solscanAccountUrl(address)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 text-sm"
+                      >
+                        <span className="text-slate-200">{label}</span>
+                        <span className="inline-flex items-center gap-1.5 font-mono-data text-xs text-sky-300 group-hover:underline">
+                          {shortKey(address)}
+                          <ArrowUpRight size={11} aria-hidden="true" />
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <dl className="mt-4 grid grid-cols-2 gap-3">
+                  <Detail label={tf.committedAt} value={fmtDateTime(fieldBatch.committedAt, locale)} t={td} />
+                  <Detail label={tf.organization} value={organization} t={td} />
+                  <div className="col-span-2">
+                    <dt className="text-xs text-slate-300">{tf.dataHash}</dt>
+                    <dd className="mt-1 font-mono-data text-xs wrap-anywhere">{fieldBatch.dataHash}</dd>
+                  </div>
+                </dl>
+                <a
+                  href={solscanAccountUrl(fieldBatch.batchAccount)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-flex min-h-11 flex-wrap items-center gap-x-2 text-sm text-sky-300 hover:underline"
+                >
+                  {tf.batchAccount}
+                  <span className="font-mono-data text-xs">{shortKey(fieldBatch.batchAccount)}</span>
+                  <ArrowUpRight size={12} aria-hidden="true" />
+                </a>
+              </section>
+            )}
+            <section className={styles.evidence} aria-labelledby="trace-custody">
+              <h2 id="trace-custody" className="mb-4 font-display text-2xl leading-tight">{td.custodyTitle}</h2>
               <div className="border-t border-white/10">
                 {custody.map((c) =>
                   c.trace?.txHash ? (
@@ -523,57 +420,52 @@ export default function TraceDetailClient() {
                       href={explorerUrl(c.trace.txHash)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group flex items-center justify-between gap-3 py-3 border-b border-white/[0.07]"
+                      className="group flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-white/12 py-2"
                     >
-                      <span className="text-xs text-white/55 group-hover:text-white/85 transition-colors">
+                      <span className="text-sm text-slate-200 transition-colors group-hover:text-white">
                         {c.label}
                       </span>
-                      <span className="font-mono-data text-[11px] text-ocean inline-flex items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1.5 font-mono-data text-xs text-sky-300 group-hover:underline">
                         {shortSig(c.trace.txHash)}
-                        <i className="fa-solid fa-arrow-up-right-from-square text-[9px]" />
+                        <ArrowUpRight size={11} aria-hidden="true" />
                       </span>
                     </a>
                   ) : (
                     <div
                       key={c.label}
-                      className="flex items-center justify-between gap-3 py-3 border-b border-white/[0.07]"
+                      className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-white/12 py-2"
                     >
-                      <span className="text-xs text-white/55">{c.label}</span>
-                      <span className="text-[11px] text-white/25">{td.notRecorded}</span>
+                      <span className="text-sm text-slate-200">{c.label}</span>
+                      <span className="text-xs text-slate-300">{td.notRecorded}</span>
                     </div>
                   )
                 )}
               </div>
-              <div className="mt-5 font-mono-data text-[10px] text-white/30 space-y-1.5">
-                <p>{td.recorderLabel} · {recorder ? shortKey(recorder) : "…"}</p>
-                <p>{td.programLabel} · {shortKey(fb ? FIELD_PROGRAM_ID : PROGRAM_ID)}</p>
-                <p>{td.networkLabel} · {td.networkValue}</p>
-                {fb && <p className="pt-2 text-white/40">{tf.sandboxNote}</p>}
+              <div className="mt-5 space-y-1.5 font-mono-data text-xs text-slate-300 wrap-anywhere">
+                <p>{td.recorderLabel}: {recorder ? shortKey(recorder) : "…"}</p>
+                <p>{td.programLabel}: {shortKey(fieldBatch ? FIELD_PROGRAM_ID : PROGRAM_ID)}</p>
+                <p>{td.networkLabel}: {td.networkValue}</p>
+                {fieldBatch && <p className="pt-2">{tf.sandboxNote}</p>}
               </div>
-          </div>
+            </section>
+          </aside>
         </div>
       </div>
     </div>
-  </div>
   );
 }
 
 function Detail({ label, value, t }: { label: string; value: string; t: { notRecorded: string } }) {
-  if (value === "…") {
-    return (
-      <div>
-        <p className="text-slate-500 text-xs mb-1 font-semibold">{label}</p>
-        <p className="text-slate-400 text-xs leading-relaxed font-medium">
-          <i className="fa-regular fa-clock mr-1" />
-          {t.notRecorded}
-        </p>
-      </div>
-    );
-  }
   return (
-    <div>
-      <p className="text-slate-500 text-xs mb-1 font-semibold">{label}</p>
-      <p className="text-[#0f172a] text-sm leading-relaxed font-bold">{value}</p>
+    <div className="min-w-0">
+      <dt className="text-xs leading-relaxed text-slate-300">{label}</dt>
+      <dd className="mt-0.5 text-sm leading-relaxed text-white wrap-anywhere">
+        {value === "…" ? (
+          <span className="text-slate-300">
+            {t.notRecorded}
+          </span>
+        ) : value}
+      </dd>
     </div>
   );
 }

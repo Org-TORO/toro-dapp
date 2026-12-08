@@ -16,9 +16,9 @@ app/               Next.js 15 App Router: / (landing), /explorer, /explorer/[id]
 components/        Can3D (react-three-fiber), TrustGraphSimulator, TraceTreeAnimation, etc.
 src/lib/trace.ts   Types + fetchProductLot() over the static JSON index
 src/lib/toro.ts    PROGRAM_ID + Solscan URL helpers — single source of truth
-src/lib/field-batch.ts  Server-only: reads Toro field-app batches (FIELD_PROGRAM_ID) live from devnet;
-                   used by app/api/field-batches (explorer list + passport fallback)
-src/idl/toro.json  COPIES the program IDL. Do not hand-edit; run `npm run idl:sync`
+src/lib/field-batch.ts  Server-only reader for field-app batches on devnet. Used by the
+                   Explorer passport fallback and app/api/field-batches.
+src/idl/toro.json  COPIES the program IDL. Do not hand-edit; run `pnpm run idl:sync`
 src/data/traceIndex.json  GENERATED FILE — do not hand-edit (see indexer)
 scripts/indexer-solana.ts Crawls devnet events → regenerates traceIndex.json
 docs/              Project memory: PROJECT-STATE.md, DECISIONS.md, PROGRESS.md
@@ -27,10 +27,11 @@ docs/              Project memory: PROJECT-STATE.md, DECISIONS.md, PROGRESS.md
 ## Key commands
 
 ```bash
-npm run dev        # dev server
-npm run build      # production build (hybrid SSG + dynamic)
-npm run index      # rebuild src/data/traceIndex.json from devnet
-npm run idl:sync   # copy ../toro-contracts/idl/toro.json → src/idl/toro.json
+pnpm install --frozen-lockfile  # install dependencies
+pnpm run dev        # dev server
+pnpm run build      # production build (hybrid SSG + dynamic)
+pnpm run index      # rebuild src/data/traceIndex.json from devnet
+pnpm run idl:sync   # copy ../toro-contracts/idl/toro.json → src/idl/toro.json
 ```
 
 `index` and `idl:sync` expect the `toro-contracts` repo checked out as a
@@ -47,6 +48,13 @@ npm run idl:sync   # copy ../toro-contracts/idl/toro.json → src/idl/toro.json
 - **Styling:** Tailwind 4, theme colors in `app/globals.css` (`@theme`:
   ocean #3e96cc, deep #0a1628, gold #ffc354). Dark navy "deep ocean" identity.
 - **Minimal changes:** follow existing code style; don't refactor unrelated code.
+
+## Browser debugging
+
+Use [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp)
+for UI debugging. Inspect the DOM, computed styles, console, and network
+requests to diagnose rendering issues. Use performance traces for animation
+or rendering problems.
 
 ## Before doing anything
 

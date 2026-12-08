@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "idl:sync": "cp ../toro-contracts/idl/toro.json src/idl/toro.json",
+    "idl:sync": "node -e \"require('node:fs').copyFileSync('../toro-contracts/idl/toro.json', 'src/idl/toro.json')\"",
     "index": "tsx scripts/indexer-solana.ts"
   },
   "dependencies": {
@@ -37,5 +37,6 @@
     "tailwindcss": "^4.2.4",
     "tsx": "^4.23.1",
     "typescript": "~6.0.2"
-  }
+  },
+  "packageManager": "pnpm@10.33.3"
 }

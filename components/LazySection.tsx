@@ -11,11 +11,13 @@ export default function LazySection({
   minHeight = 320,
   rootMargin = "500px",
   className,
+  fallback = null,
 }: {
   children: ReactNode;
   minHeight?: number;
   rootMargin?: string;
   className?: string;
+  fallback?: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -46,7 +48,7 @@ export default function LazySection({
       className={className}
       style={visible ? undefined : { minHeight }}
     >
-      {visible ? children : null}
+      {visible ? children : fallback}
     </div>
   );
 }

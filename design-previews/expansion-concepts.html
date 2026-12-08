@@ -1,0 +1,192 @@
+<div id="toro-expansion-concepts" class="viz-carousel viz-dotted-background" aria-label="TORO Expansion design options">
+  <section data-variant="Port manifest" aria-label="Port manifest concept">
+    <article class="tor-stage">
+      <header class="tor-heading">
+        <span class="tor-chapter" aria-hidden="true">06</span>
+        <span class="tor-label">Expansion</span>
+        <h2>The next <em>ports of call.</em></h2>
+      </header>
+      <div class="tor-content tor-manifest">
+        <div class="tor-origin">
+          <span class="tor-label">Home port</span>
+          <strong>Quy Nhơn</strong>
+          <span>Việt Nam</span>
+        </div>
+        <div class="tor-destinations">
+          <h3 class="tor-label">Pilot destinations</h3>
+          <ul class="tor-rows">
+            <li><span>Busan</span><span>South Korea</span></li>
+            <li><span>Tokyo</span><span>Japan</span></li>
+            <li><span>Rotterdam</span><span>Netherlands</span></li>
+          </ul>
+        </div>
+      </div>
+      <footer class="tor-footer">
+        <p>We’re looking for seafood processors, exporters, and importers to trace pilot shipments with TORO.</p>
+        <a class="tor-cta" href="https://toro-dapp.vercel.app/contact" target="_blank" rel="noopener noreferrer">Become a partner</a>
+      </footer>
+    </article>
+  </section>
+  <section data-variant="Cargo stencils" aria-label="Cargo stencils concept" hidden>
+    <article class="tor-stage">
+      <header class="tor-heading">
+        <span class="tor-chapter" aria-hidden="true">06</span>
+        <span class="tor-label">Expansion</span>
+        <h2>The next <em>ports of call.</em></h2>
+      </header>
+      <div class="tor-content tor-cargo">
+        <h3 class="tor-label">Pilot destinations from Quy Nhơn</h3>
+        <ul class="tor-crates">
+          <li><span>Busan</span><small>South Korea</small></li>
+          <li><span>Tokyo</span><small>Japan</small></li>
+          <li><span>Rotterdam</span><small>Netherlands</small></li>
+        </ul>
+      </div>
+      <footer class="tor-footer">
+        <p>We’re looking for seafood processors, exporters, and importers to trace pilot shipments with TORO.</p>
+        <a class="tor-cta" href="https://toro-dapp.vercel.app/contact" target="_blank" rel="noopener noreferrer">Become a partner</a>
+      </footer>
+    </article>
+  </section>
+  <section data-variant="Pilot invitation" aria-label="Pilot invitation concept" hidden>
+    <article class="tor-stage tor-invitation">
+      <header class="tor-heading">
+        <span class="tor-chapter" aria-hidden="true">06</span>
+        <span class="tor-label">Expansion</span>
+        <h2>The next <em>ports of call.</em></h2>
+      </header>
+      <div class="tor-content tor-invite">
+        <div>
+          <h3>Trace a pilot shipment with TORO.</h3>
+          <p>For seafood processors, exporters, and importers.</p>
+          <a class="tor-cta" href="https://toro-dapp.vercel.app/contact" target="_blank" rel="noopener noreferrer">Become a partner</a>
+        </div>
+        <div class="tor-markets">
+          <h3 class="tor-label">From Quy Nhơn to pilot destinations</h3>
+          <ul>
+            <li>Busan <small>South Korea</small></li>
+            <li>Tokyo <small>Japan</small></li>
+            <li>Rotterdam <small>Netherlands</small></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </section>
+</div>
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;1,400&family=JetBrains+Mono:wght@500&display=swap");
+
+  #toro-expansion-concepts .tor-stage {
+    --tor-sea: #0a1628;
+    --tor-text: #f3f1e9;
+    --tor-secondary: #b7c8d9;
+    --tor-gold: #ffc354;
+    --tor-display: Fraunces, Georgia, serif;
+    --tor-mono: "JetBrains Mono", Consolas, monospace;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    align-items: center;
+    min-height: 450px;
+    padding: 35px clamp(20px, 5vw, 42px) 30px;
+    gap: 24px;
+    background: var(--tor-sea);
+    color: var(--tor-text);
+    font: 15px/1.5 system-ui, sans-serif;
+  }
+
+  #toro-expansion-concepts .tor-stage :is(h2, h3, ul, p) { margin: 0; }
+  #toro-expansion-concepts .tor-stage ul { list-style: none; padding: 0; }
+  #toro-expansion-concepts .tor-heading { position: relative; isolation: isolate; text-align: center; }
+  #toro-expansion-concepts .tor-heading h2 { font: 400 clamp(29px, 5.7vw, 49px)/1.1 var(--tor-display); }
+  #toro-expansion-concepts .tor-heading em { color: var(--tor-gold); }
+  #toro-expansion-concepts .tor-chapter {
+    position: absolute;
+    z-index: -1;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    color: #24364a;
+    font: 400 clamp(76px, 12vw, 112px)/1 var(--tor-display);
+  }
+  #toro-expansion-concepts .tor-label {
+    color: var(--tor-secondary);
+    font: 500 11px/1.4 var(--tor-mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  #toro-expansion-concepts .tor-content { width: 100%; max-width: 580px; justify-self: center; }
+  #toro-expansion-concepts .tor-manifest {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: clamp(24px, 5vw, 48px);
+    align-items: center;
+  }
+  #toro-expansion-concepts .tor-origin { display: grid; gap: 3px; color: var(--tor-secondary); }
+  #toro-expansion-concepts .tor-origin strong {
+    color: var(--tor-gold);
+    font: 400 clamp(32px, 5.5vw, 49px)/1.05 var(--tor-display);
+  }
+  #toro-expansion-concepts .tor-stage .tor-rows { display: grid; gap: 8px; margin-top: 10px; }
+  #toro-expansion-concepts .tor-rows li { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  #toro-expansion-concepts .tor-rows li :first-child { font: 400 23px/1.15 var(--tor-display); }
+  #toro-expansion-concepts .tor-rows li :last-child,
+  #toro-expansion-concepts .tor-markets small { color: var(--tor-secondary); font-size: 13px; }
+  #toro-expansion-concepts .tor-stage .tor-cargo h3 { text-align: center; margin-bottom: 12px; }
+  #toro-expansion-concepts .tor-crates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  #toro-expansion-concepts .tor-crates li {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 108px;
+    padding: 12px clamp(10px, 1.9vw, 18px);
+    border: 2px solid #637d91;
+    background-color: #244353;
+    background-image: repeating-linear-gradient(90deg, transparent 0 14px, #1b3442 14px 17px, #345364 17px 19px);
+    font: 500 clamp(12px, 2.1vw, 19px)/1.25 var(--tor-mono);
+    letter-spacing: .025em;
+    text-transform: uppercase;
+  }
+  #toro-expansion-concepts .tor-crates small { color: var(--tor-secondary); font-size: 11px; margin-top: 6px; }
+  #toro-expansion-concepts .tor-footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px 24px;
+    flex-wrap: wrap;
+  }
+  #toro-expansion-concepts .tor-footer p { max-width: 39ch; color: var(--tor-secondary); }
+  #toro-expansion-concepts .tor-cta {
+    display: inline-flex;
+    min-height: 44px;
+    box-sizing: border-box;
+    width: fit-content;
+    align-items: center;
+    padding: 4px 12px;
+    border: 3px double var(--tor-gold);
+    color: var(--tor-gold);
+    font: 500 11px/1.3 var(--tor-mono);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: background-color 150ms, color 150ms;
+  }
+  #toro-expansion-concepts .tor-cta:hover { background: var(--tor-gold); color: var(--tor-sea); }
+  #toro-expansion-concepts .tor-invitation { grid-template-rows: auto 1fr; }
+  #toro-expansion-concepts .tor-invite { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 32px; }
+  #toro-expansion-concepts .tor-invite > div:first-child h3 { font: 400 clamp(27px, 4.4vw, 41px)/1.08 var(--tor-display); }
+  #toro-expansion-concepts .tor-stage .tor-invite p { color: var(--tor-secondary); margin: 12px 0 16px; }
+  #toro-expansion-concepts .tor-stage .tor-markets ul { display: grid; gap: 10px; margin-top: 12px; }
+  #toro-expansion-concepts .tor-markets li { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  @media (max-width: 540px) {
+    #toro-expansion-concepts .tor-stage { min-height: 530px; padding-top: 28px; gap: 20px; }
+    #toro-expansion-concepts :is(.tor-manifest, .tor-invite) { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    #toro-expansion-concepts .tor-footer { justify-content: flex-start; }
+    #toro-expansion-concepts .tor-crates { grid-template-columns: minmax(0, 1fr); }
+    #toro-expansion-concepts .tor-crates li { min-height: 47px; flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; }
+    #toro-expansion-concepts .tor-crates small { margin: 0; }
+    #toro-expansion-concepts .tor-stage .tor-cargo h3 { text-align: left; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #toro-expansion-concepts .tor-cta { transition: none; }
+  }
+</style>

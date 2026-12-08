@@ -116,37 +116,57 @@ const GraphCanvas = ({ status, scanStage }: { status: string; scanStage: number 
     const ctx = canvas.getContext("2d");
     if (!ctx) return undefined;
 
+    let { width, height } = container.getBoundingClientRect();
     const resize = () => {
-      const rect = container.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
+      const bounds = container.getBoundingClientRect();
+      if (bounds.width <= 0 || bounds.height <= 0) return;
+      for (const position of positions.current) {
+        position.x *= bounds.width / Math.max(1, width);
+        position.y *= bounds.height / Math.max(1, height);
+      }
+      ({ width, height } = bounds);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
     resize();
-    window.addEventListener("resize", resize);
+    const sizeObserver = new ResizeObserver(resize);
+    sizeObserver.observe(container);
 
     if (!positions.current.length) {
-      const rect = container.getBoundingClientRect();
       positions.current = network.nodes.map((node, index) => ({
         id: node.id,
-        x: Math.random() * rect.width,
-        y: Math.random() * rect.height,
+        x: Math.random() * width,
+        y: Math.random() * height,
         z: (index % 12) / 12,
         drift: Math.random() * Math.PI * 2,
       }));
     }
 
-    let frame: number;
+    const nodesMap = new Map(network.nodes.map((node) => [node.id, node]));
+    const collusionSet = new Set(network.collusionCluster);
+    const anomalySet = new Set(network.anomalyNodes);
+    const [anomalyA, anomalyB] = network.anomalyLink;
+    const scanCollusionSet = new Set(network.scanCollusionCluster);
+    const scanAnomalyId = network.scanAnomalyNode;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    let visible = false;
+    let nextDraw = 0;
     const start = performance.now();
 
     const draw = (time: number) => {
-      const t = (time - start) / 1000;
-      const rect = container.getBoundingClientRect();
-      ctx.clearRect(0, 0, rect.width, rect.height);
+      frame = 0;
+      if (!visible || document.hidden) return;
+      frame = requestAnimationFrame(draw);
+      if (time + 1 < nextDraw) return;
+      nextDraw = nextDraw ? Math.max(time, nextDraw + 1000 / 30) : time + 1000 / 30;
+      const t = motion.matches ? 0 : (time - start) / 1000;
+      const scanStage = toScanStageRef.current;
       ctx.fillStyle = "#0a1628";
-      ctx.fillRect(0, 0, rect.width, rect.height);
+      ctx.fillRect(0, 0, width, height);
 
       const transitionDuration = 1100;
       const elapsed = time - transitionStartRef.current;
@@ -163,17 +183,10 @@ const GraphCanvas = ({ status, scanStage }: { status: string; scanStage: number 
 
       const glowBoost = toStatus === "COLLUSION" ? 0.3 : 0.12;
       const zoom = 1 + weights.COLLUSION * 0.04 + weights.ANOMALY * 0.06;
-      const zoomX = rect.width * 0.5;
-      const zoomY = rect.height * 0.5;
+      const zoomX = width * 0.5;
+      const zoomY = height * 0.5;
       const cameraShiftX = weights.COLLUSION * 46 + weights.ANOMALY * -42;
       const cameraShiftY = weights.COLLUSION * -24 + weights.ANOMALY * 28;
-      const nodesMap = new Map(network.nodes.map((n) => [n.id, n]));
-      const collusionSet = new Set(network.collusionCluster);
-      const anomalySet = new Set(network.anomalyNodes);
-      const [anomalyA, anomalyB] = network.anomalyLink;
-      const scanCollusionSet = new Set(network.scanCollusionCluster);
-      const scanAnomalyId = network.scanAnomalyNode;
-
       const scanTransitionDuration = 650;
       const scanElapsed = time - scanTransitionStartRef.current;
       const scanRaw = Math.min(1, scanElapsed / scanTransitionDuration);
@@ -435,16 +448,28 @@ const GraphCanvas = ({ status, scanStage }: { status: string; scanStage: number 
         }
       });
 
-      frame = requestAnimationFrame(draw);
     };
 
-    frame = requestAnimationFrame(draw);
+    const syncVisibility = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      nextDraw = 0;
+      if (visible && !document.hidden) frame = requestAnimationFrame(draw);
+    };
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncVisibility();
+    });
+    visibilityObserver.observe(container);
+    document.addEventListener("visibilitychange", syncVisibility);
 
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("resize", resize);
+      sizeObserver.disconnect();
+      visibilityObserver.disconnect();
+      document.removeEventListener("visibilitychange", syncVisibility);
     };
-  }, [network, status, scanStage]);
+  }, [network]);
 
   return (
     <div ref={containerRef} className="relative w-full h-full min-h-[400px]">
@@ -568,7 +593,7 @@ export default function TrustGraphSimulator() {
   return (
     <div className="flex flex-col gap-4">
       {/* Graph Canvas */}
-      <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0a1628]" style={{ height: "420px" }}>
+      <div className="relative h-[clamp(18rem,56svh,26.25rem)] overflow-hidden rounded-2xl border border-white/10 bg-[#0a1628] sm:h-[420px]">
         <GraphCanvas status={status} scanStage={scanStage} />
 
         {isScanning && scanStage < 3 && (
@@ -578,7 +603,7 @@ export default function TrustGraphSimulator() {
         {/* Header overlay */}
         <div className="absolute left-4 top-4 z-10">
           <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl px-4 py-3">
-            <h2 className="text-xl font-semibold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[#3e96cc] to-[#00bf63]">
+            <h2 className="text-base font-semibold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[#3e96cc] to-[#00bf63] sm:text-xl">
               TORO GRAPH 2.0
             </h2>
             <p className="text-[10px] uppercase tracking-[0.3em] text-slate-400 font-mono mt-0.5">
@@ -619,7 +644,7 @@ export default function TrustGraphSimulator() {
           <div className="flex gap-3 flex-col sm:flex-row w-full sm:w-auto">
             <button
               onClick={handleNormal}
-              className={`flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition ${
+              className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition ${
                 status === "NORMAL"
                   ? "bg-[#00bf63] text-slate-900 shadow-[0_0_16px_rgba(0,191,99,0.4)]"
                   : "border border-[#00bf63]/50 text-[#00bf63] hover:bg-[#00bf63]/10"
@@ -629,7 +654,7 @@ export default function TrustGraphSimulator() {
             </button>
             <button
               onClick={handleCollusion}
-              className={`flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition ${
+              className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition ${
                 status === "COLLUSION"
                   ? "bg-[#ffc354] text-slate-900 shadow-[0_0_16px_rgba(255,195,84,0.4)]"
                   : "border border-[#ffc354]/50 text-[#ffc354] hover:bg-[#ffc354]/10"
@@ -639,7 +664,7 @@ export default function TrustGraphSimulator() {
             </button>
             <button
               onClick={handleAnomaly}
-              className={`flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition ${
+              className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition ${
                 status === "ANOMALY"
                   ? "bg-red-500 text-white shadow-[0_0_16px_rgba(239,68,68,0.4)]"
                   : "border border-red-400/50 text-red-300 hover:bg-red-400/10"

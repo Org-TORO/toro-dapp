@@ -1,0 +1,408 @@
+.shell,
+.explorer {
+  --ink: #f1f7fa;
+  --muted: #bed0dc;
+  --rule: #29465b;
+  --panel: #10273a;
+  min-height: 100svh;
+  background: var(--color-deep);
+  color: var(--ink);
+  color-scheme: dark;
+}
+
+:is(.shell, .explorer) :is(a, button, input):focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 4px;
+}
+
+:is(.shell, .explorer) ::selection {
+  background: var(--color-gold);
+  color: var(--color-deep);
+}
+
+.wrap {
+  width: min(100% - clamp(2rem, 8vw, 9rem), 72rem);
+  margin-inline: auto;
+}
+
+.title {
+  font-size: clamp(2.5rem, 5.4vw, 5.25rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.textLink { color: var(--color-gold); display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: underline; text-underline-offset: 0.22em; }
+
+.explorer {
+  display: grid;
+  min-height: min(100svh, 48rem);
+}
+
+.lookup {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: clamp(26rem, 38vw, 34rem);
+  padding-block: 7rem 3.5rem;
+  border-bottom: 1px solid var(--rule);
+  background: #0a2635;
+}
+
+.lookup::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #091c29 0%, #091c29ee 26%, #091c299c 53%, transparent 88%),
+    url("/landing-painted-depth.webp") 64% 38% / cover no-repeat;
+}
+
+.lookupContent {
+  max-width: 34rem;
+}
+
+.lookupContent > p {
+  margin-top: 1rem;
+  max-width: 32rem;
+  color: var(--muted);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.lookupForm {
+  max-width: 34rem;
+  margin-top: 2rem;
+}
+
+.lookupForm label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.lookupControls {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.lookupControls input {
+  flex: 1;
+  min-width: 0;
+  min-height: 3.25rem;
+  padding-inline: 1rem;
+  border: 1px solid #63808b;
+  border-radius: 4px;
+  background: #0d2734;
+  caret-color: var(--color-gold);
+}
+
+.lookupControls input::placeholder {
+  color: var(--muted);
+}
+
+.lookupControls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3.25rem;
+  padding-inline: 1rem;
+  border-radius: 4px;
+  background: #e4f0e9;
+  color: #183e4c;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.lookupControls button:hover {
+  background: #fff5dd;
+}
+
+.suggestions {
+  margin-top: 1.5rem;
+}
+
+.suggestions h2 {
+  margin-bottom: 0.5rem;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.suggestions p {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.suggestions ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.suggestions li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.suggestions li a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid #607987;
+  border-radius: 4px;
+  background: #102a36;
+  color: var(--ink);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.suggestions li a:hover {
+  border-color: var(--color-gold);
+  color: var(--color-gold);
+}
+
+.passportCover {
+  padding-block: clamp(1.75rem, 5vw, 4rem);
+  background:
+    linear-gradient(90deg, #091c29 0%, #091c29ba 53%, #091c29e8 100%),
+    #0a2635 url("/landing-painted-depth.webp") center 53% / cover no-repeat;
+  border-bottom: 1px solid var(--rule);
+}
+
+.passportStatus {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  color: #a8e7ce;
+  font-size: 0.875rem;
+}
+
+.passportStatus svg {
+  margin-top: 0.125rem;
+}
+
+.passportFacts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
+  padding: 1.25rem clamp(1rem, 3vw, 2rem);
+  background: #e4f0e9;
+  color: #183e4c;
+}
+
+.passportFacts dt {
+  color: #355862;
+  font-size: 0.875rem;
+}
+
+.passportFacts dd {
+  margin-top: 0.25rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.journey {
+  margin-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
+
+.journeyEntry {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--rule);
+  scroll-margin-top: 1rem;
+}
+
+.journeyEntry:target {
+  border-top: 1px solid var(--color-gold);
+}
+
+.journeyIndex {
+  padding-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.journeyIndex[data-recorded="true"] {
+  color: var(--color-gold);
+}
+
+.passportHero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(8rem, 0.65fr) minmax(13.5rem, 0.8fr);
+  align-items: center;
+  gap: clamp(1.25rem, 3vw, 3rem);
+}
+.passportHero .title { font-size: clamp(2.4rem, 5vw, 4.75rem); }
+.passportType { margin-top: 0.75rem; font-size: 1.125rem; color: var(--muted); }
+
+.passportArt {
+  width: 100%;
+  max-height: 10rem;
+  aspect-ratio: 2 / 1;
+  object-fit: contain;
+}
+
+.passportCode {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  padding-inline-start: clamp(1rem, 2.5vw, 2rem);
+  border-inline-start: 1px solid #527081;
+}
+
+.passportQr {
+  width: 5rem;
+  height: 5rem;
+  flex: none;
+  border-radius: 2px;
+  background: white;
+}
+
+.routeOverview {
+  margin-top: clamp(1.75rem, 4vw, 3rem);
+}
+
+.routeHeading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 1rem;
+}
+
+.routeStops {
+  --point-size: 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-top: 0.75rem;
+}
+
+.routeStops li {
+  position: relative;
+  min-width: 0;
+}
+
+.routeStops li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--point-size) / 2);
+  inset-inline: var(--point-size) 0;
+  border-top: 1px dashed #527081;
+}
+
+.routeStops li[data-recorded="true"]:has(+ li[data-recorded="true"])::before {
+  border-top: 1px solid var(--color-gold);
+}
+
+.routeStops a {
+  position: relative;
+  display: grid;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  padding-inline-end: 0.625rem;
+}
+
+.routeStops a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.routePoint {
+  display: grid;
+  place-items: center;
+  width: var(--point-size);
+  height: var(--point-size);
+  border: 1px solid #527081;
+  border-radius: 50%;
+  background: var(--color-deep);
+}
+
+.routeStops [data-recorded="true"] .routePoint {
+  border-color: var(--color-gold);
+  background: var(--color-gold);
+  color: var(--color-deep);
+}
+
+.routeStops strong,
+.routeStops small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.routeStops strong { font-size: 0.875rem; font-weight: 600; }
+.routeStops small { margin-top: 0.125rem; color: var(--muted); font-size: 0.75rem; }
+
+.evidence {
+  min-width: 0;
+  padding-block: 1rem;
+  border-top: 1px solid var(--rule);
+}
+
+@media (max-width: 47.99rem) {
+  .passportHero { grid-template-columns: minmax(0, 1fr) minmax(4rem, 0.36fr); }
+
+  .passportCode {
+    grid-column: 1 / -1;
+    padding: 1rem 0 0;
+    border-inline-start: 0;
+    border-top: 1px solid #527081;
+  }
+
+  .lookup {
+    min-height: auto;
+    padding-block: 7.5rem 2.5rem;
+  }
+
+  .lookup::before {
+    background:
+      linear-gradient(0deg, #091c29 0%, #091c29d9 58%, #091c2970 100%),
+      url("/landing-painted-depth.webp") 72% 28% / cover no-repeat;
+  }
+
+  .passportFacts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 35.99rem) {
+  .routeStops { grid-template-columns: minmax(0, 1fr); }
+
+  .routeStops a {
+    grid-template-columns: var(--point-size) minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0;
+  }
+
+  .routeStops a > :last-child {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .routeStops li:not(:last-child)::before {
+    top: 50%;
+    bottom: -50%;
+    inset-inline: calc(var(--point-size) / 2) auto;
+    border: 0;
+    border-inline-start: 1px dashed #527081;
+  }
+
+  .routeStops li[data-recorded="true"]:has(+ li[data-recorded="true"])::before {
+    border: 0;
+    border-inline-start: 1px solid var(--color-gold);
+  }
+}

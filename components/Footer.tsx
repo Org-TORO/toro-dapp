@@ -10,21 +10,21 @@ export default function Footer() {
   return (
     <footer className="w-full bg-gradient-to-b from-[#0a1628] via-[#091426] to-[#050e1a] border-t border-white/[0.06]">
       {/* Main footer content */}
-      <div className="max-w-7xl mx-auto px-6 md:px-10 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-12 md:gap-8">
+      <div className="mx-auto max-w-7xl px-5 py-10 md:px-10 md:py-16">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-5 md:gap-8">
           {/* Left: Logo and CTA */}
-          <div className="md:col-span-1">
+          <div className="col-span-2 md:col-span-1">
             <div className="flex items-center gap-2 mb-6">
               <img
-                src="/Logo_darkbg2.png"
+                src="/toro-nav-logo.webp"
                 alt="TORO"
                 className="h-8 w-auto object-contain"
               />
               <span className="text-lg font-semibold text-white">TORO</span>
             </div>
             <Link
-              href="/explorer"
-              className="inline-block px-4 py-2 rounded-lg bg-ocean text-white font-medium text-sm hover:bg-ocean/80 transition-colors no-underline"
+              prefetch={false} href="/explorer"
+              className="inline-flex min-h-11 items-center rounded-lg bg-ocean px-4 text-sm font-semibold text-deep transition-colors hover:bg-ocean/90"
             >
               {t.footer.startTracing}
             </Link>

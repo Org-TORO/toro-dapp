@@ -41,17 +41,7 @@ const index = traceIndex as unknown as {
 export async function fetchProductLot(lotCode: string): Promise<ProductLot | null> {
   const wanted = lotCode.trim().toLowerCase();
   const key = Object.keys(index.lots).find((k) => k.toLowerCase() === wanted);
-  if (key) return index.lots[key];
-  return fetchFieldBatchLot(lotCode.trim());
-}
-
-/** Batches co-signed in the Toro field app are not in the static index: ask the live reader. */
-async function fetchFieldBatchLot(code: string): Promise<ProductLot | null> {
-  if (!code) return null;
-  const response = await fetch(`/api/field-batches/${encodeURIComponent(code)}`);
-  if (response.status === 404) return null;
-  if (!response.ok) throw new Error(`field batch lookup failed: ${response.status}`);
-  return (await response.json()) as ProductLot;
+  return key ? index.lots[key] : null;
 }
 
 // ───────── Explorer URL ─────────
@@ -62,5 +52,5 @@ export function explorerUrl(txHash: string): string {
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // The index is generated from Solana devnet events. Re-run after reseeding:
-//   npx tsx scripts/indexer-solana.ts
+//   pnpm exec tsx scripts/indexer-solana.ts
 // ═══════════════════════════════════════════════════════════════════════════════

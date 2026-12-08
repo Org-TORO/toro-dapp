@@ -2,113 +2,124 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
+import { Menu, X } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
 import { useT } from "@/src/lib/i18n";
 import { solscanAccountUrl } from "@/src/lib/toro";
 
 export default function Navbar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const { locale, setLocale, t } = useT();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", onScroll);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !navRef.current?.contains(event.target)) setMenuOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      menuButton.current?.focus();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
 
   // Hide navbar on explorer detail pages (QR-scan phone view)
   if (pathname.startsWith("/explorer/")) return null;
 
+  const links = [
+    { href: "/", label: t.nav.home },
+    { href: "/explorer", label: t.nav.explorer },
+    { href: "/#docs", label: t.nav.docs },
+    { href: "/#about", label: t.nav.about },
+    { href: "/#team", label: t.nav.team },
+    { href: "/trustgraph", label: t.nav.reviewGraph },
+    { href: "/contact", label: t.nav.contact },
+  ];
+  const controlClass = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-white/15 text-white/80 hover:text-white";
+
   return (
     <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-[#0a1628]/70 backdrop-blur-md border-b border-white/[0.06]"
-          : "bg-[#0a1628]/40 backdrop-blur-sm"
+      ref={navRef}
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
+        scrolled || menuOpen
+          ? "bg-[#0a1628]/90 backdrop-blur-md"
+          : "bg-[#0a1628]/45 backdrop-blur-sm"
       }`}
     >
-      <div className="mx-auto max-w-7xl px-6 md:px-10 py-5 flex items-center justify-between">
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-3 no-underline">
-          <img
-            src="/Logo_darkbg2.png"
-            alt="TORO"
-            className="h-10 w-auto object-contain"
-          />
-          <span className="text-xl font-semibold tracking-tight text-white hidden sm:inline">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2 sm:px-6 xl:gap-4 xl:px-10 xl:py-5">
+        <Link prefetch={false} href="/" onClick={() => setMenuOpen(false)} className="flex min-h-11 shrink-0 items-center gap-3">
+          <img src="/toro-nav-logo.webp" alt="TORO" className="h-8 w-auto object-contain xl:h-10" />
+          <span aria-hidden="true" className="hidden text-xl font-semibold tracking-tight text-white sm:inline">
             TORO
           </span>
         </Link>
 
-        {/* Center nav links */}
-        <div className="hidden md:flex items-center gap-8 text-sm">
-          <Link
-            href="/"
-            className={`transition-colors no-underline font-medium ${
-              pathname === "/"
-                ? "text-white"
-                : "text-white/50 hover:text-white"
-            }`}
-          >
-            {t.nav.home}
-          </Link>
-          <Link
-            href="/explorer"
-            className={`transition-colors no-underline font-medium ${
-              pathname === "/explorer"
-                ? "text-white"
-                : "text-white/50 hover:text-white"
-            }`}
-          >
-            {t.nav.explorer}
-          </Link>
+        <button
+          ref={menuButton}
+          type="button"
+          aria-label={locale === "en" ? "Navigation menu" : "Menu điều hướng"}
+          aria-expanded={menuOpen}
+          aria-controls="toro-navigation"
+          onClick={() => setMenuOpen((open) => !open)}
+          className={`${controlClass} ml-auto xl:hidden`}
+        >
+          {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+        </button>
+
+        <div
+          id="toro-navigation"
+          className={`${menuOpen ? "grid" : "hidden"} absolute inset-x-0 top-full max-h-[calc(100dvh-3.75rem)] overflow-y-auto overscroll-contain border-t border-white/10 bg-[#0a1628] px-3 py-2 text-sm shadow-xl sm:px-6 xl:static xl:flex xl:max-h-none xl:items-center xl:gap-5 xl:overflow-visible xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none`}
+        >
+          {links.map(({ href, label }) => (
+            <Link
+              key={href}
+              prefetch={false}
+              href={href}
+              aria-current={href === pathname ? "page" : undefined}
+              onClick={() => setMenuOpen(false)}
+              className="flex min-h-11 items-center rounded-lg px-3 font-medium text-white/75 hover:bg-white/5 hover:text-white aria-[current=page]:text-gold xl:min-h-0 xl:rounded-none xl:px-0 xl:hover:bg-transparent"
+            >
+              {label}
+            </Link>
+          ))}
           <a
-            href="/#docs"
-            className="transition-colors no-underline font-medium text-white/50 hover:text-white"
+            href={solscanAccountUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setMenuOpen(false)}
+            className="flex min-h-11 items-center rounded-lg px-3 font-medium text-white/75 hover:bg-white/5 hover:text-white xl:hidden"
           >
-            {t.nav.docs}
+            {t.nav.contracts}
           </a>
-          <a
-            href="/#about"
-            className="transition-colors no-underline font-medium text-white/50 hover:text-white"
-          >
-            {t.nav.about}
-          </a>
-          <a
-            href="/#team"
-            className="transition-colors no-underline font-medium text-white/50 hover:text-white"
-          >
-            {t.nav.team}
-          </a>
-          <Link
-            href="/trustgraph"
-            className={`transition-colors no-underline font-medium ${
-              pathname === "/trustgraph"
-                ? "text-white"
-                : "text-white/50 hover:text-white"
-            }`}
-          >
-            {t.nav.reviewGraph}
-          </Link>
-          <Link
-            href="/contact"
-            className={`transition-colors no-underline font-medium ${
-              pathname === "/contact"
-                ? "text-white"
-                : "text-white/50 hover:text-white"
-            }`}
-          >
-            {t.nav.contact}
-          </Link>
         </div>
 
-        {/* Right CTAs */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 xl:gap-3">
           <button
+            type="button"
             onClick={() => setLocale(locale === "en" ? "vi" : "en")}
-            className="font-mono-data text-xs tracking-[0.2em] text-white/50 hover:text-white border border-white/[0.08] hover:border-white/20 rounded-lg px-3 py-2 transition-all"
-            aria-label="Switch language"
+            className={`${controlClass} font-mono-data text-xs tracking-wider`}
+            aria-label={locale === "en" ? "Switch to Vietnamese" : "Chuyển sang tiếng Anh"}
           >
             {locale === "en" ? "VI" : "EN"}
           </button>
@@ -116,13 +127,15 @@ export default function Navbar() {
             href={solscanAccountUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden sm:inline-flex px-4 py-2 rounded-lg border border-white/[0.08] text-white/50 hover:text-white hover:border-white/20 transition-all text-sm font-medium no-underline"
+            className="hidden rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-white/75 hover:text-white xl:inline-flex"
           >
             {t.nav.contracts}
           </a>
           <Link
+            prefetch={false}
             href="/explorer"
-            className="px-5 py-2 rounded-lg bg-ocean text-white font-medium text-sm hover:bg-ocean/80 transition-colors no-underline"
+            onClick={() => setMenuOpen(false)}
+            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-ocean px-3 text-center text-sm font-semibold text-deep hover:bg-ocean/90 xl:px-5"
           >
             {t.nav.startTracing}
           </Link>
