@@ -52,7 +52,7 @@ export default function Navbar() {
     { href: "/explorer", label: t.nav.explorer },
     { href: "/#docs", label: t.nav.docs },
     { href: "/#about", label: t.nav.about },
-    { href: "/#team", label: t.nav.team },
+    // "Team" (/#team) is hidden with the landing epilogue while the team must stay anonymous.
     { href: "/trustgraph", label: t.nav.reviewGraph },
     { href: "/contact", label: t.nav.contact },
   ];

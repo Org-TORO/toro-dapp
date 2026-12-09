@@ -760,6 +760,10 @@ function PartnerStrip() {
 
 /* ═══ EPILOGUE · recognition, crew ═══ */
 
+// Hidden while TORO is in a startup competition that requires the team to stay anonymous
+// (no backers, awards, crew names or social links). Set to true to bring the chapter back.
+const SHOW_EPILOGUE = false;
+
 const team = [
   { name: "Tron", image: "/team-mascot/Blockchain.png", twitter: "https://x.com/Trx_Tra" },
   { name: "Chow", image: "/team-mascot/BA.png", twitter: "https://x.com/ChowThanks" },
@@ -860,7 +864,7 @@ export default function LandingPageClient({ lot, expansionMap }: {
       <ProcessOverview />
       <Voyage />
       <Expansion map={expansionMap} />
-      <Epilogue />
+      {SHOW_EPILOGUE && <Epilogue />}
     </LandingScroll>
   );
 }
