@@ -9,6 +9,10 @@ export const TORO_DEMO_VIDEO_ID = "qQQoK-IuPGw";
 
 const demos = ["app", "web"] as const;
 type Demo = (typeof demos)[number];
+const demoVideoIds: Record<Demo, string> = {
+  app: "bBWvGp1m-vI",
+  web: "W02IJgLcsIk",
+};
 
 export default function ProcessDemos({ copy }: { copy: Dict["landing"]["process"]["demos"] }) {
   const [selected, setSelected] = useState<Demo | null>(null);
@@ -64,12 +68,12 @@ export default function ProcessDemos({ copy }: { copy: Dict["landing"]["process"
             <>
               <iframe
                 className={styles.demoPlayer}
-                src={`https://www.youtube-nocookie.com/embed/${TORO_DEMO_VIDEO_ID}?rel=0`}
+                src={`https://www.youtube-nocookie.com/embed/${demoVideoIds[selected]}?rel=0`}
                 title={title}
                 allow="encrypted-media; picture-in-picture; fullscreen"
                 allowFullScreen
               />
-              <a className={styles.demoLink} href={`https://www.youtube.com/watch?v=${TORO_DEMO_VIDEO_ID}`}
+              <a className={styles.demoLink} href={`https://www.youtube.com/watch?v=${demoVideoIds[selected]}`}
                 target="_blank" rel="noopener noreferrer">
                 {copy.youtube}
                 <ArrowUpRight size={15} aria-hidden="true" />

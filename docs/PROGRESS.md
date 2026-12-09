@@ -4,13 +4,207 @@ Newest first. One entry per work session: what was done, verified, and what's
 next. **Update this at the end of every session** — it's the cheapest way for
 any agent (or human) to resume without re-reading the codebase.
 
-## 2026-12-08 - Resolve pull request #1 on dev
+## 2026-12-09 - Keep the full ocean scene on low-end devices
 
-- Merged the live field-batch Explorer and current landing design into dev. The Factory video still loads its YouTube player eagerly, and the sandbox rewrites match the PR.
+- Removed device/network heuristics and the timeout that forced phones into the static fallback. The full scene now attempts to load on all devices; slow rendering lowers its pixel budget without switching scenes, and page motion no longer waits for WebGL. Reduced-motion preferences and actual renderer failures still have their existing handling.
+- Browser verification with 2 GB memory and 2 CPU cores reached full scene mode with page motion enabled. Scoped TypeScript checks passed.
 
-## 2026-12-08 - Prepare the landing and Explorer changes for main
+## 2026-12-09 - Add page-specific navigation skeletons
 
-- Verified the combined changes with TypeScript and Git's whitespace check. Confirmed the sandbox rewrites are unchanged.
+- Added distinct loading layouts for the landing story, Contact form, Review Graph, and Explorer search; the Explorer detail route retains its passport-shaped skeleton. The skeletons reflect each page's content and honor reduced-motion preferences.
+- TypeScript and whitespace checks passed.
+
+## 2026-12-09 - Shorten the theme control labels
+
+- Changed the English landing-page theme toggle labels from Night mode/Day mode to Dark/Light.
+- Verified the source strings, scoped TypeScript, and whitespace checks.
+
+## 2026-12-09 - Smooth page transitions
+
+- Added a root App Router template that fades and gently lifts each newly opened page into view without animating the shared navigation. The transition is disabled when reduced motion is requested.
+- Browser verification confirmed the transition runs on client-side navigation and is disabled for reduced motion. TypeScript checking and whitespace checks passed.
+
+## 2026-12-09 - Add loading feedback to Explorer details
+
+- Added a passport-shaped route skeleton while trace lookups resolve, animated the loaded detail content in, and restored the shared fixed navigation header on detail routes. Adjusted the hero spacing so it clears the header and honored reduced-motion preferences.
+- Browser verification confirmed the skeleton appears during a devnet lookup, its shimmer is disabled with reduced motion, and the final detail page has the header with no mobile overflow. TypeScript checking and `git diff --check` passed.
+
+## 2026-12-09 - Reduce Review Graph startup and idle work
+
+- Split the simulator into a lazy client chunk, load it when its wrapper nears the viewport, and show a size-matched network skeleton until ready. The route canvas now draws a static graph at rest, avoids per-frame DOM node writes, and animates only during analysis or a short focus reveal.
+- Browser verification confirmed the lazy simulator loads and analysis still returns the focused Collusion result. TypeScript checking reported no diagnostics in the changed graph page or simulator; `git diff --check` passed.
+
+## 2026-12-09 - Keep Review Graph risk focus persistent
+
+- Applied the selected scenario's node and edge focus as soon as Collusion or Anomaly is chosen, retained it during and after analysis, and cleared it only when returning to Normal flow or resetting. Dimmed unrelated flagged edges and suppressed their arrowheads/message pulses so they no longer flash bright.
+- Browser checks confirmed 6 collusion nodes and 2 anomaly nodes highlight on tab selection and remain highlighted with unrelated nodes dimmed after analysis.
+
+## 2026-12-09 - Set the Contact form glass to dark gray
+
+- Changed the panel to translucent charcoal and restored light text and focus-label colors, retaining the existing blur and glass border.
+- Browser verification confirmed the dark-gray surface, `blur(5px)`, and readable light labels.
+
+## 2026-12-09 - Simplify the Review Graph hero
+
+- Removed the long Graph & AI subtitle and the Read the whitepaper hero link in English and Vietnamese. Kept the motion toggle and reflowed the title header.
+- Browser checks confirmed both texts are absent and the title/toggle do not overlap at desktop or mobile widths.
+
+## 2026-12-09 - Lighten the Contact form glass
+
+- Changed the form panel to translucent light gray while retaining its inherited blur, border, and shadow. Darkened form labels, success copy, and focus labels for contrast; strengthened error text.
+- Browser verification confirmed the light-gray surface, `blur(5px)`, and readable dark labels.
+
+## 2026-12-09 - Focus Review Graph analysis results
+
+- On completed analysis, pulse the scenario's flagged edges, enlarge and glow their endpoint nodes, and softly dim unrelated nodes and links. Collusion and anomaly now return their own title, description, and risk score; normal flow remains undimmed.
+- Browser checks confirmed collusion highlights 6 nodes at 78%, anomaly highlights 2 nodes at 97%, and normal flow highlights none at 12%. Verified focused/muted node styles and reset behavior. TypeScript validation remains blocked by pre-existing errors in generated `dist/publish-build-c27c9dfc` files.
+
+## 2026-12-09 - Give the Review Graph whitepaper an editorial layout
+
+- Replaced the rounded, gradient panels with a restrained document layout: thin section rules, open layer rows, and unboxed incentive/business-model blocks. Removed the decorative number above each architecture layer.
+- Browser checks confirmed the layer details align correctly on desktop, stack on mobile without horizontal overflow, and display no generated layer number. TypeScript validation remains blocked by pre-existing errors in generated `dist/publish-build-c27c9dfc` files and `TrustGraphSimulator.tsx`.
+
+## 2026-12-09 - Match Contact text to landing colors
+
+- Removed the email box and its adjacent motion control, moved the link directly below the intro, and matched the landing hero's dark teal/blue heading and white body text. Mobile and desktop browser checks confirmed the unboxed link, removed control, intact form, and no horizontal overflow.
+- Removed the text shadows from the Contact intro and email link.
+- Switched the intro to the landing hero's dark teal title color so it remains legible over the bright sky without a shadow; the email stays light over the water.
+- Widened the intro copy so it wraps above the harbor waterline instead of letting the final line blend into the sea; matched the email link to the dark teal text because it now sits over the sky.
+- Changed the email link to white at rest and on hover.
+
+## 2026-12-09 - Refine Contact copy contrast and alignment
+
+- Kept the harbor artwork untinted, returned the copy to high-contrast navy and teal, tightened the heading and intro to fit the sky, and top-aligned the desktop copy with the form. Browser checks confirmed desktop/mobile layout, reduced-motion fallback, and email link; the form behavior is unchanged. Workspace TypeScript checking remains blocked by pre-existing errors in generated `dist/publish-build-c27c9dfc` files and `TrustGraphSimulator.tsx`.
+
+## 2026-12-09 - Break the Review Graph whitepaper into scannable sections
+
+- Added distinct reading panels, converted the five architecture layers to numbered responsive cards, and grouped incentives and business models into cards. Desktop and mobile browser checks confirmed the new hierarchy and no horizontal overflow.
+
+## 2026-12-09 - Keep the Contact email readable over water
+
+- Set the email in ivory on a navy backing and matched the pause control. Replaced the intro drift and entrance with a repeating teal sweep across the headline. Standalone Edge checks passed at 320, 1024, and 1440 px for layout, pause and resume, and reduced motion.
+
+## 2026-12-09 - Make Review Graph's tuna cans more recognizable
+
+- Enlarged the cans and added stepped lids, pull tabs, and a wider fish label. The legend uses the same design, and link clearance follows the enlarged markers. Edge checks passed at 320 and 1440 px.
+
+## 2026-12-09 - Raise the Contact form and strengthen text contrast
+
+- Aligned the form with the intro on desktop and removed the oversized gap above it on mobile. Increased font weights and added a subtle light shadow to the intro text. A standalone Edge layout check verified the positions at mobile and desktop widths.
+
+## 2026-12-09 - Add idle motion to the Contact intro
+
+- Added a 4 px drift to the Contact label, headline, and intro after their entrance. An Edge stylesheet fixture verified the drift, pause and resume, reduced motion, and the static form. The local preview was unavailable because loopback access was blocked.
+
+## 2026-12-09 - Remove the left-hand gradient from the Contact sky
+
+- Removed the dark gradient on the sky artwork and used darker text over the lighter sky. The CSS and sampled text contrast checks passed.
+
+## 2026-12-09 - Brighten the Review Graph tuna cans
+
+- Gave vessel cans lemon-yellow labels and station cans golden-yellow labels, with warm lids and rims. Flagged cans keep their yellow labels and use the alert outline. Verified both fills and the anomaly outline in Edge at 320 and 1440 px.
+
+## 2026-12-09 - Match the Contact form to the ocean palette
+
+- Used TORO's deep-ocean navy for the translucent form panel and retained its 5 px backdrop blur.
+
+## 2026-12-09 - Use pixel-art tuna cans in Review Graph
+
+- Replaced the 40 node markers and their legend symbols with small pixel-art tuna cans. Label colors distinguish vessels, stations, and flagged nodes. Links use the new marker dimensions to keep arrowheads clear.
+- TypeScript and Edge checks passed on desktop and mobile. Verified the icons, selection, message direction, and all three scenarios.
+
+## 2026-12-09 - Remove the Contact background tint
+
+- Removed the full-page harbor tint at all widths. Stylesheet checks confirmed the artwork still uses its per-layer blur.
+
+## 2026-12-09 - Frost the Review Graph and enlarge nodes
+
+- Replaced the graph's gradient and grid with a flat navy tint over the blurred ocean scene. Enlarged and filled vessel circles and station diamonds, and gave the links and arrowheads clearance around the markers.
+- TypeScript and standalone Edge checks passed. Verified blur, marker sizes, all 40 nodes, and graph interactions at desktop, tablet, and mobile widths.
+
+## 2026-12-09 - Restyle the Contact form panel
+
+- Changed the panel to a muted teal with light translucency and a 5 px backdrop blur confined to the panel. Removed the field focus animation and kept the static outline.
+
+## 2026-12-09 - Improve Review Graph contrast
+
+- Matched the graph to TORO's deep-ocean palette. Separated the plotting area with an inset blue frame and increased the contrast and stroke weight of connections, arrowheads, and message markers.
+- Matched canvas colors to the legend and verified that paths align with nodes inside the new frame. TypeScript and standalone Edge checks passed from 320 to 1440 px, including reduced motion and all three scenarios.
+
+## 2026-12-09 - Smooth Contact motion and animate field focus
+
+- Moved the harbor blur onto individual artwork layers, kept the wake still, and simplified water drift and boat bobbing. The translucent form uses a static tint.
+- Added a focus-ring entrance for form fields and a slow pulse for the turquoise headline text. The ambient motion control pauses the harbor and headline pulse.
+- Scoped TypeScript passed. An Edge stylesheet fixture verified focus feedback, pause behavior, and reduced-motion settings. Frame rates were not measured.
+
+## 2026-12-09 - Refine the Contact submit button
+
+- Gave Send message an ivory fill, more space between the label and arrow, and a deep teal hover state with white text. Removed the hover glow.
+
+## 2026-12-09 - Show message direction in Review Graph
+
+- Restyled the free-form graph as a printed chart with circular vessel markers and diamond station markers. Arrowheads identify receivers, and moving markers show the simulated message flow.
+- The node inspector shows senders and receivers separately. TypeScript and Edge verified the directional lists, motion preferences, and scenario behavior at desktop and mobile widths.
+
+## 2026-12-09 - Clarify the Contact submit hover state
+
+- Brightened the Send message button on hover, added a gold outline and glow, and nudged the arrow up and right when motion is enabled. CSS and text contrast checks passed.
+
+## 2026-12-09 - Animate the Contact intro
+
+- Added a staggered rise and fade for the Contact label, heading, and intro. Changed the heading highlight to bright turquoise and respected the system reduced-motion preference.
+- CSS and scoped TypeScript checks passed. The live browser preview was unavailable in this environment.
+
+## 2026-12-09 - Restyle the free-form Review Graph
+
+- Restored the scattered 40-node layout with gentle node drift. Redrew it as a dark nautical chart with fine links, ringed nodes, and distinct colors for flagged connections.
+- The motion toggle pauses the graph as well as the ocean backdrop. Edge and TypeScript verified the node count, inspection, scenario changes, and analysis flow.
+
+## 2026-12-09 - Restore the full Review Graph network
+
+- Restored 24 vessel nodes and 16 station nodes in two labeled banks. Links stay quiet in the overview and stand out when selected or flagged by a scenario. Node positions and normal links are repeatable across reloads.
+- TypeScript and Edge verified the full node count, node inspection, all scenarios, and analysis completion and reset at desktop, tablet, and mobile widths.
+
+## 2026-12-09 - Show vessel handoffs in Review Graph
+
+- Replaced the randomized network with a labeled scenario chart for vessels, landing stations, cold storage, and processing. Flagged paths identify repeated cross-checks and the bypassed landing record. Every node can be inspected with a pointer or keyboard.
+- Added a crossing tuna shoal and faster, separate water and light layers behind the hero. Preserved the background blur, pause control, and reduced-motion mode.
+- TypeScript and standalone Edge checked node inspection, all three scenarios, scan completion and reset, and the background controls from 320 to 1440 px.
+
+## 2026-12-09 - Rebuild the harbor scene and make the graph explorable
+
+- Contact layers the painted sky, moving water, and a separately bobbing boat behind the form. Review Graph has a looping underwater current and light shafts. Both scenes have blur overlays, pause controls, and reduced-motion support.
+- Expanded the network map and moved scenario selection into its toolbar. Selecting a node on the map or from the inspector highlights its links and shows its connection count.
+- The isolated production build and TypeScript passed. Standalone Edge checks covered desktop, mobile, and reduced motion in English and Vietnamese, including the graph scenarios and mocked contact responses.
+
+## 2026-12-09 - Add motion to Contact and Review Graph
+
+- Added slow drift and water reflections to Contact with a pause control. Review Graph now shows signals moving through the network, a sweep during analysis and a risk meter that responds to the selected scenario.
+- TypeScript and standalone Edge checks covered both routes at mobile and desktop widths, including reduced motion, the backdrop pause control, the full scan and mocked contact responses.
+
+## 2026-12-09 - Add ocean artwork and glass surfaces to Review Graph and Contact
+
+- Moved the graph into a wide simulator with scenario controls and a risk readout. Kept the four whitepaper sections and linked to them from the hero. Removed the report button that had no action.
+- Used the landing page's painted shallows and fishing scene for the two pages. Contact has a single glass form with visible field labels and a direct email link.
+- The isolated production build passed. Scoped TypeScript and Edge checks passed in English and Vietnamese from 320 to 1440 px. Edge exercised all graph scenarios and the scan reset, plus contact submission with mocked success and failure responses.
+
+## 2026-12-09 - Roll back the Review Graph and Contact redesign
+
+- Restored both pages, the simulator, and their locale entries to the saved dev version. Removed the two redesign stylesheets.
+
+## 2026-12-09 - Match Review Graph and Contact to the landing page
+
+- Put the Review Graph simulator in the opening layout and retained the complete whitepaper below it.
+- Reused the landing palette, Fraunces headings, and fishing-boat artwork for the Contact form. The existing contact endpoint and bilingual copy remain in use.
+- TypeScript passed. The layouts rendered at desktop and mobile widths in Edge. The running development preview was missing its JavaScript bootstrap chunks, which blocked interactive verification there.
+
+## 2026-12-08 - Set separate Process Overview demo videos
+
+- Wired the mobile app and web UI buttons to their respective YouTube videos in both the dialog player and the YouTube link.
+
+## 2026-12-08 - Record the dev-only publishing workflow
+
+- Documented `origin/dev` as the only push target. The landing and Explorer changes passed a production build, and the sandbox rewrites were unchanged.
 
 ## 2026-12-08 - Fix Explorer stylesheet compilation
 
@@ -130,10 +324,6 @@ any agent (or human) to resume without re-reading the codebase.
 
 - Enlarged the gold stage icons and replaced the route chevrons with a traveling light and a softly pulsing halo. The vertical mobile route has its own pulse. The static route remains visible with reduced motion enabled.
 - TypeScript passed. Edge checked alignment, desktop pulse movement, and reduced-motion behavior across six widths in both locales.
-
-## 2026-12-07 - Add the animated Process Overview
-
-- Added the six-stage route after the tuna can, with synchronized gold waypoints, bilingual verification details, and app and web demo dialogs. The route follows the reduced-motion preference.
 
 ## 2026-12-06 - Redraw the process icons
 

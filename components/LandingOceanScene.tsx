@@ -246,12 +246,10 @@ export default function LandingOceanScene({
           slowWindows = slow ? slowWindows + 1 : 0;
           if (slowWindows >= 2) {
             slowWindows = 0;
-            if (pixelBudget <= 550_000) {
-              show(false);
-              return;
+            if (pixelBudget > 550_000) {
+              pixelBudget = 550_000;
+              resize();
             }
-            pixelBudget = 550_000;
-            resize();
           }
         }
       }

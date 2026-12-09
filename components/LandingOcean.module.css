@@ -28,7 +28,7 @@
   pointer-events: none;
 }
 
-.liteSurface {
+.fallbackSurface {
   position: absolute;
   inset: 0 0 auto;
   height: 41svh;
@@ -37,7 +37,7 @@
     url("/landing-painted-sky.webp") center / cover no-repeat #ddf6f1;
 }
 
-.liteSurface::before {
+.fallbackSurface::before {
   content: "";
   position: absolute;
   right: 7%;
@@ -47,7 +47,7 @@
   background: url("/landing-binh-dinh-boat.webp") center bottom / contain no-repeat;
 }
 
-.liteSurface::after {
+.fallbackSurface::after {
   content: "";
   position: absolute;
   inset: 100% 0 auto;
@@ -103,7 +103,7 @@
   }
 }
 
-.liteNight {
+.fallbackNight {
   position: absolute;
   inset: 0 0 auto;
   height: 175svh;
@@ -111,14 +111,14 @@
   opacity: 0;
 }
 
-.liteSky {
+.fallbackSky {
   position: absolute;
   inset: 0 0 auto;
   height: 41svh;
   overflow: hidden;
 }
 
-.liteSky span {
+.fallbackSky span {
   position: absolute;
   top: 20%;
   right: 20%;
@@ -127,12 +127,12 @@
   border-radius: 50%;
 }
 
-.liteSun {
+.fallbackSun {
   background: #fff6cf;
   box-shadow: 0 0 2.75rem 0.75rem #ffd77da3;
 }
 
-.liteMoon {
+.fallbackMoon {
   background: radial-gradient(circle at 62% 30%, #b8cbe1 0 10%, transparent 13%),
     radial-gradient(circle at 34% 60%, #bdcfe5 0 14%, #eaf5ff 21%);
   box-shadow: 0 0 2rem 0.4rem #b7ddfb8c;
@@ -140,39 +140,39 @@
   transform: translate(12vw, 60svh);
 }
 
-.backdrop[data-night="true"] .liteNight {
+.backdrop[data-night="true"] .fallbackNight {
   opacity: 0.88;
 }
 
-.backdrop[data-night="true"] .liteMoon {
+.backdrop[data-night="true"] .fallbackMoon {
   opacity: 1;
 }
 
-.backdrop[data-night="true"] .liteMoon {
+.backdrop[data-night="true"] .fallbackMoon {
   transform: translate(0, 0);
 }
 
-.backdrop[data-night="true"] .liteSun {
+.backdrop[data-night="true"] .fallbackSun {
   opacity: 0;
   transform: translate(-9vw, 58svh);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .liteNight {
+  .fallbackNight {
     transition: opacity 3s ease-in-out;
   }
 
-  .liteSky span {
+  .fallbackSky span {
     transition: transform 3.2s ease-in-out, opacity 2.6s ease-in-out;
   }
 }
 
 @media (max-width: 63.99rem) {
-  .liteSurface {
+  .fallbackSurface {
     background-position: 74% center;
   }
 
-  .liteSurface::before {
+  .fallbackSurface::before {
     right: 2%;
     width: min(77vw, 33rem);
   }

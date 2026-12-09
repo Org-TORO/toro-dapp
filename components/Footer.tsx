@@ -8,9 +8,7 @@ import { solscanAccountUrl } from "@/src/lib/toro";
 export default function Footer() {
   const { t } = useT();
   return (
-    // inert: nothing in the footer can be clicked or focused while the team must stay anonymous
-    // (startup competition rules: no social pages, team or contact links).
-    <footer inert className="w-full select-none bg-gradient-to-b from-[#0a1628] via-[#091426] to-[#050e1a] border-t border-white/[0.06]">
+    <footer className="w-full bg-gradient-to-b from-[#0a1628] via-[#091426] to-[#050e1a] border-t border-white/[0.06]">
       {/* Main footer content */}
       <div className="mx-auto max-w-7xl px-5 py-10 md:px-10 md:py-16">
         <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-5 md:gap-8">

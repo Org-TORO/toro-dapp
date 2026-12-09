@@ -1,0 +1,276 @@
+.page {
+  min-height: 100svh;
+  padding-block: clamp(6.5rem, 12vw, 9rem) 4rem;
+  overflow: hidden;
+  background: #0a1628;
+}
+
+.wrap {
+  width: min(100% - 2.5rem, 76rem);
+  margin-inline: auto;
+}
+
+.bar,
+.metaTag,
+.traceCan,
+.qrCode,
+.field,
+.action,
+.toggle,
+.graphNode,
+.suggestionChip {
+  display: block;
+  background: linear-gradient(100deg, #19374b 20%, #2a4b5e 45%, #19374b 70%);
+  background-size: 220% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.bar {
+  height: 0.8rem;
+  border-radius: 3px;
+}
+
+.copy {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+}
+
+.eyebrow { width: 8rem; height: 0.65rem; margin-bottom: 0.5rem; }
+.title { width: min(35rem, 86%); height: clamp(2.75rem, 7vw, 5.75rem); }
+.titleShort { width: min(26rem, 70%); }
+.line { width: 82%; }
+.lineShort { width: 56%; }
+.email { width: 12rem; margin-top: 0.5rem; }
+.sectionTitle { width: min(22rem, 62%); height: 1.6rem; }
+.action { width: 8rem; height: 2.9rem; border-radius: 0.5rem; }
+
+.landing { padding-block-start: 0; }
+.landing .wrap { width: 100%; }
+.landingHero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-content: start;
+  min-height: 100svh;
+  padding: 5rem clamp(1.5rem, 6vw, 6rem) 2.5rem;
+}
+
+.landingHero::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  background:
+    linear-gradient(90deg, rgb(9 28 41 / 64%), rgb(9 28 41 / 28%)),
+    url("/landing-painted-depth.webp") center / cover no-repeat;
+}
+
+.heroTitleGroup {
+  display: grid;
+  align-content: center;
+  gap: 0.65rem;
+  min-height: 38svh;
+  width: min(30rem, 100%);
+}
+
+.heroTitle { width: min(28rem, 90%); height: clamp(2.5rem, 6.8vw, 6.5rem); }
+.heroTitleShort { width: min(24rem, 78%); }
+.heroFooter {
+  display: grid;
+  justify-items: start;
+  gap: 1.25rem;
+  max-width: 44ch;
+  margin-block-start: clamp(2rem, 8svh, 4.5rem);
+}
+.heroFooter .copy { width: 100%; }
+.heroMeta { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.25rem; }
+.metaTag { width: 6rem; height: 1.5rem; border: 1px solid rgb(248 255 249 / 35%); border-radius: 2px; }
+.metaLine { width: 5rem; height: 0.6rem; }
+
+.landingChapter {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 6rem);
+  min-height: 100svh;
+  padding: 5rem clamp(1.5rem, 6vw, 6rem);
+}
+
+.chapterCopy { display: grid; align-content: center; gap: 1rem; }
+.chapterTitle { width: min(28rem, 90%); height: clamp(2.5rem, 5vw, 4rem); }
+.manifestPanel {
+  padding: clamp(1rem, 2.5vw, 2rem);
+  border: 1px solid rgb(255 255 255 / 18%);
+  background: rgb(4 16 32 / 46%);
+}
+.manifestHeader { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-bottom: 0.8rem; }
+.manifestFacts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem 1rem; padding-block: 1rem; border-block: 1px solid rgb(255 255 255 / 20%); }
+.fact { display: grid; gap: 0.45rem; min-width: 0; }
+.factLabel { width: 52%; height: 0.6rem; }
+.factValue { width: 78%; }
+.signature { width: 100%; margin-top: 1rem; }
+.tracePreview { display: flex; align-items: center; justify-content: center; gap: 1.5rem; min-height: 22rem; }
+.traceCan {
+  width: min(14rem, 55%);
+  aspect-ratio: 0.72;
+  border: 1px solid rgb(184 217 229 / 28%);
+  border-radius: 1rem;
+}
+.qrCode {
+  width: clamp(4.5rem, 10vw, 7rem);
+  aspect-ratio: 1;
+  flex: none;
+  border: 0.6rem solid #dce8df;
+  background:
+    repeating-linear-gradient(90deg, #19374b 0 5px, transparent 5px 9px),
+    repeating-linear-gradient(#19374b 0 5px, transparent 5px 9px),
+    #dce8df;
+}
+
+.contact { background: linear-gradient(90deg, rgb(9 28 41 / 34%), rgb(9 28 41 / 18%)), url("/landing-painted-depth.webp") center / cover no-repeat; }
+.contactLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: start;
+  gap: clamp(2rem, 6vw, 6rem);
+  padding-top: 2rem;
+}
+
+.contactLayout .copy { padding-top: 1rem; }
+.contactForm {
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid rgb(148 180 198 / 24%);
+  border-radius: 1rem;
+  background: rgb(44 50 54 / 76%);
+  backdrop-filter: blur(5px);
+}
+
+.fieldRow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.field { min-height: 3.2rem; border: 1px solid rgb(148 180 198 / 18%); border-radius: 0.5rem; }
+.messageField { min-height: 8rem; }
+.contactForm .action { justify-self: start; }
+
+.graphHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.graph { background: #0a1628; }
+.graphHeader .copy { flex: 1; }
+.toggle { width: 2.75rem; height: 2.75rem; border-radius: 50%; }
+.graphSimulator {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 26%);
+  grid-template-rows: 3.25rem minmax(clamp(21rem, 36vw, 32rem), 1fr);
+  overflow: hidden;
+  min-height: 27rem;
+  border: 1px solid #58869c;
+  border-radius: 1.25rem;
+  background: rgb(11 30 45 / 61%);
+  backdrop-filter: blur(14px);
+}
+
+.simulatorToolbar {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-inline: 1rem;
+  border-block-end: 1px solid rgb(192 228 241 / 17%);
+}
+.toolbarLine { width: 8rem; }
+.toolbarAction { width: 7rem; height: 1.8rem; border-radius: 999px; }
+.graphPlot {
+  position: relative;
+  min-width: 0;
+  margin: 1rem;
+  border: 1px solid #6493a9;
+  border-radius: 0.75rem;
+  background:
+    linear-gradient(rgb(62 150 204 / 7%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(62 150 204 / 7%) 1px, transparent 1px),
+    #0d2033;
+  background-size: 2rem 2rem;
+}
+
+.graphNode {
+  position: absolute;
+  width: 1.25rem;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgb(195 226 235 / 35%);
+  border-radius: 50%;
+}
+
+.graphInspector {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-inline-start: 1px solid rgb(192 228 241 / 17%);
+}
+.inspectorHeading { width: min(100%, 10rem); height: 1.2rem; }
+.graphPaper { display: grid; gap: 1rem; margin-top: 3rem; }
+.paperRow { display: grid; gap: 0.7rem; border-top: 1px solid rgb(148 180 198 / 18%); padding-top: 1rem; }
+
+.explorer { max-width: 76rem; margin-inline: auto; }
+.explorerHero {
+  position: relative;
+  display: grid;
+  align-content: center;
+  min-height: clamp(26rem, 38vw, 34rem);
+  padding: 2rem clamp(1rem, 4vw, 3rem);
+  border-bottom: 1px solid #29465b;
+  background:
+    linear-gradient(90deg, #091c29 0%, #091c29ee 26%, #091c299c 53%, transparent 88%),
+    url("/landing-painted-depth.webp") 64% 38% / cover no-repeat;
+}
+
+.explorerHero .copy,
+.lookupForm { max-width: 34rem; }
+.explorerHero .copy { gap: 0.85rem; }
+.lookupForm { margin-top: 2rem; }
+.fieldLabel { width: 8rem; height: 0.65rem; margin-bottom: 0.5rem; }
+.searchBox { display: grid; grid-template-columns: minmax(0, 1fr) 8rem; gap: 0.5rem; }
+.searchInput { height: 3.25rem; border: 1px solid #63808b; border-radius: 4px; background-color: #0d2734; }
+.batchList { display: grid; gap: 1rem; margin-top: 1.5rem; padding: 1.5rem clamp(1rem, 4vw, 3rem); }
+.suggestionChips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.suggestionChip { width: clamp(8rem, 16vw, 12rem); height: 2.75rem; border: 1px solid #607987; border-radius: 4px; }
+
+@keyframes skeleton-shimmer {
+  to { background-position: -220% 0; }
+}
+
+@media (max-width: 48rem) {
+  .landingChapter { grid-template-columns: minmax(0, 1fr); min-height: auto; padding-block: 5rem; }
+  .contactLayout { grid-template-columns: minmax(0, 1fr); }
+  .graphSimulator { grid-template-columns: minmax(0, 1fr); grid-template-rows: 3.25rem minmax(21rem, 1fr) auto; }
+  .graphPlot { grid-row: 2; }
+  .graphInspector { grid-row: 3; border-top: 1px solid rgb(192 228 241 / 17%); border-inline-start: 0; }
+}
+
+@media (max-width: 35rem) {
+  .wrap { width: min(100% - 2rem, 76rem); }
+  .fieldRow { grid-template-columns: minmax(0, 1fr); }
+  .searchBox { grid-template-columns: minmax(0, 1fr) 6rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .metaTag,
+  .traceCan,
+  .qrCode,
+  .field,
+  .action,
+  .toggle,
+  .graphNode,
+  .suggestionChip { animation: none; }
+}

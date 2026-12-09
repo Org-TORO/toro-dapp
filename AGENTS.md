@@ -39,6 +39,7 @@ pnpm run idl:sync   # copy ../toro-contracts/idl/toro.json → src/idl/toro.json
 
 ## Non-negotiable conventions
 
+- **Git publishing:** Push changes only to `origin/dev`. Never push to `main`.
 - **Data source:** `src/data/traceIndex.json` is generated. After re-seeding
   devnet, re-run the indexer.
 - **IDL is a pinned artifact.** If the program's instructions/events/accounts

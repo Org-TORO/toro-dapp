@@ -5,53 +5,25 @@ import { Moon, Sun } from "lucide-react";
 import { useT } from "@/src/lib/i18n";
 import styles from "./LandingOcean.module.css";
 
-const SCENE_TIMEOUT_MS = 5000;
-
 type Scene = ComponentType<{ onReady: (ready: boolean) => void; night: boolean }>;
 type OceanState =
   | { mode: "loading"; Scene?: Scene }
   | { mode: "full"; Scene: Scene }
-  | { mode: "lite" };
-
-type DeviceHints = Navigator & {
-  deviceMemory?: number;
-  connection?: EventTarget & { saveData?: boolean; effectiveType?: string; downlink?: number; rtt?: number };
-};
+  | { mode: "fallback" };
 
 export function useLandingOcean() {
   const [state, setState] = useState<OceanState>({ mode: "loading" });
   const onReady = useCallback((ready: boolean) => {
     setState((current) => {
-      if (!ready) return { mode: "lite" };
+      if (!ready) return { mode: "fallback" };
       if (current.mode !== "loading" || !current.Scene) return current;
       return { mode: "full", Scene: current.Scene };
     });
   }, []);
 
   useEffect(() => {
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const { connection, deviceMemory, hardwareConcurrency } = navigator as DeviceHints;
-    const limited = () => motion.matches || connection?.saveData ||
-      ["slow-2g", "2g", "3g"].includes(connection?.effectiveType ?? "") ||
-      (connection?.downlink != null && connection.downlink <= 1.5) ||
-      (connection?.rtt != null && connection.rtt >= 600) ||
-      (deviceMemory != null && deviceMemory <= 4) ||
-      (hardwareConcurrency > 0 && hardwareConcurrency <= 4);
-
-    if (limited()) {
-      onReady(false);
-      return;
-    }
-
     let active = true;
-    const onPreferenceChange = () => {
-      if (limited()) onReady(false);
-    };
-    motion.addEventListener("change", onPreferenceChange);
-    connection?.addEventListener?.("change", onPreferenceChange);
-
     const startScene = () => {
-      if (limited()) return onReady(false);
       void import("./LandingOceanScene")
         .then(({ default: Scene }) => {
           if (!active) return;
@@ -68,19 +40,8 @@ export function useLandingOcean() {
       active = false;
       if (idle != null) window.cancelIdleCallback(idle);
       window.clearTimeout(timer);
-      motion.removeEventListener("change", onPreferenceChange);
-      connection?.removeEventListener?.("change", onPreferenceChange);
     };
   }, [onReady]);
-
-  const loading = state.mode === "loading";
-  useEffect(() => {
-    if (!loading) return;
-    const timeout = window.setTimeout(() => {
-      setState((current) => current.mode === "loading" ? { mode: "lite" } : current);
-    }, SCENE_TIMEOUT_MS);
-    return () => window.clearTimeout(timeout);
-  }, [loading]);
 
   return { state, onReady };
 }
@@ -91,7 +52,7 @@ export default function LandingOcean({ state, onReady }: {
 }) {
   const { t } = useT();
   const [night, setNight] = useState(false);
-  const Scene = state.mode === "lite" ? undefined : state.Scene;
+  const Scene = state.mode === "fallback" ? undefined : state.Scene;
   return (
     <>
       <button
@@ -108,11 +69,11 @@ export default function LandingOcean({ state, onReady }: {
         {Scene && <Scene onReady={onReady} night={night} />}
         {state.mode !== "full" && (
           <>
-            <div className={styles.liteSurface} />
-            <div className={styles.liteNight} />
-            <div className={styles.liteSky}>
-              <span className={styles.liteSun} />
-              <span className={styles.liteMoon} />
+            <div className={styles.fallbackSurface} />
+            <div className={styles.fallbackNight} />
+            <div className={styles.fallbackSky}>
+              <span className={styles.fallbackSun} />
+              <span className={styles.fallbackMoon} />
             </div>
           </>
         )}

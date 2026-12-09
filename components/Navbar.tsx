@@ -44,15 +44,12 @@ export default function Navbar() {
     };
   }, [menuOpen]);
 
-  // Hide navbar on explorer detail pages (QR-scan phone view)
-  if (pathname.startsWith("/explorer/")) return null;
-
   const links = [
     { href: "/", label: t.nav.home },
     { href: "/explorer", label: t.nav.explorer },
     { href: "/#docs", label: t.nav.docs },
     { href: "/#about", label: t.nav.about },
-    // "Team" (/#team) is hidden with the landing epilogue while the team must stay anonymous.
+    { href: "/#team", label: t.nav.team },
     { href: "/trustgraph", label: t.nav.reviewGraph },
     { href: "/contact", label: t.nav.contact },
   ];

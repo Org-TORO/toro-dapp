@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  ArrowDown, ArrowLeft, ArrowUpRight, Check, CircleCheck, Copy, Shield, TestTube,
+  ArrowDown, ArrowUpRight, Check, CircleCheck, Copy, Shield, TestTube,
 } from "lucide-react";
 import { FIELD_PROGRAM_ID, PROGRAM_ID, solscanAccountUrl, solscanTxUrl as explorerUrl } from "@/src/lib/toro";
 import type { ProductLot, TraceStage } from "@/src/lib/trace";
@@ -61,23 +61,10 @@ export default function TraceDetailClient({ id, product, qrUrl, lookupFailed }: 
     }
   }
 
-  const header = (
-    <header className="border-b border-white/12">
-      <div className={`${styles.wrap} flex min-h-16 items-center justify-between gap-4`}>
-        <Link href="/explorer" className="inline-flex min-h-11 items-center gap-2 text-sm text-slate-300 hover:text-white">
-          <ArrowLeft size={17} aria-hidden="true" />
-          {t.nav.explorer}
-        </Link>
-        <img src="/toro-trace-logo.webp" alt="TORO" className="h-8 w-auto" />
-      </div>
-    </header>
-  );
-
   if (lookupFailed) {
     return (
-      <div className={styles.shell}>
-        {header}
-        <section className={`${styles.wrap} py-10`}>
+      <div className={`${styles.shell} ${styles.detailReveal}`}>
+        <section className={`${styles.wrap} ${styles.detailBody} pb-10 pt-24 sm:pt-28 lg:pt-32`}>
           <h1 className={`font-display ${styles.title}`}>{t.trace.search.lookupUnavailable}</h1>
           <p className="mt-4 text-slate-300">{t.trace.search.lookupRetry}</p>
           <BatchLookup initialCode={id} />
@@ -89,9 +76,8 @@ export default function TraceDetailClient({ id, product, qrUrl, lookupFailed }: 
   if (!product) {
     const uv = td.unverified;
     return (
-      <div className={styles.shell}>
-        {header}
-        <div className={`${styles.wrap} grid gap-8 py-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.72fr)] lg:gap-16 lg:py-20`}>
+      <div className={`${styles.shell} ${styles.detailReveal}`}>
+        <div className={`${styles.wrap} ${styles.detailBody} grid gap-8 pb-10 pt-24 sm:pb-14 sm:pt-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.72fr)] lg:gap-16 lg:pb-20 lg:pt-32`}>
           <section className="min-w-0">
             <h1 className={`font-display ${styles.title}`}>{uv.title}</h1>
             <p className="mt-4 max-w-prose text-base leading-relaxed text-slate-300 wrap-anywhere">{uv.body(id)}</p>
@@ -165,8 +151,7 @@ export default function TraceDetailClient({ id, product, qrUrl, lookupFailed }: 
     : species;
 
   return (
-    <div className={styles.shell}>
-      {header}
+    <div className={`${styles.shell} ${styles.detailReveal}`}>
       <section className={styles.passportCover}>
         <div className={`${styles.wrap} ${styles.passportHero}`}>
           <div className="min-w-0">
@@ -204,7 +189,7 @@ export default function TraceDetailClient({ id, product, qrUrl, lookupFailed }: 
         </div>
       </section>
 
-      <div className={`${styles.wrap} pb-14`}>
+      <div className={`${styles.wrap} ${styles.detailBody} pb-14`}>
         <dl className={styles.passportFacts}>
           {kpi.map((item) => (
             <div key={item.title} className="min-w-0">

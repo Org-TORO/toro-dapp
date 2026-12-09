@@ -1,748 +1,475 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  Activity,
-  AlertTriangle,
-  Loader2,
-  Shield,
-} from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { useT } from "@/src/lib/i18n";
+import ocean from "@/app/ocean-pages.module.css";
+import styles from "./TrustGraphSimulator.module.css";
 
-const NODE_COLORS = {
-  source: "#00bf63",
-  station: "#3e96cc",
-  collusion: "#ffc354",
-};
+const SCAN_STEP_MS = 1000;
 
-interface NetNode {
-  id: string;
-  group: string;
-  val: number;
-  color: string;
+type Scenario = "NORMAL" | "COLLUSION" | "ANOMALY";
+const scenarios: Scenario[] = ["NORMAL", "COLLUSION", "ANOMALY"];
+
+type NodeId = number;
+type Link = { from: NodeId; to: NodeId; flag?: "COLLUSION" | "ANOMALY" };
+
+const sourceNodes = Array.from({ length: 24 }, (_, index) => index + 1);
+const stationNodes = Array.from({ length: 16 }, (_, index) => index + 25);
+
+const links: Link[] = [
+  ...sourceNodes.flatMap((from, index) => {
+    const stationStart = 25 + Math.floor(index / 6) * 4;
+    const offsets = index < 16 ? [0, 1, 3] : [0, 1];
+    return offsets.map((offset) => ({ from, to: stationStart + (index + offset) % 4 }));
+  }),
+  { from: 7, to: 34, flag: "COLLUSION" },
+  { from: 8, to: 34, flag: "COLLUSION" },
+  { from: 13, to: 30, flag: "COLLUSION" },
+  { from: 14, to: 30, flag: "COLLUSION" },
+  { from: 2, to: 40, flag: "ANOMALY" },
+];
+
+function nodeLabel(id: NodeId, sim: ReturnType<typeof useT>["t"]["graph"]["sim"]) {
+  return `${id <= sourceNodes.length ? sim.sourceNode : sim.stationNode} ${String(id).padStart(2, "0")}`;
 }
-interface NetLink {
-  source: string;
-  target: string;
-  color: string;
-}
 
-const createNetwork = () => {
-  const nodes: NetNode[] = [];
-  const links: NetLink[] = [];
+const nodeIds = [...sourceNodes, ...stationNodes];
 
-  for (let i = 1; i <= 40; i += 1) {
-    const isSource = i <= 24;
-    nodes.push({
-      id: `node-${i}`,
-      group: isSource ? "source" : "station",
-      val: isSource ? 3.8 : 5.2,
-      color: isSource ? NODE_COLORS.source : NODE_COLORS.station,
-    });
-  }
-
-  const collusionCluster = ["node-7", "node-8", "node-9", "node-30", "node-31", "node-32"];
-  const scanCollusionCluster = ["node-7", "node-8", "node-9", "node-30", "node-31"];
-  const scanAnomalyNode = "node-27";
-
-  collusionCluster.forEach((id) => {
-    const target = nodes.find((n) => n.id === id);
-    if (target) {
-      target.group = "collusion";
-      target.val = 7.2;
-      target.color = NODE_COLORS.collusion;
-    }
-  });
-
-  for (let i = 0; i < 64; i += 1) {
-    const source = `node-${Math.floor(Math.random() * 24) + 1}`;
-    const target = `node-${Math.floor(Math.random() * 16) + 25}`;
-    links.push({
-      source,
-      target,
-      color: "rgba(62,150,204,0.22)",
-    });
-  }
-
-  for (let i = 0; i < collusionCluster.length; i += 1) {
-    for (let j = i + 1; j < collusionCluster.length; j += 1) {
-      links.push({
-        source: collusionCluster[i],
-        target: collusionCluster[j],
-        color: "rgba(255,195,84,0.6)",
-      });
-    }
-  }
-
-  return {
-    nodes,
-    links,
-    collusionCluster,
-    scanCollusionCluster,
-    scanAnomalyNode,
-    anomalyNodes: ["node-3", "node-6", "node-12", "node-15", "node-22", "node-27", "node-33", "node-36"],
-    anomalyLink: ["node-12", "node-27"],
+function createPositions() {
+  // Start from a repeatable scatter and spread out close neighbors before drawing.
+  let seed = 4307;
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
   };
-};
+  const positions: { x: number; y: number }[] = [];
 
-const GraphCanvas = ({ status, scanStage }: { status: string; scanStage: number }) => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const network = useMemo(() => createNetwork(), []);
-  const positions = useRef<{ id: string; x: number; y: number; z: number; drift: number }[]>([]);
-  const transitionStartRef = useRef(0);
-  const fromStatusRef = useRef(status);
-  const toStatusRef = useRef(status);
-  const scanTransitionStartRef = useRef(0);
-  const fromScanStageRef = useRef(scanStage);
-  const toScanStageRef = useRef(scanStage);
-
-  useEffect(() => {
-    fromStatusRef.current = toStatusRef.current;
-    toStatusRef.current = status;
-    transitionStartRef.current = performance.now();
-  }, [status]);
-
-  useEffect(() => {
-    fromScanStageRef.current = toScanStageRef.current;
-    toScanStageRef.current = scanStage;
-    scanTransitionStartRef.current = performance.now();
-  }, [scanStage]);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const container = containerRef.current;
-    if (!canvas || !container) return undefined;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return undefined;
-
-    let { width, height } = container.getBoundingClientRect();
-    const resize = () => {
-      const bounds = container.getBoundingClientRect();
-      if (bounds.width <= 0 || bounds.height <= 0) return;
-      for (const position of positions.current) {
-        position.x *= bounds.width / Math.max(1, width);
-        position.y *= bounds.height / Math.max(1, height);
+  for (const id of nodeIds) {
+    let point = { x: 0, y: 0 };
+    let bestDistance = -1;
+    for (let attempt = 0; attempt < 18; attempt += 1) {
+      const candidate = { x: .07 + random() * .86, y: .09 + random() * .82 };
+      const distance = positions.reduce((nearest, other) =>
+        Math.min(nearest, Math.hypot((candidate.x - other.x) * 1.25, candidate.y - other.y)),
+      Infinity);
+      if (distance > bestDistance) {
+        bestDistance = distance;
+        point = candidate;
       }
-      ({ width, height } = bounds);
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    }
+    positions.push(point);
+  }
+  return positions;
+}
+
+const positions = createPositions();
+
+function TunaCanMarker() {
+  return (
+    <span className={styles.marker} aria-hidden="true">
+      <span className={styles.canLabel} />
+      <span className={styles.canLid} />
+    </span>
+  );
+}
+
+function NetworkChart({ activeLinks, stage, scanStartedAt, selectedNode, focusScenario, onSelect, paused }: {
+  activeLinks: Link[];
+  stage: number;
+  scanStartedAt: number | null;
+  selectedNode: NodeId | null;
+  focusScenario: Scenario | null;
+  onSelect: (id: NodeId | null) => void;
+  paused: boolean;
+}) {
+  const { t } = useT();
+  const sim = t.graph.sim;
+  const chartRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const phaseRef = useRef(0);
+  const focusedLinks = focusScenario ? activeLinks.filter(({ flag }) => flag === focusScenario) : [];
+  const hasFocusTargets = focusedLinks.length > 0;
+  const focusedNodes = new Set(focusedLinks.flatMap(({ from, to }) => [from, to]));
+
+  useEffect(() => {
+    const chart = chartRef.current;
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!chart || !canvas || !ctx) return;
+
+    const palette = getComputedStyle(chart);
+    const linkInk = {
+      collusion: palette.getPropertyValue("--route-collusion").trim(),
+      anomaly: palette.getPropertyValue("--route-anomaly").trim(),
+      selected: palette.getPropertyValue("--route-selected").trim(),
+      normal: palette.getPropertyValue("--route-ink").trim(),
+    };
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const scanning = scanStartedAt !== null;
+    const isSelected = ({ from, to }: Link) => selectedNode === from || selectedNode === to;
+    const priority = (link: Link) => isSelected(link) ? 2 : link.flag ? 1 : 0;
+    const orderedLinks = [...activeLinks].sort((a, b) => priority(a) - priority(b));
+    const marker = chart.querySelector<HTMLElement>("[data-node] > span");
+    let width = 0;
+    let height = 0;
+    let markerRadius = 0;
+    let visible = false;
+    let frame = 0;
+    let lastFrame = 0;
+    const focusAnimationUntil = !paused && !motion.matches && (hasFocusTargets || selectedNode !== null)
+      ? performance.now() + 700
+      : 0;
+
+    const draw = (time = performance.now()) => {
+      ctx.clearRect(0, 0, width, height);
+      const animateScan = scanning && !paused && !motion.matches;
+      const animateFocus = time < focusAnimationUntil;
+      const scanProgress = animateScan
+        ? Math.max(0, Math.min(1, (time - scanStartedAt) / SCAN_STEP_MS - stage))
+        : 1;
+      const points = positions.map((point) => ({ x: point.x * width, y: point.y * height }));
+
+      for (const [index, link] of orderedLinks.entries()) {
+        const from = points[link.from - 1];
+        const to = points[link.to - 1];
+        const selected = isSelected(link);
+        const focusedLink = hasFocusTargets && link.flag === focusScenario;
+        const ink = link.flag === "COLLUSION" ? linkInk.collusion
+          : link.flag ? linkInk.anomaly : selected ? linkInk.selected : linkInk.normal;
+        const dx = to.x - from.x;
+        const dy = to.y - from.y;
+        const length = Math.hypot(dx, dy);
+        if (length <= 12) continue;
+        const sourceGap = Math.min((markerRadius + 2) / length, .32);
+        const targetGap = Math.min((markerRadius + 2) / length, .36);
+        const tipX = to.x - dx * targetGap;
+        const tipY = to.y - dy * targetGap;
+
+        ctx.strokeStyle = ink;
+        ctx.globalAlpha = focusedLink
+          ? animateFocus ? .84 + Math.sin(time / 180) * .14 : .98
+          : selected ? .98
+            : hasFocusTargets ? .18
+              : link.flag ? .98
+                : selectedNode || (scanning && stage >= 2) ? .23 : scanning ? (stage === 1 ? .45 : .35) : .62;
+        ctx.lineWidth = focusedLink ? 2.5 : selected ? 2 : link.flag ? 1.65 : 1.1;
+        ctx.setLineDash(link.flag ? [4, 4] : []);
+        ctx.beginPath();
+        ctx.moveTo(from.x + dx * sourceGap, from.y + dy * sourceGap);
+        ctx.lineTo(tipX, tipY);
+        ctx.stroke();
+
+        const arrowSize = Math.min(focusedLink || selected || link.flag ? 8 : 5.5, length * (1 - sourceGap - targetGap));
+        const ux = dx / length;
+        const uy = dy / length;
+        ctx.setLineDash([]);
+        if (!scanning && !selected && !link.flag && !selectedNode && !hasFocusTargets && stage === 0) {
+          ctx.globalAlpha = .86;
+          ctx.lineWidth = 1.25;
+        }
+        ctx.beginPath();
+        ctx.moveTo(tipX - arrowSize * (ux + .55 * uy), tipY - arrowSize * (uy - .55 * ux));
+        ctx.lineTo(tipX, tipY);
+        ctx.lineTo(tipX - arrowSize * (ux - .55 * uy), tipY - arrowSize * (uy + .55 * ux));
+        ctx.stroke();
+
+        const showMessage = animateFocus && !scanning && (selected || (hasFocusTargets
+          ? focusedLink
+          : !selectedNode && (link.flag || (stage === 0 && index % 9 === 0))));
+        if (showMessage && !paused && !motion.matches) {
+          const phase = (phaseRef.current * .8 + link.from * .137 + link.to * .043) % 1;
+          const progress = sourceGap + phase * (1 - sourceGap - targetGap);
+          ctx.globalAlpha = Math.sin(phase * Math.PI);
+          ctx.fillStyle = ink;
+          ctx.beginPath();
+          ctx.arc(from.x + dx * progress, from.y + dy * progress, selected ? 2.75 : 2, 0, 2 * Math.PI);
+          ctx.fill();
+        }
+
+        if (!animateScan || (stage === 1 && link.flag) ||
+          (stage === 2 && (!link.flag || (focusScenario && link.flag !== focusScenario))) ||
+          stage === 0) continue;
+
+        // Stagger ordinary handoffs by vessel position so the pulses stay readable.
+        const delay = stage === 1 ? positions[link.from - 1].x * .5 + (link.to % 3) * .04 : 0;
+        const travel = (scanProgress - delay) / (stage === 1 ? .42 : .78);
+        if (travel <= 0 || travel >= 1) continue;
+
+        const span = 1 - sourceGap - targetGap;
+        const head = sourceGap + travel * span;
+        const tail = Math.max(sourceGap, head - 22 / length);
+        ctx.strokeStyle = stage === 2 ? ink : linkInk.selected;
+        ctx.globalAlpha = Math.min(1, travel * 6, (1 - travel) * 7);
+        ctx.lineWidth = stage === 2 ? 3 : 2;
+        ctx.beginPath();
+        ctx.moveTo(from.x + dx * tail, from.y + dy * tail);
+        ctx.lineTo(from.x + dx * head, from.y + dy * head);
+        ctx.stroke();
+      }
+
+      if (animateScan && stage === 0) {
+        const sweep = scanProgress * 1.3 - .15;
+        ctx.strokeStyle = linkInk.selected;
+        ctx.lineWidth = 1.5;
+        for (const [index, point] of points.entries()) {
+          const strength = 1 - Math.abs(sweep - positions[index].x) / .14;
+          if (strength <= 0) continue;
+          ctx.globalAlpha = strength * .9;
+          ctx.beginPath();
+          ctx.arc(point.x, point.y, markerRadius + 3, 0, 2 * Math.PI);
+          ctx.stroke();
+        }
+      }
+    };
+
+    const tick = (time: number) => {
+      if (!scanning && time >= focusAnimationUntil) {
+        lastFrame = 0;
+        draw(time);
+        frame = 0;
+        return;
+      }
+      frame = requestAnimationFrame(tick);
+      if (lastFrame && time - lastFrame < 33) return;
+      phaseRef.current += lastFrame ? Math.min(time - lastFrame, 50) / 2400 : 0;
+      lastFrame = time;
+      draw(time);
+    };
+
+    const syncMotion = () => {
+      cancelAnimationFrame(frame);
+      lastFrame = 0;
+      draw();
+      if (visible && !document.hidden && !paused && !motion.matches &&
+        (scanning || performance.now() < focusAnimationUntil)) {
+        frame = requestAnimationFrame(tick);
+      }
+    };
+
+    const resize = () => {
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      markerRadius = Math.hypot(marker?.offsetWidth ?? 26, marker?.offsetHeight ?? 20) / 2;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      draw();
     };
 
     resize();
     const sizeObserver = new ResizeObserver(resize);
-    sizeObserver.observe(container);
-
-    if (!positions.current.length) {
-      positions.current = network.nodes.map((node, index) => ({
-        id: node.id,
-        x: Math.random() * width,
-        y: Math.random() * height,
-        z: (index % 12) / 12,
-        drift: Math.random() * Math.PI * 2,
-      }));
-    }
-
-    const nodesMap = new Map(network.nodes.map((node) => [node.id, node]));
-    const collusionSet = new Set(network.collusionCluster);
-    const anomalySet = new Set(network.anomalyNodes);
-    const [anomalyA, anomalyB] = network.anomalyLink;
-    const scanCollusionSet = new Set(network.scanCollusionCluster);
-    const scanAnomalyId = network.scanAnomalyNode;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0;
-    let visible = false;
-    let nextDraw = 0;
-    const start = performance.now();
-
-    const draw = (time: number) => {
-      frame = 0;
-      if (!visible || document.hidden) return;
-      frame = requestAnimationFrame(draw);
-      if (time + 1 < nextDraw) return;
-      nextDraw = nextDraw ? Math.max(time, nextDraw + 1000 / 30) : time + 1000 / 30;
-      const t = motion.matches ? 0 : (time - start) / 1000;
-      const scanStage = toScanStageRef.current;
-      ctx.fillStyle = "#0a1628";
-      ctx.fillRect(0, 0, width, height);
-
-      const transitionDuration = 1100;
-      const elapsed = time - transitionStartRef.current;
-      const rawProgress = Math.min(1, elapsed / transitionDuration);
-      const ease = rawProgress * rawProgress * (3 - 2 * rawProgress);
-      const fromStatus = fromStatusRef.current;
-      const toStatus = toStatusRef.current;
-
-      const weights = {
-        NORMAL: fromStatus === toStatus ? (toStatus === "NORMAL" ? 1 : 0) : fromStatus === "NORMAL" ? 1 - ease : toStatus === "NORMAL" ? ease : 0,
-        COLLUSION: fromStatus === toStatus ? (toStatus === "COLLUSION" ? 1 : 0) : fromStatus === "COLLUSION" ? 1 - ease : toStatus === "COLLUSION" ? ease : 0,
-        ANOMALY: fromStatus === toStatus ? (toStatus === "ANOMALY" ? 1 : 0) : fromStatus === "ANOMALY" ? 1 - ease : toStatus === "ANOMALY" ? ease : 0,
-      };
-
-      const glowBoost = toStatus === "COLLUSION" ? 0.3 : 0.12;
-      const zoom = 1 + weights.COLLUSION * 0.04 + weights.ANOMALY * 0.06;
-      const zoomX = width * 0.5;
-      const zoomY = height * 0.5;
-      const cameraShiftX = weights.COLLUSION * 46 + weights.ANOMALY * -42;
-      const cameraShiftY = weights.COLLUSION * -24 + weights.ANOMALY * 28;
-      const scanTransitionDuration = 650;
-      const scanElapsed = time - scanTransitionStartRef.current;
-      const scanRaw = Math.min(1, scanElapsed / scanTransitionDuration);
-      const scanEase = scanRaw * scanRaw * (3 - 2 * scanRaw);
-      const scanFrom = fromScanStageRef.current;
-      const scanTo = toScanStageRef.current;
-      const scanStageWeights = {
-        0: scanFrom === 0 ? 1 - scanEase : scanTo === 0 ? scanEase : 0,
-        1: scanFrom === 1 ? 1 - scanEase : scanTo === 1 ? scanEase : 0,
-        2: scanFrom === 2 ? 1 - scanEase : scanTo === 2 ? scanEase : 0,
-        3: scanFrom === 3 ? 1 - scanEase : scanTo === 3 ? scanEase : 0,
-      };
-
-      const scanNoiseWeight = scanStageWeights[1] || 0;
-      const scanFocusWeight = (scanStageWeights[2] || 0) + (scanStageWeights[3] || 0);
-
-      let scanCx = 0;
-      let scanCy = 0;
-      if (network.scanCollusionCluster?.length) {
-        network.scanCollusionCluster.forEach((id) => {
-          const p = positions.current.find((pp) => pp.id === id);
-          if (!p) return;
-          scanCx += p.x;
-          scanCy += p.y;
-        });
-        scanCx /= network.scanCollusionCluster.length;
-        scanCy /= network.scanCollusionCluster.length;
-      }
-
-      const hexToRgb = (hex: string) => {
-        const normalized = hex.replace("#", "");
-        const bigint = parseInt(normalized, 16);
-        return {
-          r: (bigint >> 16) & 255,
-          g: (bigint >> 8) & 255,
-          b: bigint & 255,
-        };
-      };
-
-      const mixColor = (colors: Record<string, { r: number; g: number; b: number }>) => {
-        const total = Object.values(weights).reduce((acc, val) => acc + val, 0) || 1;
-        const mixed = { r: 0, g: 0, b: 0 };
-        Object.entries(colors).forEach(([key, color]) => {
-          const weight = weights[key as keyof typeof weights] / total;
-          mixed.r += color.r * weight;
-          mixed.g += color.g * weight;
-          mixed.b += color.b * weight;
-        });
-        return `rgb(${Math.round(mixed.r)}, ${Math.round(mixed.g)}, ${Math.round(mixed.b)})`;
-      };
-
-      network.links.forEach((link) => {
-        const source = positions.current.find((p) => p.id === link.source);
-        const target = positions.current.find((p) => p.id === link.target);
-        if (!source || !target) return;
-        const wobble = scanStage > 0 ? 0 : Math.sin(t + source.drift) * 8;
-        const wobbleT = scanStage > 0 ? 0 : Math.cos(t + target.drift) * 8;
-        const sx = zoomX + (source.x + wobble + cameraShiftX - zoomX) * zoom;
-        const sy = zoomY + (source.y + wobbleT * 0.6 + cameraShiftY - zoomY) * zoom;
-        const tx = zoomX + (target.x + wobbleT + cameraShiftX - zoomX) * zoom;
-        const ty = zoomY + (target.y + wobble * 0.6 + cameraShiftY - zoomY) * zoom;
-
-        ctx.beginPath();
-        ctx.moveTo(sx, sy);
-        ctx.lineTo(tx, ty);
-        if (scanStage > 0) {
-          ctx.strokeStyle = "rgba(148,163,184,0.12)";
-          ctx.lineWidth = 0.9;
-        } else {
-          const isCollusionLink = link.color.includes("255,195,84");
-          const isAnomalyLink =
-            (link.source === anomalyA && link.target === anomalyB) ||
-            (link.source === anomalyB && link.target === anomalyA);
-          const normalColor = hexToRgb("#3e96cc");
-          const collusionColor = isCollusionLink ? hexToRgb("#ffc354") : hexToRgb("#475569");
-          const anomalyColor = isAnomalyLink ? hexToRgb("#ef4444") : hexToRgb("#475569");
-          ctx.strokeStyle = mixColor({
-            NORMAL: normalColor,
-            COLLUSION: collusionColor,
-            ANOMALY: anomalyColor,
-          });
-          ctx.lineWidth =
-            weights.COLLUSION && isCollusionLink ? 2.4 : weights.ANOMALY && isAnomalyLink ? 2.6 : 1;
-        }
-        ctx.stroke();
-      });
-
-      if (scanFocusWeight > 0.01 && network.scanCollusionCluster?.length) {
-        const ids = network.scanCollusionCluster;
-        const pull = 0.22 * scanFocusWeight;
-        for (let i = 0; i < ids.length; i += 1) {
-          for (let j = i + 1; j < ids.length; j += 1) {
-            const s = positions.current.find((p) => p.id === ids[i]);
-            const tt = positions.current.find((p) => p.id === ids[j]);
-            if (!s || !tt) continue;
-
-            const sxRaw = s.x + (scanCx - s.x) * pull;
-            const syRaw = s.y + (scanCy - s.y) * pull;
-            const txRaw = tt.x + (scanCx - tt.x) * pull;
-            const tyRaw = tt.y + (scanCy - tt.y) * pull;
-
-            const sx = zoomX + (sxRaw + cameraShiftX - zoomX) * zoom;
-            const sy = zoomY + (syRaw + cameraShiftY - zoomY) * zoom;
-            const tx = zoomX + (txRaw + cameraShiftX - zoomX) * zoom;
-            const ty = zoomY + (tyRaw + cameraShiftY - zoomY) * zoom;
-
-            ctx.beginPath();
-            ctx.moveTo(sx, sy);
-            ctx.lineTo(tx, ty);
-            ctx.strokeStyle = `rgba(255,195,84,${0.2 + 0.65 * scanFocusWeight})`;
-            ctx.lineWidth = 3.1;
-            ctx.shadowBlur = 12;
-            ctx.shadowColor = "rgba(255,195,84,0.9)";
-            ctx.stroke();
-            ctx.shadowBlur = 0;
-          }
-        }
-      }
-
-      positions.current.forEach((position) => {
-        const node = nodesMap.get(position.id);
-        if (!node) return;
-
-        if (scanStage > 0) {
-          const isCollusionFocus = scanCollusionSet.has(node.id);
-          const isAnomalyFocus = node.id === scanAnomalyId;
-          const isFocusNode = isCollusionFocus || isAnomalyFocus;
-
-          const pull = isCollusionFocus ? 0.22 * scanFocusWeight : 0;
-          const px = position.x + (scanCx - position.x) * pull;
-          const py = position.y + (scanCy - position.y) * pull;
-          const x = zoomX + (px + cameraShiftX - zoomX) * zoom;
-          const y = zoomY + (py + cameraShiftY - zoomY) * zoom;
-
-          const baseColor =
-            scanFocusWeight > 0.01
-              ? isAnomalyFocus
-                ? "rgb(239,68,68)"
-                : isCollusionFocus
-                  ? "rgb(255,195,84)"
-                  : "rgb(148,163,184)"
-              : "rgb(148,163,184)";
-
-          const stage1Target = isFocusNode ? 0.7 : 0.2;
-          const stage2Target = isFocusNode ? 1 : 0.15;
-          let nodeAlpha = 1;
-          nodeAlpha = nodeAlpha * (1 - scanNoiseWeight) + stage1Target * scanNoiseWeight;
-          nodeAlpha = nodeAlpha * (1 - scanFocusWeight) + stage2Target * scanFocusWeight;
-
-          const pulse = 1 + Math.sin(t * 2 + position.drift) * 0.1;
-          let drawRadius = node.val * pulse;
-          if (isCollusionFocus) {
-            drawRadius *= 1 + 0.25 * scanFocusWeight;
-            drawRadius *= 1 + Math.sin(t * 9) * 0.08 * scanFocusWeight;
-          }
-          if (isAnomalyFocus) {
-            drawRadius *= 1 + 2.0 * scanFocusWeight;
-          }
-
-          const rgba = baseColor.replace("rgb", "rgba").replace(")", `, ${nodeAlpha})`);
-          const rgba40 = baseColor.replace("rgb", "rgba").replace(")", `, ${0.35 * nodeAlpha})`);
-
-          const gradient = ctx.createRadialGradient(x, y, 1, x, y, drawRadius * 3.6);
-          gradient.addColorStop(0, rgba);
-          gradient.addColorStop(0.45, rgba40);
-          gradient.addColorStop(1, "rgba(10,22,40,0)");
-
-          ctx.fillStyle = gradient;
-          ctx.beginPath();
-          ctx.arc(x, y, drawRadius * 3.6, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.beginPath();
-          ctx.arc(x, y, drawRadius, 0, Math.PI * 2);
-          ctx.fillStyle = rgba;
-          ctx.shadowBlur = 14 + 10 * scanFocusWeight;
-          ctx.shadowColor = baseColor;
-          ctx.fill();
-          ctx.shadowBlur = 0;
-
-          if (isCollusionFocus && scanFocusWeight > 0.01) {
-            ctx.beginPath();
-            ctx.arc(x, y, drawRadius * 2.0, 0, Math.PI * 2);
-            ctx.strokeStyle = `rgba(255,195,84,${0.22 + 0.35 * scanFocusWeight})`;
-            ctx.lineWidth = 2.2;
-            ctx.stroke();
-          }
-
-          if (isAnomalyFocus && scanFocusWeight > 0.01) {
-            const rippleCount = 3;
-            for (let i = 0; i < rippleCount; i += 1) {
-              const phase = ((t * 1.8 + i / rippleCount) % 1);
-              const rr = drawRadius * (1.2 + phase * 4.0);
-              ctx.beginPath();
-              ctx.arc(x, y, rr, 0, Math.PI * 2);
-              ctx.strokeStyle = `rgba(239,68,68,${(1 - phase) * 0.35 * scanFocusWeight})`;
-              ctx.lineWidth = 1.2;
-              ctx.stroke();
-            }
-          }
-
-          return;
-        }
-
-        const pulse = 1 + Math.sin(t * 2 + position.drift) * 0.15;
-        const radius = node.val * pulse;
-        const wobbleX = Math.cos(t + position.drift) * 6;
-        const wobbleY = Math.sin(t + position.drift) * 6;
-        const x = zoomX + (position.x + wobbleX + cameraShiftX - zoomX) * zoom;
-        const y = zoomY + (position.y + wobbleY + cameraShiftY - zoomY) * zoom;
-
-        const normalNodeColor = node.group === "source" ? "#00bf63" : "#3e96cc";
-        const collusionNodeColor = collusionSet.has(node.id) ? "#ffc354" : "#64748b";
-        const anomalyNodeColor = anomalySet.has(node.id) ? "#ef4444" : "#64748b";
-
-        const baseColor = mixColor({
-          NORMAL: hexToRgb(normalNodeColor),
-          COLLUSION: hexToRgb(collusionNodeColor),
-          ANOMALY: hexToRgb(anomalyNodeColor),
-        });
-
-        let drawRadius = radius;
-        if (weights.COLLUSION && collusionSet.has(node.id)) drawRadius = radius * (1 + 0.35 * weights.COLLUSION);
-        if (weights.ANOMALY && anomalySet.has(node.id)) drawRadius = radius * (1 + 0.55 * weights.ANOMALY);
-
-        const depthBlur = 10 + weights.ANOMALY * 8 + weights.COLLUSION * 6;
-        const gradient = ctx.createRadialGradient(x, y, 1, x, y, drawRadius * 3.4);
-        gradient.addColorStop(0, baseColor);
-        gradient.addColorStop(0.4, baseColor.replace("rgb", "rgba").replace(")", ", 0.4)"));
-        gradient.addColorStop(1, "rgba(10,22,40,0)");
-
-        ctx.fillStyle = gradient;
-        ctx.beginPath();
-        ctx.arc(x, y, drawRadius * 3.4, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.arc(x, y, drawRadius, 0, Math.PI * 2);
-        ctx.fillStyle = baseColor;
-        ctx.shadowBlur = depthBlur;
-        ctx.shadowColor = baseColor;
-        ctx.fill();
-        ctx.shadowBlur = 0;
-
-        if (weights.COLLUSION && collusionSet.has(node.id)) {
-          ctx.beginPath();
-          ctx.arc(x, y, drawRadius * (1.8 + glowBoost), 0, Math.PI * 2);
-          ctx.strokeStyle = "rgba(255,195,84,0.45)";
-          ctx.lineWidth = 1.8;
-          ctx.stroke();
-        }
-
-        if (weights.ANOMALY && anomalySet.has(node.id)) {
-          ctx.beginPath();
-          ctx.arc(x, y, drawRadius * (1.8 + glowBoost), 0, Math.PI * 2);
-          ctx.strokeStyle = "rgba(239,68,68,0.55)";
-          ctx.lineWidth = 1.8;
-          ctx.stroke();
-        }
-      });
-
-    };
-
-    const syncVisibility = () => {
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
-      nextDraw = 0;
-      if (visible && !document.hidden) frame = requestAnimationFrame(draw);
-    };
-    const visibilityObserver = new IntersectionObserver(([entry]) => {
+    sizeObserver.observe(chart);
+    const viewObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      syncVisibility();
+      syncMotion();
     });
-    visibilityObserver.observe(container);
-    document.addEventListener("visibilitychange", syncVisibility);
+    viewObserver.observe(chart);
+    motion.addEventListener("change", syncMotion);
+    document.addEventListener("visibilitychange", syncMotion);
 
     return () => {
       cancelAnimationFrame(frame);
       sizeObserver.disconnect();
-      visibilityObserver.disconnect();
-      document.removeEventListener("visibilitychange", syncVisibility);
+      viewObserver.disconnect();
+      motion.removeEventListener("change", syncMotion);
+      document.removeEventListener("visibilitychange", syncMotion);
     };
-  }, [network]);
+  }, [activeLinks, focusScenario, hasFocusTargets, paused, scanStartedAt, selectedNode, stage]);
+
+  const flags = new Map<NodeId, Link["flag"]>();
+  const neighbors = new Set<NodeId>();
+  for (const { from, to, flag } of activeLinks) {
+    if (flag) {
+      flags.set(from, flag);
+      flags.set(to, flag);
+    }
+    if (from === selectedNode) neighbors.add(to);
+    if (to === selectedNode) neighbors.add(from);
+  }
 
   return (
-    <div ref={containerRef} className="relative w-full h-full min-h-[400px]">
-      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full rounded-xl" aria-hidden />
+    <div className={styles.chart} ref={chartRef}>
+      <canvas ref={canvasRef} className={styles.routes} aria-hidden="true" />
+      {nodeIds.map((id, index) => (
+        <button
+          key={id}
+          type="button"
+          data-node={id}
+          data-source={id <= sourceNodes.length}
+          data-flagged={flags.has(id)}
+          data-tone={flags.get(id)}
+          data-connected={neighbors.has(id)}
+          data-focus-match={hasFocusTargets ? focusedNodes.has(id) : undefined}
+          data-focus-muted={hasFocusTargets ? !focusedNodes.has(id) : undefined}
+          data-animation-paused={paused}
+          aria-label={nodeLabel(id, sim)}
+          aria-pressed={selectedNode === id}
+          className={styles.node}
+          style={{ left: `${positions[index].x * 100}%`, top: `${positions[index].y * 100}%` }}
+          onClick={() => onSelect(selectedNode === id ? null : id)}
+        >
+          <TunaCanMarker />
+          <span className={styles.nodeId} aria-hidden="true">{String(id).padStart(2, "0")}</span>
+        </button>
+      ))}
     </div>
   );
-};
+}
 
-export default function TrustGraphSimulator() {
+export default function TrustGraphSimulator({ motionPaused = false }: { motionPaused?: boolean }) {
   const { t } = useT();
   const sim = t.graph.sim;
-  const [status, setStatus] = useState("NORMAL");
+  const [selectedNode, setSelectedNode] = useState<NodeId | null>(null);
+  const [status, setStatus] = useState<Scenario>("NORMAL");
   const [scanStage, setScanStage] = useState(0);
-  const [isScanning, setIsScanning] = useState(false);
-  const [riskScore, setRiskScore] = useState(12);
+  const [scanStartedAt, setScanStartedAt] = useState<number | null>(null);
+  const [focusScenario, setFocusScenario] = useState<Scenario | null>(null);
+  const isScanning = scanStartedAt !== null;
   const scanTimeoutsRef = useRef<NodeJS.Timeout[]>([]);
-  const stageNoteTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const [stageNoteVisible, setStageNoteVisible] = useState(false);
-
-  const handleNormal = useCallback(() => setStatus("NORMAL"), []);
-  const handleCollusion = useCallback(() => setStatus("COLLUSION"), []);
-  const handleAnomaly = useCallback(() => setStatus("ANOMALY"), []);
-
   const handleRunAlgorithm = useCallback(() => {
     if (isScanning) return;
-    setIsScanning(true);
+    setSelectedNode(null);
+    setScanStartedAt(performance.now());
     setScanStage(0);
-    setRiskScore(12);
     scanTimeoutsRef.current.forEach((t) => clearTimeout(t));
     scanTimeoutsRef.current = [];
-    scanTimeoutsRef.current.push(setTimeout(() => setScanStage(1), 1000));
-    scanTimeoutsRef.current.push(setTimeout(() => setScanStage(2), 2000));
-    scanTimeoutsRef.current.push(setTimeout(() => setScanStage(3), 3000));
-  }, [isScanning]);
-
-  useEffect(() => {
-    if (scanStage === 3) setIsScanning(false);
-  }, [scanStage]);
+    scanTimeoutsRef.current.push(setTimeout(() => setScanStage(1), SCAN_STEP_MS));
+    scanTimeoutsRef.current.push(setTimeout(() => setScanStage(2), SCAN_STEP_MS * 2));
+    scanTimeoutsRef.current.push(setTimeout(() => {
+      setScanStage(3);
+      setFocusScenario(status === "NORMAL" ? null : status);
+      setScanStartedAt(null);
+    }, SCAN_STEP_MS * 3));
+  }, [isScanning, status]);
 
   useEffect(() => {
     return () => {
       scanTimeoutsRef.current.forEach((t) => clearTimeout(t));
-      if (stageNoteTimeoutRef.current) clearTimeout(stageNoteTimeoutRef.current);
     };
   }, []);
 
-  useEffect(() => {
-    if (!isScanning || scanStage >= 3) {
-      setStageNoteVisible(false);
-      return;
-    }
-    setStageNoteVisible(false);
-    if (stageNoteTimeoutRef.current) clearTimeout(stageNoteTimeoutRef.current);
-    stageNoteTimeoutRef.current = setTimeout(() => {
-      setStageNoteVisible(true);
-    }, 220);
-    return () => {
-      if (stageNoteTimeoutRef.current) clearTimeout(stageNoteTimeoutRef.current);
-    };
-  }, [isScanning, scanStage]);
-
-  useEffect(() => {
-    if (scanStage !== 3) return;
-    const from = 12;
-    const to = 98;
-    const duration = 900;
-    const start = performance.now();
-    let raf: number;
-
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / duration);
-      const eased = p * p * (3 - 2 * p);
-      setRiskScore(Math.round(from + (to - from) * eased));
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [scanStage]);
-
   const statusConfig = {
-    NORMAL: {
-      label: "NORMAL",
-      title: sim.status.normal.title,
-      description: sim.status.normal.description,
-      risk: "12%",
-      color: "text-emerald-300",
-      badge: "text-emerald-400",
-      button: "bg-[#0f1e36] hover:bg-[#162744]",
-    },
-    COLLUSION: {
-      label: "COLLUSION",
-      title: sim.status.collusion.title,
-      description: sim.status.collusion.description,
-      risk: "78%",
-      color: "text-amber-300",
-      badge: "text-amber-400",
-      button: "bg-[#ff914d]/80 hover:bg-[#ff914d]",
-    },
-    ANOMALY: {
-      label: "ANOMALY",
-      title: sim.status.anomaly.title,
-      description: sim.status.anomaly.description,
-      risk: "97%",
-      color: "text-red-300",
-      badge: "text-red-400",
-      button: "bg-red-500/80 hover:bg-red-500",
-    },
+    NORMAL: { label: sim.btnNormal, ...sim.status.normal, risk: "12%" },
+    COLLUSION: { label: sim.btnCollusion, ...sim.status.collusion, risk: "78%" },
+    ANOMALY: { label: sim.btnAnomaly, ...sim.status.anomaly, risk: "97%" },
   };
-
-  const activeStatus = statusConfig[status as keyof typeof statusConfig];
-
-  const stageNote = useMemo(() => {
-    if (!isScanning || scanStage >= 3) return null;
-    if (scanStage === 0) return sim.noteInit;
-    if (scanStage === 1) return sim.note1;
-    if (scanStage === 2) return sim.note2;
-    return null;
-  }, [isScanning, scanStage, sim]);
+  const activeStatus = statusConfig[status];
+  const analysisComplete = scanStage === 3;
+  const stageNote = [sim.noteInit, sim.note1, sim.note2][scanStage];
+  const score = isScanning ? "12%" : activeStatus.risk;
+  const activeLinks = useMemo(() => links.filter(({ flag }) =>
+    !flag || flag === status || (isScanning && scanStage >= 2)
+  ), [isScanning, status, scanStage]);
+  const connectedIds = new Set(activeLinks.flatMap(({ from, to }) => {
+    if (from === selectedNode) return [to];
+    if (to === selectedNode) return [from];
+    return [];
+  }));
+  const directions = [
+    { label: sim.receivesFrom, ids: activeLinks.filter(({ to }) => to === selectedNode).map(({ from }) => from) },
+    { label: sim.sendsTo, ids: activeLinks.filter(({ from }) => from === selectedNode).map(({ to }) => to) },
+  ];
 
   return (
-    <div className="flex flex-col gap-4">
-      {/* Graph Canvas */}
-      <div className="relative h-[clamp(18rem,56svh,26.25rem)] overflow-hidden rounded-2xl border border-white/10 bg-[#0a1628] sm:h-[420px]">
-        <GraphCanvas status={status} scanStage={scanStage} />
-
-        {isScanning && scanStage < 3 && (
-          <div className="absolute inset-0 bg-black/35 backdrop-blur-[1px] z-[5] pointer-events-none rounded-xl" />
-        )}
-
-        {/* Header overlay */}
-        <div className="absolute left-4 top-4 z-10">
-          <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl px-4 py-3">
-            <h2 className="text-base font-semibold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-[#3e96cc] to-[#00bf63] sm:text-xl">
-              TORO GRAPH 2.0
-            </h2>
-            <p className="text-[10px] uppercase tracking-[0.3em] text-slate-400 font-mono mt-0.5">
-              {sim.subtitle}
-            </p>
-          </div>
+    <section className={styles.simulator} aria-labelledby="simulator-title">
+      <header className={styles.toolbar}>
+        <h2 id="simulator-title">{sim.subtitle}</h2>
+        <div className={styles.scenarios} role="group" aria-label={sim.controlsSubtitle}>
+          {scenarios.map((scenario) => (
+            <button
+              key={scenario}
+              type="button"
+              className={styles.scenario}
+              aria-pressed={status === scenario}
+              disabled={isScanning}
+              onClick={() => {
+                setStatus(scenario);
+                setScanStage(0);
+                setFocusScenario(scenario === "NORMAL" ? null : scenario);
+                setSelectedNode(null);
+              }}
+            >
+              {statusConfig[scenario].label}
+            </button>
+          ))}
         </div>
-
-        {/* Legend overlay */}
-        <div className="absolute bottom-4 left-4 z-10">
-          <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl px-4 py-3">
-            <h3 className="text-xs uppercase tracking-widest text-slate-300 mb-2">{sim.legendTitle}</h3>
-            <div className="space-y-2 text-xs">
-              <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#00bf63] shadow-[0_0_8px_rgba(0,191,99,0.6)]" />
-                <span className="text-slate-200">{sim.legendSource}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#3e96cc] shadow-[0_0_8px_rgba(62,150,204,0.6)]" />
-                <span className="text-slate-200">{sim.legendStation}</span>
-              </div>
-            </div>
-          </div>
-        </div>
+      </header>
+      <div className={styles.plot}>
+        <NetworkChart activeLinks={activeLinks} stage={scanStage} scanStartedAt={scanStartedAt} selectedNode={selectedNode} focusScenario={focusScenario} onSelect={setSelectedNode} paused={motionPaused} />
+        <ul className={styles.legend} aria-label={sim.legendTitle}>
+          <li className={styles.sourceKey}><TunaCanMarker />{sim.sources}</li>
+          <li className={styles.stationKey}><TunaCanMarker />{sim.stations}</li>
+          <li className={styles.directionKey}>{sim.recordedLink}</li>
+          <li>{sim.flaggedLink}</li>
+        </ul>
       </div>
 
-      {/* Control Panel */}
-      <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl px-5 py-4">
-        <div className="flex items-start justify-between gap-4 flex-col sm:flex-row">
-          <div>
-            <h3 className="text-sm uppercase tracking-widest text-slate-300">{sim.controlsTitle}</h3>
-            <p className="text-xs text-slate-500">{sim.controlsSubtitle}</p>
-            <div className="mt-3 flex items-center gap-2 text-xs text-slate-400">
-              <Shield size={14} className={activeStatus.badge} />
-              <span className="uppercase tracking-widest">{sim.statusPrefix}{activeStatus.label}</span>
-            </div>
+      <div className={styles.controls}>
+        <div className={styles.readout} data-tone={status.toLowerCase()}>
+          <div role="status">
+            <h3>{isScanning ? sim.running : activeStatus.title}</h3>
+            <p>{isScanning ? stageNote : activeStatus.description}</p>
           </div>
-          <div className="flex gap-3 flex-col sm:flex-row w-full sm:w-auto">
-            <button
-              onClick={handleNormal}
-              className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition ${
-                status === "NORMAL"
-                  ? "bg-[#00bf63] text-slate-900 shadow-[0_0_16px_rgba(0,191,99,0.4)]"
-                  : "border border-[#00bf63]/50 text-[#00bf63] hover:bg-[#00bf63]/10"
-              }`}
-            >
-              {sim.btnNormal}
-            </button>
-            <button
-              onClick={handleCollusion}
-              className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition ${
-                status === "COLLUSION"
-                  ? "bg-[#ffc354] text-slate-900 shadow-[0_0_16px_rgba(255,195,84,0.4)]"
-                  : "border border-[#ffc354]/50 text-[#ffc354] hover:bg-[#ffc354]/10"
-              }`}
-            >
-              <Activity size={18} /> {sim.btnCollusion}
-            </button>
-            <button
-              onClick={handleAnomaly}
-              className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition ${
-                status === "ANOMALY"
-                  ? "bg-red-500 text-white shadow-[0_0_16px_rgba(239,68,68,0.4)]"
-                  : "border border-red-400/50 text-red-300 hover:bg-red-400/10"
-              }`}
-            >
-              <AlertTriangle size={18} /> {sim.btnAnomaly}
-            </button>
+          <dl className={styles.risk}>
+            <dt>{sim.riskLabel}</dt>
+            <dd>{score}</dd>
+          </dl>
+          <div className={styles.riskTrack} aria-hidden="true">
+            <span style={{ transform: `scaleX(${parseInt(score, 10) / 100})` }} />
           </div>
         </div>
-      </div>
 
-      {/* Status Card */}
-      <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-4">
-        {scanStage < 3 ? (
-          <>
-            <div className={`flex items-center gap-2 text-sm font-semibold ${activeStatus.badge}`}>
-              <Shield size={18} /> {sim.statusPrefix}{activeStatus.label}
-            </div>
-            <h2 className={`mt-3 text-xl font-semibold tracking-widest ${activeStatus.color}`}>
-              {activeStatus.title}
-            </h2>
-            <p
-              className={`mt-2 text-sm text-slate-300 transition-opacity duration-500 ${
-                stageNote ? (stageNoteVisible ? "opacity-100" : "opacity-0") : "opacity-100"
-              }`}
-            >
-              {stageNote ?? activeStatus.description}
-            </p>
-            <div className="mt-4">
-              <span className="text-xs uppercase text-slate-500">{sim.riskLabel}</span>
-              <div className={`text-3xl font-bold ${activeStatus.badge}`}>
-                {isScanning ? "12%" : activeStatus.risk}
-              </div>
-            </div>
-            <button
-              onClick={handleRunAlgorithm}
-              className={`mt-4 w-full rounded-lg py-2.5 text-sm font-semibold text-slate-100 ${activeStatus.button} ${
-                isScanning ? "animate-pulse" : ""
-              }`}
-            >
-              {isScanning ? (
-                <span className="inline-flex items-center justify-center gap-2">
-                  <Loader2 size={16} className="animate-spin" /> {sim.running}
-                </span>
-              ) : (
-                sim.run
-              )}
-            </button>
-          </>
+        {analysisComplete ? (
+          <button
+            type="button"
+            className={`${ocean.textLink} ${styles.reset}`}
+            onClick={() => {
+              setScanStage(0);
+              setStatus("NORMAL");
+              setFocusScenario(null);
+              setSelectedNode(null);
+            }}
+          >
+            {sim.back}
+          </button>
         ) : (
-          <>
-            <div className="flex items-center gap-2 text-sm font-semibold text-red-400">
-              <AlertTriangle size={18} /> {sim.statusPrefix}CRITICAL
-            </div>
-            <h2 className="mt-3 text-xl font-semibold tracking-widest text-red-300" style={{ textShadow: "0 0 20px rgba(239,68,68,0.4)" }}>
-              {sim.criticalTitle}
-            </h2>
-            <div className="mt-4">
-              <span className="text-xs uppercase text-slate-500">{sim.riskLabel}</span>
-              <div className="text-4xl font-bold text-red-400 tabular-nums">{riskScore}%</div>
-              <div className="mt-2 text-xs text-slate-300">
-                {sim.criticalDesc}
-              </div>
-            </div>
-            <div className="flex gap-3 mt-4">
-              <button
-                onClick={() => { setScanStage(0); setStatus("NORMAL"); setRiskScore(12); }}
-                className="flex-1 rounded-lg border border-white/20 bg-transparent py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10 transition"
-              >
-                ↺ {sim.back}
-              </button>
-              <button className="flex-1 rounded-lg border border-red-400/60 bg-transparent py-2.5 text-sm font-semibold text-red-200 hover:bg-red-500/10 transition">
-                {sim.report}
-              </button>
-            </div>
-          </>
+          <button type="button" className={ocean.action} onClick={handleRunAlgorithm} disabled={isScanning}>
+            {isScanning ? sim.running : sim.run}
+            {isScanning
+              ? <Loader2 size={16} className={motionPaused ? undefined : "motion-safe:animate-spin"} aria-hidden="true" />
+              : <ArrowRight size={16} aria-hidden="true" />}
+          </button>
         )}
+
+        {isScanning && <progress className={styles.progress} max={3} value={scanStage} aria-label={sim.running} />}
+
+        <div className={styles.inspector} role="status">
+          {selectedNode ? (
+            <>
+              <h3>{nodeLabel(selectedNode, sim)}</h3>
+              <p>{sim.connections} {connectedIds.size}</p>
+              {directions.filter(({ ids }) => ids.length > 0).map(({ label, ids }) => (
+                <div key={label} className={styles.directionGroup}>
+                  <p>{label}</p>
+                  <ul>
+                    {ids.map((id) => (
+                      <li key={id}>
+                        <button type="button" onClick={() => setSelectedNode(id)}>{nodeLabel(id, sim)}</button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </>
+          ) : (
+            <p>{sim.inspectHint}</p>
+          )}
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

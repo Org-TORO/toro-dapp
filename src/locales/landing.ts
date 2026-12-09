@@ -9,8 +9,8 @@ type VoyagePhase = {
 export const en = {
   landing: {
     controls: {
-      nightMode: "Night mode",
-      dayMode: "Day mode",
+      nightMode: "Dark",
+      dayMode: "Light",
       diveProgress: "Ocean dive progress",
       loadingOcean: "Loading the ocean scene…",
     },

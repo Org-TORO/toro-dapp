@@ -760,10 +760,6 @@ function PartnerStrip() {
 
 /* ═══ EPILOGUE · recognition, crew ═══ */
 
-// Hidden while TORO is in a startup competition that requires the team to stay anonymous
-// (no backers, awards, crew names or social links). Set to true to bring the chapter back.
-const SHOW_EPILOGUE = false;
-
 const team = [
   { name: "Tron", image: "/team-mascot/Blockchain.png", twitter: "https://x.com/Trx_Tra" },
   { name: "Chow", image: "/team-mascot/BA.png", twitter: "https://x.com/ChowThanks" },
@@ -845,7 +841,8 @@ export default function LandingPageClient({ lot, expansionMap }: {
   expansionMap: ReactNode;
 }) {
   const { state, onReady } = useLandingOcean();
-  const animated = state.mode === "full";
+  const animated = !useReducedMotion();
+  const canAnimateCan = animated && state.mode === "full";
   const batch = lot?.batches[0];
   const source = stageOf(batch?.trace, 1);
   const inventory = stageOf(batch?.trace, 2);
@@ -860,11 +857,11 @@ export default function LandingPageClient({ lot, expansionMap }: {
       <TheCatch source={source} lot={lot} />
       <TheFactory inventory={inventory} manufacturing={manufacturing} lot={lot} />
       <TheProof {...{ source, inventory, manufacturing, warehouse, distribution }} />
-      <YourTurn animated={animated} />
+      <YourTurn animated={canAnimateCan} />
       <ProcessOverview />
       <Voyage />
       <Expansion map={expansionMap} />
-      {SHOW_EPILOGUE && <Epilogue />}
+      <Epilogue />
     </LandingScroll>
   );
 }
