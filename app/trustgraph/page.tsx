@@ -83,7 +83,6 @@ export default function TrustGraphPage() {
         <div className={styles.wrap}>
           <header className={styles.graphHeader}>
             <div>
-              <p className={styles.eyebrow}>{t.nav.reviewGraph}</p>
               <h1 id="graph-title" className={`font-display ${styles.title}`}>
                 TrustGraph <span>Protocol 2.0</span>
               </h1>

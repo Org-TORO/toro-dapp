@@ -3,6 +3,7 @@
 import { ExternalLink } from "lucide-react";
 import { RouteLink as Link } from "@/app/RouteTransition";
 import { useT } from "@/src/lib/i18n";
+import { SHOW_LANDING_EPILOGUE } from "@/src/lib/landing";
 import { solscanAccountUrl } from "@/src/lib/toro";
 
 export default function Footer() {
@@ -11,7 +12,7 @@ export default function Footer() {
     <footer className="w-full bg-gradient-to-b from-[#0a1628] via-[#091426] to-[#050e1a] border-t border-white/[0.06]">
       {/* Main footer content */}
       <div className="mx-auto max-w-7xl px-5 py-10 md:px-10 md:py-16">
-        <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-5 md:gap-8">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-8">
           {/* Left: Logo and CTA */}
           <div className="col-span-2 md:col-span-1">
             <div className="flex items-center gap-2 mb-6">
@@ -37,15 +38,14 @@ export default function Footer() {
               <Link href="/#about" className="block text-white/60 hover:text-white text-sm transition-colors no-underline">
                 {t.footer.about}
               </Link>
-              <Link href="/#team" className="block text-white/60 hover:text-white text-sm transition-colors no-underline">
-                {t.footer.team}
-              </Link>
+              {SHOW_LANDING_EPILOGUE && (
+                <Link href="/#team" className="block text-white/60 hover:text-white text-sm transition-colors no-underline">
+                  {t.footer.team}
+                </Link>
+              )}
               <a href={solscanAccountUrl()} target="_blank" rel="noopener noreferrer" className="block text-white/60 hover:text-ocean text-sm transition-colors no-underline flex items-center gap-1.5">
                 {t.footer.contracts}
                 <ExternalLink className="w-3 h-3" />
-              </a>
-              <a href="#" className="block text-white/60 hover:text-white text-sm transition-colors no-underline">
-                {t.footer.investor}
               </a>
             </div>
           </div>
@@ -54,33 +54,14 @@ export default function Footer() {
           <div>
             <h3 className="text-white font-semibold text-sm mb-4 uppercase tracking-wider">{t.footer.social}</h3>
             <div className="space-y-3">
-              <a href="#" className="block text-white/60 hover:text-white text-sm transition-colors no-underline">
-                X / Twitter
+              <a href="https://www.facebook.com/profile.php?id=61594254938241" target="_blank" rel="noopener noreferrer" className="block text-white/60 hover:text-white text-sm transition-colors no-underline">
+                Facebook
               </a>
-              <a href="#" className="block text-white/60 hover:text-white text-sm transition-colors no-underline">
-                Telegram
+              <a href="https://x.com/ToroProtocol" target="_blank" rel="noopener noreferrer" className="block text-white/60 hover:text-white text-sm transition-colors no-underline">
+                X
               </a>
-              <a href="#" className="block text-white/60 hover:text-white text-sm transition-colors no-underline">
-                Discord
-              </a>
-              <a href="#" className="block text-white/60 hover:text-white text-sm transition-colors no-underline">
-                GitHub
-              </a>
-            </div>
-          </div>
-
-          {/* Contact Us */}
-          <div>
-            <h3 className="text-white font-semibold text-sm mb-4 uppercase tracking-wider">{t.footer.contactUs}</h3>
-            <div className="space-y-3">
-              <a href="mailto:hello@toro.io" className="block text-white/60 hover:text-ocean text-sm transition-colors no-underline">
-                {t.footer.email}
-              </a>
-              <a href="#" className="block text-white/60 hover:text-white text-sm transition-colors no-underline">
-                {t.footer.support}
-              </a>
-              <a href="#" className="block text-white/60 hover:text-white text-sm transition-colors no-underline">
-                {t.footer.faqs}
+              <a href="https://www.linkedin.com/company/toro-protocol" target="_blank" rel="noopener noreferrer" className="block text-white/60 hover:text-white text-sm transition-colors no-underline">
+                LinkedIn
               </a>
             </div>
           </div>

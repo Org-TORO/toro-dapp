@@ -9,10 +9,11 @@ import { FIELD_PROGRAM_ID, PROGRAM_ID, solscanAccountUrl, solscanTxUrl as explor
 import type { ProductLot, TraceStage } from "@/src/lib/trace";
 import { useT } from "@/src/lib/i18n";
 import type { Locale } from "@/src/lib/i18n";
+import { localizeTraceValue } from "@/src/locales/trace";
 import BatchLookup from "../BatchLookup";
 import styles from "../explorer.module.css";
 
-function getDetail(traces: TraceStage[], stage: number, key: string): string {
+function readDetail(traces: TraceStage[], stage: number, key: string): string {
   const t = traces.find((x) => x.stage === stage);
   const v = t?.details?.[key];
   return typeof v === "string" || typeof v === "number" ? String(v) : "…";
@@ -50,6 +51,8 @@ export default function TraceDetailClient({ id, product, qrUrl, lookupFailed, ch
 }) {
   const { t, locale } = useT();
   const td = t.trace.detail;
+  const getDetail = (traces: TraceStage[], stage: number, key: string) =>
+    localizeTraceValue(locale, key, readDetail(traces, stage, key));
   const [copied, setCopied] = useState(false);
   const [activeBatchIdx, setActiveBatchIdx] = useState(0);
 
@@ -144,9 +147,9 @@ export default function TraceDetailClient({ id, product, qrUrl, lookupFailed, ch
   ];
 
   const certs = [
-    { key: "HACCP Certified", label: "HACCP", icon: CircleCheck },
-    { key: "FDA Approved", label: "FDA", icon: Shield },
-    { key: "Lab Test Passed", label: "LAB TEST", icon: TestTube },
+    { key: "HACCP Certified", label: td.certLabels[0], icon: CircleCheck },
+    { key: "FDA Approved", label: td.certLabels[1], icon: Shield },
+    { key: "Lab Test Passed", label: td.certLabels[2], icon: TestTube },
   ].filter((c) => (batchTrace[0]?.details?.[c.key] as string)?.includes("✓"));
 
   const species = kpi[2].value;
@@ -273,7 +276,7 @@ export default function TraceDetailClient({ id, product, qrUrl, lookupFailed, ch
                     <div className="min-w-0 pt-1">
                       <h3 className="font-display text-xl leading-tight sm:text-2xl">
                         {stage.title}
-                        {stage.title !== stage.en && <span className="ml-2 font-sans text-xs text-slate-300 sm:text-sm">({stage.en})</span>}
+                        {locale === "en" && stage.title !== stage.en && <span className="ml-2 font-sans text-xs text-slate-300 sm:text-sm">({stage.en})</span>}
                       </h3>
                       <dl className="mt-4 grid grid-cols-1 gap-x-4 gap-y-3 min-[390px]:grid-cols-2 md:grid-cols-3">
                         {stageNumber === 1 && (

@@ -4,6 +4,66 @@ Newest first. One entry per work session: what was done, verified, and what's
 next. **Update this at the end of every session** — it's the cheapest way for
 any agent (or human) to resume without re-reading the codebase.
 
+## 2026-12-10 - Resolve the dev rebase conflicts
+
+- Resolved five conflicts on top of `d399a45`. The resolved source matches the original local commit, and the production build passed. Staging and rebase completion need a terminal with write access to the Git index.
+
+## 2026-12-10 - Verify the pending dev changes
+
+- The production build and whitespace check passed. Publishing is pending because this session cannot write the Git index or resolve `github.com`.
+
+## 2026-12-10 - Enlarge Review Graph icons
+
+- Increased vessel and receiving-station icon dimensions by 5% in the graph and legend. CSS compilation passed.
+
+## 2026-12-10 - Restore content-sized header actions
+
+- Contracts and Start Tracing use their visible labels to determine width and retain their original horizontal padding and 44 px minimum height. Desktop page links still use a 20 px gap.
+- TypeScript and Tailwind checks passed. The browser render did not return measurements.
+
+## 2026-12-10 - Use approved pixel art in Review Graph
+
+- Recreated the yellow tuna can and coral cargo crate from the approved previews as transparent sprites. The graph and legend share the two assets, which total 850 bytes.
+- TypeScript, CSS compilation, and rendered node and legend markup passed in both languages. Chrome was unavailable for a live check.
+
+## 2026-12-10 - Even out desktop header link spacing
+
+- Sized page links to their visible labels so each pair has a 20 px gap in English and Vietnamese. The navigation group stays centered at the same position when switching languages, and the right-side controls retain their fixed widths.
+- TypeScript passed. An isolated Edge render at the 1280 px desktop breakpoint verified all five gaps and the positions of the right-side controls in both languages. The live preview was unreachable.
+
+## 2026-12-10 - Refine Vietnamese copy for seafood traceability
+
+- Rewrote Vietnamese landing, navigation, Explorer, Contact, and TrustGraph copy using consistent seafood and blockchain terminology. Localized known trace values at display time while preserving source records, identifiers, and custom field-app text.
+- TypeScript, whitespace, and runtime checks passed for trace translations, English passthrough, custom values, and dynamic copy. The local preview was unreachable for a browser check.
+
+## 2026-12-10 - Distinguish receiving stations in Review Graph
+
+- Gave receiving stations cyan pixel-art building icons on the graph and in its legend. Vessel markers use the yellow tuna can. TypeScript, CSS compilation, and rendered markup checks passed for both languages. Chrome was unavailable and the local preview was unreachable.
+
+## 2026-12-10 - Keep header buttons in place across languages
+
+- Sized each translated navigation control for its wider label and fixed the language switcher width. TypeScript and Tailwind compilation passed. The local preview was unreachable for a browser check.
+
+## 2026-12-10 - Adjust desktop navigation alignment
+
+- Shifted the desktop page links right by 5% of the header's inner width.
+
+## 2026-12-10 - Simplify the TrustGraph heading
+
+- Removed the Review Graph label above the TrustGraph Protocol 2.0 heading.
+
+## 2026-12-10 - Simplify the footer
+
+- Removed the Contact Us column and the Investor link. The desktop footer now uses three columns.
+
+## 2026-12-10 - Link TORO's social profiles in the footer
+
+- Replaced the footer's social placeholders with TORO's Facebook, X, and LinkedIn profiles. Each opens in a new tab.
+
+## 2026-12-10 - Temporarily hide the landing epilogue
+
+- Hid the epilogue and its Team links in the header and footer. Set `SHOW_LANDING_EPILOGUE` to `true` in `src/lib/landing.ts` to restore them together.
+
 ## 2026-12-10 - Remove the Contact typography editor
 
 - Removed the local editor package, Contact button, and save endpoint. The saved TORO wordmark color and font now live in Contact's stylesheet.

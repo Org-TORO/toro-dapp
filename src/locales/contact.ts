@@ -33,21 +33,21 @@ export const vi: typeof en = {
     kicker: "Liên hệ",
     motion: { play: "Bật hiệu ứng chuyển động", pause: "Tạm dừng hiệu ứng chuyển động" },
     title: "Liên hệ",
-    sample: "Xem lô hàng đã truy xuất",
-    body: "Hãy cho TORO biết bạn cần truy xuất thông tin gì, từ mẻ đánh bắt đến lô hàng xuất khẩu. Chúng tôi làm việc với các đơn vị chế biến, xuất khẩu và bán lẻ thủy sản.",
+    sample: "Xem hồ sơ truy xuất mẫu",
+    body: "Bạn muốn truy xuất thông tin ở khâu nào, từ lúc đánh bắt đến khi xuất khẩu? TORO hợp tác với các đơn vị chế biến, xuất khẩu và bán lẻ thủy sản.",
     form: {
-      title: "Trao đổi về chương trình thí điểm",
+      title: "Liên hệ tham gia thí điểm",
       company: "Công ty (không bắt buộc)",
       submit: "Gửi tin nhắn",
       sending: "Đang gửi...",
     },
     success: {
       title: "Đã gửi tin nhắn",
-      body: "Cảm ơn bạn đã liên hệ. Đội ngũ chúng tôi sẽ xem xét yêu cầu và phản hồi trong vòng 1–2 ngày làm việc.",
+      body: "Cảm ơn bạn đã liên hệ với TORO. Chúng tôi sẽ phản hồi trong vòng 1–2 ngày làm việc.",
     },
     error: {
-      title: "Đã xảy ra lỗi",
-      body: "Vui lòng thử lại, hoặc liên hệ trực tiếp với chúng tôi tại toro.org.work@gmail.com",
+      title: "Chưa gửi được tin nhắn",
+      body: "Bạn có thể thử gửi lại hoặc liên hệ với TORO qua toro.org.work@gmail.com.",
     },
     labels: {
       name: "Họ và tên",

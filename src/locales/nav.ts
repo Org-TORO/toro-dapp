@@ -32,12 +32,12 @@ export const en = {
 export const vi: typeof en = {
   nav: {
     home: "Trang chủ",
-    explorer: "Khám phá",
+    explorer: "Tra cứu",
     docs: "Tài liệu",
     about: "Giới thiệu",
     team: "Đội ngũ",
     reviewGraph: "Đồ thị tin cậy",
-    contracts: "Hợp đồng",
+    contracts: "Hợp đồng thông minh",
     startTracing: "Truy xuất ngay",
     contact: "Liên hệ",
   },
@@ -46,7 +46,7 @@ export const vi: typeof en = {
     aboutToro: "Về TORO",
     about: "Giới thiệu",
     team: "Đội ngũ",
-    contracts: "Hợp đồng",
+    contracts: "Hợp đồng thông minh",
     investor: "Nhà đầu tư",
     social: "Mạng xã hội",
     contactUs: "Liên hệ",
@@ -54,7 +54,7 @@ export const vi: typeof en = {
     support: "Hỗ trợ",
     faqs: "Câu hỏi thường gặp",
     rights: "Bảo lưu mọi quyền.",
-    onChainTraceability: "Truy xuất nguồn gốc trên chuỗi khối",
-    traceTagline: "Nguồn gốc truy xuất, ghi nhận trên blockchain",
+    onChainTraceability: "Truy xuất nguồn gốc bằng blockchain",
+    traceTagline: "Nguồn gốc sản phẩm được ghi lại trên blockchain để bạn kiểm chứng",
   },
 };

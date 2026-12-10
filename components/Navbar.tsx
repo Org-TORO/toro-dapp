@@ -4,8 +4,11 @@ import { RouteLink as Link } from "@/app/RouteTransition";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
-import { useT } from "@/src/lib/i18n";
+import { useT, type Dict } from "@/src/lib/i18n";
+import { SHOW_LANDING_EPILOGUE } from "@/src/lib/landing";
 import { solscanAccountUrl } from "@/src/lib/toro";
+
+type NavLabelKey = keyof Dict["nav"];
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -59,14 +62,14 @@ export default function Navbar() {
     };
   }, [menuOpen]);
 
-  const links = [
-    { href: "/", label: t.nav.home },
-    { href: "/explorer", label: t.nav.explorer },
-    { href: "/#docs", label: t.nav.docs },
-    { href: "/#about", label: t.nav.about },
-    { href: "/#team", label: t.nav.team },
-    { href: "/trustgraph", label: t.nav.reviewGraph },
-    { href: "/contact", label: t.nav.contact },
+  const links: { href: string; label: NavLabelKey }[] = [
+    { href: "/", label: "home" },
+    { href: "/explorer", label: "explorer" },
+    { href: "/#docs", label: "docs" },
+    { href: "/#about", label: "about" },
+    ...(SHOW_LANDING_EPILOGUE ? [{ href: "/#team", label: "team" as const }] : []),
+    { href: "/trustgraph", label: "reviewGraph" },
+    { href: "/contact", label: "contact" },
   ];
   const controlClass = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-white/15 text-white/80 hover:text-white";
 
@@ -101,7 +104,7 @@ export default function Navbar() {
 
         <div
           id="toro-navigation"
-          className={`${menuOpen ? "grid" : "hidden"} absolute inset-x-0 top-full max-h-[calc(100dvh-3.75rem)] overflow-y-auto overscroll-contain border-t border-white/10 bg-[#0a1628] px-3 py-2 text-sm shadow-xl sm:px-6 xl:static xl:flex xl:max-h-none xl:items-center xl:gap-5 xl:overflow-visible xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none`}
+          className={`${menuOpen ? "grid" : "hidden"} absolute inset-x-0 top-full max-h-[calc(100dvh-3.75rem)] overflow-y-auto overscroll-contain border-t border-white/10 bg-[#0a1628] px-3 py-2 text-sm shadow-xl sm:px-6 xl:relative xl:inset-auto xl:left-[5%] xl:flex xl:max-h-none xl:items-center xl:gap-5 xl:overflow-visible xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none`}
         >
           {links.map(({ href, label }) => (
             <Link
@@ -110,9 +113,9 @@ export default function Navbar() {
               prefetch
               aria-current={href === pathname ? "page" : undefined}
               onClick={() => setMenuOpen(false)}
-              className="flex min-h-11 items-center rounded-lg px-3 font-medium text-white/75 hover:bg-white/5 hover:text-white aria-[current=page]:text-gold xl:min-h-0 xl:rounded-none xl:px-0 xl:hover:bg-transparent"
+              className="flex min-h-11 items-center rounded-lg px-3 font-medium text-white/75 hover:bg-white/5 hover:text-white aria-[current=page]:text-gold xl:min-h-0 xl:rounded-none xl:px-0 xl:whitespace-nowrap xl:hover:bg-transparent"
             >
-              {label}
+              {t.nav[label]}
             </Link>
           ))}
           <a
@@ -130,7 +133,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setLocale(locale === "en" ? "vi" : "en")}
-            className={`${controlClass} font-mono-data text-xs tracking-wider`}
+            className={`${controlClass} w-11 shrink-0 font-mono-data text-xs tracking-wider`}
             aria-label={locale === "en" ? "Switch to Vietnamese" : "Chuyển sang tiếng Anh"}
           >
             {locale === "en" ? "VI" : "EN"}
@@ -139,7 +142,7 @@ export default function Navbar() {
             href={solscanAccountUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden min-h-11 items-center rounded-lg border border-white/15 px-4 text-sm font-medium text-white/75 hover:text-white xl:inline-flex"
+            className="hidden min-h-11 items-center justify-center rounded-lg border border-white/15 px-4 text-center text-sm font-medium text-white/75 hover:text-white xl:inline-flex"
           >
             {t.nav.contracts}
           </a>

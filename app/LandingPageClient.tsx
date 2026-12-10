@@ -11,6 +11,8 @@ import { CanIllustration } from "@/components/LandingSkeleton";
 import LandingScroll from "@/components/LandingScroll";
 import StampButton from "@/components/StampButton";
 import { useT } from "@/src/lib/i18n";
+import { localizeTraceValue } from "@/src/locales/trace";
+import { SHOW_LANDING_EPILOGUE } from "@/src/lib/landing";
 import type { ProductLot, TraceStage } from "@/src/lib/trace";
 import { PROGRAM_ID, solscanAccountUrl, solscanTxUrl as explorerUrl } from "@/src/lib/toro";
 import ProcessDiagram from "./ProcessDiagram";
@@ -140,18 +142,19 @@ function Hero({ source, animated }: { source: TraceStage | undefined; animated: 
 
 function TheCatch({ lot, source }: { lot: ProductLot | null; source: TraceStage | undefined }) {
   const batch = lot?.batches[0];
-  const { t } = useT();
+  const { t, locale } = useT();
   const { titleA, titleB, body, sigLabel, manifest, spec } = t.landing.catchChapter;
+  const displayValue = (key: string) => localizeTraceValue(locale, key, String(d(source, key)));
   const weight = d(source, "Catch Weight (kg)");
   const fields = [
-    { label: spec.species, value: d(source, "Fish Species"), featured: true },
+    { label: spec.species, value: displayValue("Fish Species"), featured: true },
     { label: spec.weight, value: weight === "." ? weight : `${weight} kg`, featured: true },
-    { label: spec.method, value: d(source, "Fishing Method") },
+    { label: spec.method, value: displayValue("Fishing Method") },
     { label: spec.date, value: d(source, "Catch Date") },
     { label: spec.region, value: d(source, "Region") },
-    { label: spec.area, value: d(source, "Catch Area") },
-    { label: spec.sourceType, value: d(source, "Source Type") },
-    { label: spec.foodSafety, value: d(source, "HACCP Certified") },
+    { label: spec.area, value: displayValue("Catch Area") },
+    { label: spec.sourceType, value: displayValue("Source Type") },
+    { label: spec.foodSafety, value: displayValue("HACCP Certified") },
   ];
 
   return (
@@ -192,7 +195,7 @@ function TheFactory({ lot, inventory, manufacturing }: {
   inventory: TraceStage | undefined;
   manufacturing: TraceStage | undefined;
 }) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const contentRef = useRef<HTMLDivElement>(null);
   const inView = useInView(contentRef, { amount: 0.5 });
   const { title, location, input, output, record, spec, body, sigLabel, videoCaption } = t.landing.factoryChapter;
@@ -200,7 +203,7 @@ function TheFactory({ lot, inventory, manufacturing }: {
   const wastage = d(manufacturing, "Wastage (kg)");
   const fields = [
     [spec.factory, d(manufacturing, "Factory Name")],
-    [spec.storedAt, d(inventory, "Inventory Location")],
+    [spec.storedAt, localizeTraceValue(locale, "Inventory Location", String(d(inventory, "Inventory Location")))],
     [spec.received, d(inventory, "Inventory Received")],
     [spec.productionDate, d(manufacturing, "Production Date")],
     [spec.packagingDate, d(manufacturing, "Packaging Date")],
@@ -861,7 +864,7 @@ export default function LandingPageClient({ lot, expansionMap }: {
       <ProcessOverview />
       <Voyage />
       <Expansion map={expansionMap} />
-      <Epilogue />
+      {SHOW_LANDING_EPILOGUE && <Epilogue />}
     </LandingScroll>
   );
 }

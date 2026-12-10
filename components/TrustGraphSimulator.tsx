@@ -65,12 +65,9 @@ function createPositions() {
 
 const positions = createPositions();
 
-function TunaCanMarker() {
+function GraphMarker({ kind }: { kind: "vessel" | "station" }) {
   return (
-    <span className={styles.marker} aria-hidden="true">
-      <span className={styles.canLabel} />
-      <span className={styles.canLid} />
-    </span>
+    <span className={styles.marker} data-marker={kind} aria-hidden="true" />
   );
 }
 
@@ -312,7 +309,7 @@ function NetworkChart({ activeLinks, stage, scanStartedAt, selectedNode, focusSc
           style={{ left: `${positions[index].x * 100}%`, top: `${positions[index].y * 100}%` }}
           onClick={() => onSelect(selectedNode === id ? null : id)}
         >
-          <TunaCanMarker />
+          <GraphMarker kind={id <= sourceNodes.length ? "vessel" : "station"} />
           <span className={styles.nodeId} aria-hidden="true">{String(id).padStart(2, "0")}</span>
         </button>
       ))}
@@ -401,8 +398,8 @@ export default function TrustGraphSimulator({ motionPaused = false }: { motionPa
       <div className={styles.plot}>
         <NetworkChart activeLinks={activeLinks} stage={scanStage} scanStartedAt={scanStartedAt} selectedNode={selectedNode} focusScenario={focusScenario} onSelect={setSelectedNode} paused={motionPaused} />
         <ul className={styles.legend} aria-label={sim.legendTitle}>
-          <li className={styles.sourceKey}><TunaCanMarker />{sim.sources}</li>
-          <li className={styles.stationKey}><TunaCanMarker />{sim.stations}</li>
+          <li className={styles.sourceKey}><GraphMarker kind="vessel" />{sim.sources}</li>
+          <li className={styles.stationKey}><GraphMarker kind="station" />{sim.stations}</li>
           <li className={styles.directionKey}>{sim.recordedLink}</li>
           <li>{sim.flaggedLink}</li>
         </ul>

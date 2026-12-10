@@ -33,32 +33,32 @@ export const en = {
 
 export const vi: typeof en = {
   story: {
-    caption: "Mọi khâu từ đại dương đến kệ hàng, được ghi nhận trên chuỗi khối",
+    caption: "Từ biển đến kệ hàng, mỗi công đoạn đều được ghi lại trên blockchain",
     stages: {
-      source: "NGUỒN GỐC",
-      inventory: "TỒN KHO",
-      manufacturing: "SẢN XUẤT",
+      source: "ĐÁNH BẮT",
+      inventory: "TIẾP NHẬN",
+      manufacturing: "CHẾ BIẾN",
       warehouse: "KHO HÀNG",
       distribution: "PHÂN PHỐI",
     },
     nodes: {
-      catchYellowfin: "Đánh bắt cá ngừ vằn",
-      portReceipt: "Ghi nhận tại cảng",
+      catchYellowfin: "Đánh bắt cá ngừ vây vàng",
+      portReceipt: "Tiếp nhận tại cảng",
       processing: "Chế biến",
       storage: "Lưu kho",
       logistics: "Vận chuyển",
       weightGpsTime: "Khối lượng · GPS · Thời gian",
       canningLabeling: "Đóng hộp · Dán nhãn",
-      batchOnchain: "800kg trên chuỗi khối",
-      mergeToLot: "gộp lô nguyên liệu → lô thành phẩm",
+      batchOnchain: "Đã ghi 800 kg lên blockchain",
+      mergeToLot: "Gộp nguyên liệu thành lô thành phẩm",
       tempMonitor: "Giám sát nhiệt độ",
       deliveryTracking: "Theo dõi giao hàng",
     },
     origin: "NGUỒN GỐC",
     consumers: "NGƯỜI TIÊU DÙNG",
     legend: {
-      onchainToday: "Đã trên chuỗi khối",
-      roadmap: "Lộ trình: xác minh ngoài chuỗi",
+      onchainToday: "Đã ghi nhận trên blockchain",
+      roadmap: "Dự kiến kiểm chứng ngoài blockchain",
     },
   },
 };

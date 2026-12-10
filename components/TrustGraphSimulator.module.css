@@ -4,7 +4,7 @@
   --route-collusion: #ffc354;
   --route-anomaly: #ff9c8d;
   --vessel-ink: #ffea32;
-  --station-ink: #ffb51c;
+  --station-ink: #eae5d6;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(15rem, 26%);
   gap: 0;
@@ -54,7 +54,6 @@
 .routes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 .node {
-  --can-label: var(--station-ink);
   position: absolute;
   display: grid;
   width: clamp(2rem, 3.1vw, 2.75rem);
@@ -70,16 +69,18 @@
 .node[data-focus-muted='true'] { opacity: .42; }
 .node[data-focus-match='true'] { z-index: 1; opacity: 1; }
 
-.node[data-source='true'] { --can-label: var(--vessel-ink); color: var(--vessel-ink); }
+.node[data-source='true'] { color: var(--vessel-ink); }
 .node[data-tone='COLLUSION'] { color: var(--route-collusion); }
 .node[data-tone='ANOMALY'] { color: var(--route-anomaly); }
 
 .marker {
-  position: relative;
+  --marker-width: clamp(1.625rem, 2.4vw, 2rem);
   display: block;
-  width: clamp(1.625rem, 2.4vw, 2rem);
+  width: calc(var(--marker-width) * 1.05);
   aspect-ratio: 4 / 3;
   flex: none;
+  background: center / contain no-repeat;
+  image-rendering: pixelated;
   transition: filter 220ms ease, transform 220ms ease;
 }
 
@@ -88,53 +89,8 @@
   transform: scale(1.15);
 }
 
-.marker::before {
-  position: absolute;
-  inset: 20% 0 0;
-  content: '';
-  background: #b8771e;
-  clip-path: polygon(0 0, 100% 0, 100% 76%, 92% 76%, 92% 88%, 79% 88%, 79% 100%, 21% 100%, 21% 88%, 8% 88%, 8% 76%, 0 76%);
-}
-
-.marker::after {
-  position: absolute;
-  inset: 83% 8% 0;
-  content: '';
-  background: #e6b958;
-  clip-path: polygon(0 0, 100% 0, 100% 44%, 86% 44%, 86% 100%, 14% 100%, 14% 44%, 0 44%);
-}
-
-.canLabel {
-  position: absolute;
-  inset: 35% 0 15%;
-  background: var(--can-label, currentColor);
-  box-shadow: inset 2px 0 #a85b12, inset -2px 0 #d88916;
-}
-
-.canLid {
-  position: absolute;
-  inset: 0 0 62%;
-  background: #fff1ad;
-  clip-path: polygon(19% 0, 81% 0, 81% 22%, 93% 22%, 93% 44%, 100% 44%, 100% 78%, 88% 78%, 88% 100%, 12% 100%, 12% 78%, 0 78%, 0 44%, 7% 44%, 7% 22%, 19% 22%);
-  box-shadow: inset 0 -2px #dfae4e;
-}
-
-.canLid::after {
-  position: absolute;
-  inset: 19% 36% auto;
-  height: 42%;
-  content: '';
-  border: 1px solid #80511f;
-  border-inline-start-width: 2px;
-}
-
-.canLabel::after {
-  position: absolute;
-  inset: 8% 20% 14%;
-  content: '';
-  background: #143149;
-  clip-path: polygon(0 50%, 20% 17%, 60% 17%, 70% 33%, 100% 0, 100% 100%, 70% 67%, 60% 83%, 20% 83%);
-}
+.marker[data-marker='vessel'] { background-image: url('/trustgraph/vessel.png'); }
+.marker[data-marker='station'] { background-image: url('/trustgraph/receiving-station.png'); }
 
 .node[data-flagged='true'] .marker { outline: 1px solid currentColor; outline-offset: 2px; }
 .node[data-connected='true'] .marker { outline: 1px solid rgb(195 242 255 / 55%); outline-offset: 2px; }
@@ -171,9 +127,7 @@
 .legend li::before { content: ''; width: .875rem; border-block-start: 1px solid var(--route-ink); }
 .legend li:last-child::before { border-block-start: 1px dashed var(--route-collusion); }
 .legend :is(.sourceKey, .stationKey)::before { content: none; }
-.legend .sourceKey .marker { color: var(--vessel-ink); }
-.legend .stationKey .marker { color: var(--station-ink); }
-.legend .marker { width: 1.25rem; }
+.legend .marker { --marker-width: 1.25rem; }
 .legend .directionKey { position: relative; }
 .legend .directionKey::after {
   position: absolute;
