@@ -1,5 +1,31 @@
 @import "tailwindcss";
 
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-reveal], [data-reveal-group] > :not([data-reveal-group])) {
+    animation: content-reveal 150ms ease-out backwards;
+    animation-delay: calc(var(--reveal-offset, 0ms) + var(--reveal-step, 0ms));
+  }
+
+  [data-reveal-group] > :first-child { --reveal-step: 0ms; }
+  [data-reveal-group] > :nth-child(2) { --reveal-step: 36ms; }
+  [data-reveal-group] > :nth-child(3) { --reveal-step: 72ms; }
+  [data-reveal-group] > :nth-child(4) { --reveal-step: 108ms; }
+  [data-reveal-group] > :nth-child(5) { --reveal-step: 144ms; }
+  [data-reveal-group] > :nth-child(n + 6) { --reveal-step: 180ms; }
+
+  [inert] :is([data-reveal], [data-reveal-group] > :not([data-reveal-group])) {
+    animation-play-state: paused;
+  }
+
+  :is([data-reveal], [data-reveal-group] > :not([data-reveal-group])):focus-within {
+    animation-name: none;
+  }
+}
+
+@keyframes content-reveal {
+  from { opacity: 0; }
+}
+
 @theme {
   --color-ocean: #3e96cc;
   --color-deep: #0a1628;
@@ -34,7 +60,7 @@ html:has(.landing-scroll)::-webkit-scrollbar {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:has(.landing-scroll) {
+  html {
     scroll-behavior: smooth;
   }
 }

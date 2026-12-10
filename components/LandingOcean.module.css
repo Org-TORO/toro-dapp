@@ -3,7 +3,8 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(#ddf6f1 0 32svh, #d0efe8 40svh, #238c98 42svh, var(--color-deep) 175svh);
+  background: linear-gradient(#ddf6f1 0 calc(var(--hero-waterline) - 9svh),
+    #d0efe8 var(--hero-waterline), #238c98 calc(var(--hero-waterline) + 1svh), var(--color-deep) 175svh);
 }
 
 .sceneCanvas {
@@ -13,10 +14,13 @@
   width: 100%;
   height: 100svh;
   visibility: hidden;
+  opacity: 0;
+  transition: opacity 240ms ease-out;
 }
 
 .backdrop[data-ocean-mode="full"] .sceneCanvas {
   visibility: visible;
+  opacity: 1;
 }
 
 .whaleSplash {
@@ -31,7 +35,7 @@
 .fallbackSurface {
   position: absolute;
   inset: 0 0 auto;
-  height: 41svh;
+  height: var(--hero-waterline);
   background:
     linear-gradient(90deg, #e0f8efad, #e0f8ef36 44%, transparent 70%),
     url("/landing-painted-sky.webp") center / cover no-repeat #ddf6f1;
@@ -107,20 +111,21 @@
   position: absolute;
   inset: 0 0 auto;
   height: 175svh;
-  background: linear-gradient(#0b183c 0, #29476b 40svh, #102f4f 42svh, var(--color-deep));
+  background: linear-gradient(#0b183c 0, #29476b var(--hero-waterline),
+    #102f4f calc(var(--hero-waterline) + 1svh), var(--color-deep));
   opacity: 0;
 }
 
 .fallbackSky {
   position: absolute;
   inset: 0 0 auto;
-  height: 41svh;
+  height: var(--hero-waterline);
   overflow: hidden;
 }
 
 .fallbackSky span {
   position: absolute;
-  top: 20%;
+  top: max(var(--hero-top), 21svh);
   right: 20%;
   width: clamp(1.75rem, 5svh, 3rem);
   aspect-ratio: 1;
@@ -164,6 +169,12 @@
 
   .fallbackSky span {
     transition: transform 3.2s ease-in-out, opacity 2.6s ease-in-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sceneCanvas {
+    transition: none;
   }
 }
 

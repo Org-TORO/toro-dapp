@@ -4,10 +4,154 @@ Newest first. One entry per work session: what was done, verified, and what's
 next. **Update this at the end of every session** — it's the cheapest way for
 any agent (or human) to resume without re-reading the codebase.
 
+## 2026-12-10 - Remove the Contact typography editor
+
+- Removed the local editor package, Contact button, and save endpoint. The saved TORO wordmark color and font now live in Contact's stylesheet.
+- TypeScript and an isolated production build passed. Verified the editor is absent from Contact's HTML and client JavaScript and the save endpoint is absent from the route manifest.
+
+## 2026-12-10 - Share smooth scrolling across TORO pages
+
+- Reused Home's desktop wheel easing across the dapp. Home keeps its chapter stops, while the other pages scroll continuously. Touch, reduced motion, and nested scroll areas use native scrolling.
+- TypeScript, whitespace, and simulated wheel checks passed for Home, Explorer, passports, Review Graph, and Contact. Browser verification was blocked by unavailable Chrome and an unreachable local Edge preview.
+
+## 2026-12-10 - Stagger content as skeletons resolve
+
+- Added a short staggered fade for Contact fields, Explorer batch chips and passport details, and Review Graph panels. The landing can fades in when its 3D render is ready.
+- The reveal uses opacity alone, starts when content is ready, and is skipped with reduced motion. Explorer keeps cached chips visible during refresh.
+- The production build passed. Edge verified the Contact CSS stagger and reduced-motion behavior in isolation. The full browser navigation check timed out.
+
+## 2026-12-10 - Open Explorer details with a passport skeleton
+
+- Show the responsive passport skeleton with the requested code as soon as an in-app detail link or search is submitted. Use the same skeleton for the route fallback, and suppress the global progress bar while the passport skeleton is visible.
+- A production build and a 390 px Chromium check passed. With the TORO-01 response held, the skeleton appeared before the response, had no horizontal overflow, and respected reduced motion. Releasing the response opened the Yellowfin passport.
+
+## 2026-12-10 - Speed up page navigation
+
+- Kept Home, Explorer, Contact, and Review Graph static and generated indexed passports at build time. Live passports render on demand and revalidate after one minute. The page and API share cached devnet lookups, and missing batches can be retried immediately.
+- Prefetched Contact and Review Graph while the mobile menu is closed, and prefetched live passports on hover or keyboard focus. Recent route state stays available, and Explorer reuses its batch list for 20 seconds before refreshing it in place.
+- Added a Contact skeleton that appears as soon as navigation starts and uses the same layout and painted background as the form. Verified the skeleton in Edge with the Contact JavaScript held, mobile prefetching, Explorer data reuse, Contact draft retention, and return to Home. The production build and mocked-RPC checks passed.
+
+## 2026-12-10 - Smooth landing scrollbar clicks
+
+- The landing scrollbar now follows the site's smooth-scroll setting and respects reduced motion. TypeScript and whitespace checks passed. Browser verification was blocked because Chrome was unavailable and the local preview was unreachable.
+
+## 2026-12-10 - Give the landing sky more room
+
+- Lowered the opening horizon from about 41% to 52% of the viewport in the WebGL scene and fallback. Added space below the header for the headline and used the header height to keep the sun and moon visible on short screens.
+- TypeScript source, whitespace, and projection checks passed. The local browser preview was unreachable.
+
+## 2026-12-10 - Match header control heights
+
+- Aligned the desktop Contracts link with the language switcher using the same 44 px minimum height. TypeScript and compiled CSS checks passed. The local browser preview was unreachable.
+
+## 2026-12-09 - Diagnose Lantern's Windows pnpm launcher
+
+- Confirmed Lantern's editor archive exists. The pnpm 12.4.2 Windows shim points to an uninstalled shell placeholder. The bundled Node launcher resolves the cached Windows executable and reports the project's pinned version.
+
+## 2026-12-09 - Clarify cross-project typography editor installation
+
+- Documented how to pack the editor into the consuming project, install a downloaded archive by absolute path, and target an app in a pnpm workspace. Verified npm can install and import the archive from a separate project.
+
+## 2026-12-09 - Package the typography editor for other projects
+
+- Extracted the browser editor and stylesheet save handler into `tools/local-typography-editor`, with setup examples for Vite and the Next.js App Router. Contact now uses the shared package. Its existing wordmark overrides were migrated to `app/contact/typography-overrides.css`.
+- Installed the npm archive in a clean project and verified imports, CSS writes, concurrent edits, clearing saved values, Vite middleware, and local request guards. TORO TypeScript and whitespace checks passed.
+
+## 2026-12-09 - Preview Contact typography locally
+
+- On the local development server, open Contact and choose **Edit typography**. Click a text element to preview font size, color, and family. **Reset preview** restores the saved style, and **Apply** saves the edited values in `app/contact/typography.json`.
+- TypeScript and source-write checks passed, including validation, merging, clearing overrides, and production and origin guards. The browser could not connect to the local preview.
+
+## 2026-12-09 - Give the Contact heading a gold accent
+
+- Blended the Contact page's paper beige with the site's gold for the TORO wordmark in both languages.
+
+## 2026-12-09 - Match Contact waves to the landing page
+
+- Reused the landing page's painted sky and shallows for Contact, and replaced the thin wave lines with layered teal swells and cream foam inspired by the reference. Placed the contact copy against the sky and the pilot form beside it on desktop.
+- The production build and pre-rendered Contact content passed. Canvas checks covered desktop and mobile frame sizes, pause, offscreen rendering, and reduced motion. The local browser preview timed out.
+
+## 2026-12-09 - Animate the Contact page ocean
+
+- Put the contact copy and pilot form in front of a full-width animated ocean and keep the email and trace links in the foreground. The form stacks below the copy on phones.
+- Added pause and resume for the waves. The canvas stays still with reduced motion and pauses while out of view.
+- Verified desktop wave playback, pause and resume, mobile layout width, and reduced motion in Edge. TypeScript and whitespace checks passed.
+
+## 2026-12-09 - Redesign Contact as a field form
+
+- Set the pilot form on a warm, ruled surface against the site's navy. Use the existing TORO-01 can render as a direct link to its trace record.
+- Kept the inquiry flow and localized the new copy in English and Vietnamese. TypeScript and whitespace checks passed.
+
+## 2026-12-09 - Give Contact a full-width harbor scene
+
+- Blend the existing fishing-boat artwork into the page, give the pilot headline more room, and style the inquiry form with a translucent navy surface, ruled fields, and a full-width send button.
+- Localized the form heading. The harbor motion uses CSS and honors reduced-motion preferences. Reviewed the Contact route in Edge at 1440px and 390px, and TypeScript passed.
+
+## 2026-12-09 - Reuse recent pages and refresh live Explorer data
+
+- Prefetch navbar destinations, retain up to three recent routes, and reuse route payloads for five minutes.
+- Keep the recent batch list visible during refresh. Load unindexed passports through the batch API, cache committed records, and retry unavailable lookups in place.
+- Exclude archived builds under `dist` from TypeScript. The standard production build and route checks passed for Contact, Explorer, indexed and unindexed passports, and the batch API's invalid-code response.
+- Edge showed the Explorer loading message. The Contact draft cleared on the first development-server return, and the server disconnected on retry. State retention still needs a production-browser check.
+
+## 2026-12-09 - Refine the contact page
+
+- Pair the pilot inquiry form with a Fraunces headline, a high-contrast email link, and TORO's painted fishing boat. Stack the form above the artwork on phones.
+- Keep the submission flow and both locales. Focus the confirmation heading after a successful send and honor reduced motion for the artwork and controls.
+- Reviewed desktop and mobile layouts in Edge. A mocked submission check passed for pending, error, retry, and confirmation. TypeScript passed with the stale `dist` copies excluded.
+
+## 2026-12-09 - Keep the current page visible during navigation
+
+- Start navigation immediately and let Next.js prepare the destination while the current page remains visible. Restore default navbar prefetching and replace route skeletons and full-screen fades with a two-pixel gold indicator for waits past 140 ms. The indicator stays still with reduced motion.
+- Show landing content while the ocean scene initializes and remove the separate passport entrance fade. Keep loading placeholders for data and tools within their sections.
+- Production compilation, static generation, scoped TypeScript, and whitespace checks passed. The local browser preview timed out.
+
+## 2026-12-09 - Show a plain white landing loader
+
+- Replace the landing route's illustrated skeleton with a viewport-height white screen and retain the screen-reader loading message. Edge reported a white background and confirmed that the loading screen clears when the landing content renders.
+
+## 2026-12-09 - Use a simple fade between pages
+
+- Replace the native crossfade with a stationary navy fade that starts on click. The router swaps pages beneath the fade, then reveals the destination or its loading view. Keep the navbar interactive and honor reduced motion.
+- Verified in Edge that the fade starts on Home before Contact opens, covers the swap into Explorer, and clears after navigation. Scoped TypeScript and whitespace checks passed.
+
+## 2026-12-09 - Crossfade route backgrounds
+
+- Blend the outgoing and incoming scenes over 480 ms for same-tab internal links and Explorer searches. Preserve the loading skeletons for slow navigation, use a lighter fallback fade for unsupported browsers and browser history, and respect reduced motion.
+- Verified the crossfade timing and navigation across Landing, Explorer, Contact, and Review Graph in Edge. A click during the browser's snapshot capture required a retry. TypeScript passed with the stale `dist/publish-build-c27c9dfc` copy excluded, and `git diff --check` passed.
+
+## 2026-12-09 - Match loading skeletons to page backgrounds
+
+- Keep route-specific skeleton content and align each loading view with its page: the landing ocean, Contact harbor, underwater TrustGraph hero, and full-width Explorer search. Retain the passport-shaped trace-detail skeleton and match the Explorer placeholders to its six batch chips.
+- `git diff --check` passed. The full TypeScript check remains blocked by pre-existing errors under ignored `dist/publish-build-c27c9dfc`.
+
+## 2026-12-09 - Keep Explorer batches visible across navigation
+
+- Cache successfully loaded live batches in the client module and reuse them immediately when returning to Explorer, while refreshing in the background. Share in-flight requests so leaving during the initial load does not discard the result.
+- Browser verification confirmed the batch list is present immediately after navigating Explorer → landing → Explorer. `git diff --check` passed; the full TypeScript check remains blocked by pre-existing errors under ignored `dist/publish-build-c27c9dfc`.
+
+## 2026-12-09 - Enable smooth scrolling across pages
+
+- Apply the landing page's native smooth scrolling globally, while retaining the reduced-motion override that disables it for users who request less motion.
+
 ## 2026-12-09 - Keep the full ocean scene on low-end devices
 
 - Removed device/network heuristics and the timeout that forced phones into the static fallback. The full scene now attempts to load on all devices; slow rendering lowers its pixel budget without switching scenes, and page motion no longer waits for WebGL. Reduced-motion preferences and actual renderer failures still have their existing handling.
 - Browser verification with 2 GB memory and 2 CPU cores reached full scene mode with page motion enabled. Scoped TypeScript checks passed.
+
+## 2026-12-09 - Hide the painted poster while the 3D ocean loads
+
+- Start loading the 3D scene immediately and keep the painted boat/sky poster for actual renderer failures only. The canvas fades in after its first successful frame and respects reduced-motion settings.
+- Browser verification with delayed texture requests confirmed the poster stays hidden during loading and the full scene appears when ready. The scoped landing-ocean TypeScript check passed; the full check still reports stale errors under ignored `dist/publish-build-c27c9dfc`.
+
+## 2026-12-09 - Blur pages while content becomes ready
+
+- Added a loading blur over the landing page until the ocean scene is ready, then fades it away. Shared page transitions now enter from a soft blur, and route loading veils remain until busy content resolves; effects respect reduced-motion settings.
+
+## 2026-12-09 - Stabilize Explorer loading layout
+
+- Reserve the live-batch chip layout while Explorer data loads so the page does not grow when results arrive. The shared blur veil now follows the loading state and fades away when the data resolves.
+- Browser verification confirmed the Explorer remains at a stable size while results are delayed, then reveals the loaded content without a layout jump.
 
 ## 2026-12-09 - Add page-specific navigation skeletons
 

@@ -3,6 +3,7 @@
 // the catch fields, the data hash and both co-signers. Layout mirrors the program's `Batch` account
 // (same order as toro_internal/toro_chain/internal/program/program.go DecodeBatch).
 import { createHash } from "node:crypto";
+import { unstable_cache } from "next/cache";
 import { decodeBase58, encodeBase58 } from "./base58";
 import { FIELD_PROGRAM_ID, SOLANA_RPC_URL } from "./toro";
 import type { ProductLot } from "./trace";
@@ -85,6 +86,8 @@ export const batchAccountFor = (batchCode: string) =>
 async function rpc<T>(method: string, params: unknown[]): Promise<T> {
   const response = await fetch(SOLANA_RPC_URL, {
     method: "POST",
+    cache: "no-store",
+    signal: AbortSignal.timeout(5000),
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
   });
@@ -205,6 +208,29 @@ export async function fetchFieldBatchLot(code: string): Promise<ProductLot | nul
     (await fetchFieldBatch(wanted)) ??
     (wanted !== wanted.toUpperCase() ? await fetchFieldBatch(wanted.toUpperCase()) : null);
   return batch ? fieldBatchToLot(batch) : null;
+}
+
+export const listCachedFieldBatches = unstable_cache(listFieldBatches, ["recent-field-batches"], {
+  revalidate: 20,
+});
+
+const batchMissing = new Error("Field batch not found");
+const loadCachedFieldBatchLot = unstable_cache(async (code: string) => {
+  const lot = await fetchFieldBatchLot(code);
+  // Cache committed records. A missing batch can appear as soon as it is signed.
+  if (!lot) throw batchMissing;
+  return lot;
+}, ["field-batch-passport"], { revalidate: 60 });
+
+export async function fetchCachedFieldBatchLot(code: string): Promise<ProductLot | null> {
+  const wanted = code.trim();
+  if (!CODE.test(wanted)) return null;
+  try {
+    return await loadCachedFieldBatchLot(wanted);
+  } catch (error) {
+    if (error === batchMissing) return null;
+    throw error;
+  }
 }
 
 // d/m/yyyy, the format the demo lots use ("15/5/2024").

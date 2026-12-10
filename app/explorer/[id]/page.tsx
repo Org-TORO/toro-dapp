@@ -1,16 +1,17 @@
-import { connection } from "next/server";
-import { fetchFieldBatchLot } from "@/src/lib/field-batch";
 import TraceDetailClient from "./TraceDetailClient";
+import FieldBatchPassport from "./FieldBatchPassport";
 import traceIndex from "@/src/data/traceIndex.json";
+import { fetchCachedFieldBatchLot } from "@/src/lib/field-batch";
 import { fetchProductLot } from "@/src/lib/trace";
-import QRCode from "qrcode";
+import { passportQr } from "../passport-qr";
 
 export function generateStaticParams() {
   return Object.keys(traceIndex.lots).map((id) => ({ id }));
 }
 
-// Codes outside the static index are looked up on devnet at request time.
+// Build indexed lots ahead of time and render other passports on demand.
 export const dynamicParams = true;
+export const revalidate = 60;
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -21,20 +22,22 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function TraceDetailPage({ params }: Props) {
   const { id } = await params;
-  let product = await fetchProductLot(id);
-  let lookupFailed = false;
+  const product = await fetchProductLot(id);
   if (!product) {
-    await connection();
+    let result: "missing" | "failed" = "missing";
     try {
-      product = await fetchFieldBatchLot(id);
+      const batch = await fetchCachedFieldBatchLot(id);
+      if (batch) {
+        const qrUrl = await passportQr(batch.lotCode);
+        return <TraceDetailClient key={id} id={id} product={batch} qrUrl={qrUrl} />;
+      }
     } catch (error) {
       console.error("field batch lookup failed", error);
-      lookupFailed = true;
+      result = "failed";
     }
+    return <FieldBatchPassport key={id} id={id} initialResult={result} checkedAt={Date.now()} />;
   }
-  const qrUrl = product ? await QRCode.toDataURL(
-    `https://toro-dapp.vercel.app/explorer/${encodeURIComponent(product.lotCode)}`,
-    { width: 164, margin: 4, color: { dark: "#0f2a5f", light: "#ffffff" } },
-  ) : "";
-  return <TraceDetailClient key={id} id={id} product={product} qrUrl={qrUrl} lookupFailed={lookupFailed} />;
+
+  const qrUrl = await passportQr(product.lotCode);
+  return <TraceDetailClient key={id} id={id} product={product} qrUrl={qrUrl} />;
 }

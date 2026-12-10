@@ -147,6 +147,28 @@
   gap: 0.5rem;
 }
 
+.suggestionSkeletons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.suggestionSkeletons li {
+  width: min(10.125rem, 100%);
+  flex: none;
+}
+
+.suggestionSkeleton {
+  display: block;
+  width: 100%;
+  height: 2.75rem;
+  border: 1px solid #607987;
+  border-radius: 4px;
+  background: linear-gradient(100deg, #19374b 20%, #2a4b5e 45%, #19374b 70%);
+  background-size: 220% 100%;
+  animation: detail-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
 .suggestions li {
   min-width: 0;
   max-width: 100%;
@@ -176,104 +198,6 @@
     linear-gradient(90deg, #091c29 0%, #091c29ba 53%, #091c29e8 100%),
     #0a2635 url("/landing-painted-depth.webp") center 53% / cover no-repeat;
   border-bottom: 1px solid var(--rule);
-}
-
-.detailReveal > .passportCover {
-  animation: detail-enter 520ms cubic-bezier(.2, .7, .2, 1) both;
-}
-
-.detailReveal > .detailBody {
-  animation: detail-enter 520ms cubic-bezier(.2, .7, .2, 1) 120ms both;
-}
-
-.detailSkeletonHero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(8rem, 0.65fr) minmax(13.5rem, 0.8fr);
-  align-items: center;
-  gap: clamp(1.25rem, 3vw, 3rem);
-  min-height: 10rem;
-}
-
-.detailSkeletonText {
-  display: grid;
-  align-content: start;
-  gap: 0.8rem;
-}
-
-.detailSkeletonBar,
-.detailSkeletonArt,
-.detailSkeletonQr,
-.detailSkeletonPoint {
-  display: block;
-  border-radius: 3px;
-  background: linear-gradient(100deg, #19374b 20%, #2a4b5e 45%, #19374b 70%);
-  background-size: 220% 100%;
-  animation: detail-skeleton-shimmer 1.4s ease-in-out infinite;
-}
-
-.detailSkeletonBar { height: 0.8rem; }
-.detailSkeletonTitle { width: min(74%, 25rem); height: clamp(2.5rem, 5vw, 4.5rem); }
-.detailSkeletonHeading { width: min(45%, 20rem); height: 1.5rem; }
-.detailSkeletonWide { width: 90%; }
-.detailSkeletonMedium { width: 65%; }
-.detailSkeletonShort { width: 42%; }
-.detailSkeletonArt { width: 100%; height: 8rem; border-radius: 0.75rem; }
-.detailSkeletonCode { min-height: 6rem; }
-.detailSkeletonQr { width: 6rem; aspect-ratio: 1; flex: none; }
-
-.detailSkeletonFacts > div { gap: 0.65rem; }
-.detailSkeletonFacts .detailSkeletonBar {
-  background-image: linear-gradient(100deg, rgb(24 62 76 / 10%) 20%, rgb(24 62 76 / 20%) 45%, rgb(24 62 76 / 10%) 70%);
-}
-
-.detailSkeletonRoute {
-  margin-top: clamp(1.75rem, 4vw, 3rem);
-  border-top: 1px solid var(--rule);
-  padding-top: 1.5rem;
-}
-
-.detailSkeletonStops {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 1rem;
-  margin-top: 1.25rem;
-}
-
-.detailSkeletonStop {
-  display: grid;
-  justify-items: start;
-  gap: 0.6rem;
-  min-width: 0;
-}
-
-.detailSkeletonPoint {
-  width: 1.25rem;
-  aspect-ratio: 1;
-  border: 1px solid #527081;
-  border-radius: 50%;
-}
-
-.detailSkeletonRecords {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(17rem, 0.52fr);
-  gap: 2.5rem;
-  margin-top: 2rem;
-}
-
-.detailSkeletonEntry {
-  display: grid;
-  grid-template-columns: 1.25rem minmax(0, 1fr);
-  gap: 0.75rem;
-  border-bottom: 1px solid var(--rule);
-  padding-block: 1rem;
-}
-
-.detailSkeletonEntry .detailSkeletonText { padding-top: 0.2rem; }
-.detailSkeletonSidebar { border-top: 1px solid var(--rule); padding-top: 1rem; }
-
-@keyframes detail-enter {
-  from { opacity: 0; transform: translateY(0.75rem); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes detail-skeleton-shimmer {
@@ -410,7 +334,8 @@
   border-top: 1px solid var(--color-gold);
 }
 
-.routeStops a {
+.routeStops a,
+.skeletonStop {
   position: relative;
   display: grid;
   gap: 0.625rem;
@@ -454,21 +379,35 @@
   border-top: 1px solid var(--rule);
 }
 
+.skeletonBlock {
+  display: block;
+  border-radius: 0.2rem;
+  background: linear-gradient(105deg, #263e4c 44%, #3d5a69 50%, #263e4c 56%);
+  background-size: 250% 100%;
+  animation: passport-skeleton-shimmer 1.8s linear infinite;
+}
+
+.passportFacts .skeletonBlock {
+  background-image: linear-gradient(105deg, #bed3d0 44%, #d6e5e1 50%, #bed3d0 56%);
+}
+
+.routePoint.skeletonBlock {
+  border-radius: 50%;
+}
+
+@keyframes passport-skeleton-shimmer {
+  to { background-position: 100% 0; }
+}
+
 @media (max-width: 47.99rem) {
   .passportHero { grid-template-columns: minmax(0, 1fr) minmax(4rem, 0.36fr); }
-  .detailSkeletonHero { grid-template-columns: minmax(0, 1fr) minmax(4rem, 0.36fr); }
 
-  .passportCode,
-  .detailSkeletonCode {
+  .passportCode {
     grid-column: 1 / -1;
     padding: 1rem 0 0;
     border-inline-start: 0;
     border-top: 1px solid #527081;
   }
-
-  .detailSkeletonRecords,
-  .detailSkeletonStops { grid-template-columns: minmax(0, 1fr); }
-  .detailSkeletonStop { grid-template-columns: 1.25rem minmax(0, 1fr); align-items: center; }
 
   .lookup {
     min-height: auto;
@@ -487,14 +426,15 @@
 @media (max-width: 35.99rem) {
   .routeStops { grid-template-columns: minmax(0, 1fr); }
 
-  .routeStops a {
+  .routeStops a,
+  .skeletonStop {
     grid-template-columns: var(--point-size) minmax(0, 1fr);
     align-items: center;
     gap: 0.75rem;
     padding: 0;
   }
 
-  .routeStops a > :last-child {
+  .routeStops :is(a, .skeletonStop) > :last-child {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
@@ -516,10 +456,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .detailReveal > .passportCover,
-  .detailReveal > .detailBody,
-  .detailSkeletonBar,
-  .detailSkeletonArt,
-  .detailSkeletonQr,
-  .detailSkeletonPoint { animation: none; }
+  .suggestionSkeleton,
+  .skeletonBlock { animation: none; }
 }

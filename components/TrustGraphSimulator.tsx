@@ -375,7 +375,7 @@ export default function TrustGraphSimulator({ motionPaused = false }: { motionPa
   ];
 
   return (
-    <section className={styles.simulator} aria-labelledby="simulator-title">
+    <section className={styles.simulator} aria-labelledby="simulator-title" data-reveal-group>
       <header className={styles.toolbar}>
         <h2 id="simulator-title">{sim.subtitle}</h2>
         <div className={styles.scenarios} role="group" aria-label={sim.controlsSubtitle}>

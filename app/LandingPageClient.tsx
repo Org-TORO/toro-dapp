@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { RouteLink as Link } from "./RouteTransition";
 import { useEffect, useState, useRef, type ReactNode } from "react";
 import { easeInOut, motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, ArrowUpRight, Snowflake, Trophy } from "lucide-react";

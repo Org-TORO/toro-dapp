@@ -145,6 +145,7 @@ const paintedLightGLSL = `
   uniform sampler2D shaftMasks;
   uniform float shaftLevels[${paintedShaftCycles.length}];
   uniform vec2 lens;
+  uniform float skyClearance;
   uniform float nightPhase;
 
   float nightAmount() {
@@ -153,12 +154,13 @@ const paintedLightGLSL = `
 
   vec2 sunPosition() {
     return vec2(lens.x * mix(0.46, 0.78, nightPhase),
-      mix(0.245, -0.16, nightPhase) + 0.052 * sin(nightPhase * 3.14159));
+      mix(min(0.245, skyClearance - 0.036), -0.16, nightPhase)
+        + 0.052 * sin(nightPhase * 3.14159));
   }
 
   vec2 moonPosition() {
     float rise = smoothstep(0.31, 1.0, nightPhase);
-    return vec2(lens.x * mix(0.36, 0.64, rise), mix(-0.13, 0.26, rise));
+    return vec2(lens.x * mix(0.36, 0.64, rise), mix(-0.13, min(0.26, skyClearance - 0.036), rise));
   }
 
   vec3 keyLightDirection() {

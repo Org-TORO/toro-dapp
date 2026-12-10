@@ -3,6 +3,9 @@
 export const en = {
   trace: {
     search: {
+      detailLoading: "Loading trace details.",
+      liveRefreshError: "Couldn’t refresh. Showing the last loaded batches.",
+      lookupLoading: "Checking this batch on Solana devnet…",
       kicker: "Explorer · Find your can",
       title: "Trace your tuna",
       subtitle: "Look up a batch to see its catch records and journey.",
@@ -133,6 +136,9 @@ export const en = {
 export const vi: typeof en = {
   trace: {
     search: {
+      detailLoading: "Đang tải chi tiết truy xuất.",
+      liveRefreshError: "Không thể cập nhật. Đang hiển thị các lô đã tải trước đó.",
+      lookupLoading: "Đang kiểm tra lô này trên Solana devnet…",
       kicker: "Khám phá · Tìm lon của bạn",
       title: "Tra cứu lô cá ngừ",
       subtitle: "Nhập mã lô để xem thông tin đánh bắt và hành trình của lô.",

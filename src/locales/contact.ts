@@ -2,10 +2,11 @@ export const en = {
   contact: {
     kicker: "Contact",
     motion: { play: "Play ambient animations", pause: "Pause ambient animations" },
-    titleA: "Discuss a",
-    titleEm: "traceability pilot",
+    title: "Contact",
+    sample: "Explore a traced lot",
     body: "Tell us what you need to trace, from a catch to an export shipment. We work with seafood processors, exporters and retailers.",
     form: {
+      title: "Pilot inquiry",
       company: "Company (optional)",
       submit: "Send message",
       sending: "Sending...",
@@ -31,10 +32,11 @@ export const vi: typeof en = {
   contact: {
     kicker: "Liên hệ",
     motion: { play: "Bật hiệu ứng chuyển động", pause: "Tạm dừng hiệu ứng chuyển động" },
-    titleA: "Trao đổi về",
-    titleEm: "thí điểm truy xuất nguồn gốc",
+    title: "Liên hệ",
+    sample: "Xem lô hàng đã truy xuất",
     body: "Hãy cho TORO biết bạn cần truy xuất thông tin gì, từ mẻ đánh bắt đến lô hàng xuất khẩu. Chúng tôi làm việc với các đơn vị chế biến, xuất khẩu và bán lẻ thủy sản.",
     form: {
+      title: "Trao đổi về chương trình thí điểm",
       company: "Công ty (không bắt buộc)",
       submit: "Gửi tin nhắn",
       sending: "Đang gửi...",

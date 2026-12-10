@@ -23,23 +23,17 @@ export function useLandingOcean() {
 
   useEffect(() => {
     let active = true;
-    const startScene = () => {
-      void import("./LandingOceanScene")
-        .then(({ default: Scene }) => {
-          if (!active) return;
-          setState((current) => current.mode === "loading" ? { mode: "loading", Scene } : current);
-        })
-        .catch(() => {
-          if (active) onReady(false);
-        });
-    };
-    const idle = window.requestIdleCallback?.(startScene, { timeout: 1500 });
-    const timer = idle == null ? window.setTimeout(startScene, 200) : undefined;
+    void import("./LandingOceanScene")
+      .then(({ default: Scene }) => {
+        if (!active) return;
+        setState((current) => current.mode === "loading" ? { mode: "loading", Scene } : current);
+      })
+      .catch(() => {
+        if (active) onReady(false);
+      });
 
     return () => {
       active = false;
-      if (idle != null) window.cancelIdleCallback(idle);
-      window.clearTimeout(timer);
     };
   }, [onReady]);
 
@@ -69,7 +63,7 @@ export default function LandingOcean({ state, onReady }: {
         {Scene && <Scene onReady={onReady} night={night} />}
         {state.mode !== "full" && (
           <>
-            <div className={styles.fallbackSurface} />
+            {state.mode === "fallback" && <div className={styles.fallbackSurface} />}
             <div className={styles.fallbackNight} />
             <div className={styles.fallbackSky}>
               <span className={styles.fallbackSun} />

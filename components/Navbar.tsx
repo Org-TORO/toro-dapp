@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { RouteLink as Link } from "@/app/RouteTransition";
+import { usePathname, useRouter } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useT } from "@/src/lib/i18n";
@@ -9,11 +9,26 @@ import { solscanAccountUrl } from "@/src/lib/toro";
 
 export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const { locale, setLocale, t } = useT();
+
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "production" || window.matchMedia("(min-width: 80rem)").matches) return;
+
+    // Hidden mobile links cannot trigger Next.js viewport prefetching.
+    const prefetch = () => {
+      router.prefetch("/trustgraph");
+      router.prefetch("/contact");
+    };
+    const idle = window.requestIdleCallback?.(prefetch, { timeout: 2000 });
+    if (idle !== undefined) return () => window.cancelIdleCallback(idle);
+    const timer = window.setTimeout(prefetch, 1000);
+    return () => window.clearTimeout(timer);
+  }, [router]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -65,7 +80,7 @@ export default function Navbar() {
       }`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2 sm:px-6 xl:gap-4 xl:px-10 xl:py-5">
-        <Link prefetch={false} href="/" onClick={() => setMenuOpen(false)} className="flex min-h-11 shrink-0 items-center gap-3">
+        <Link href="/" onClick={() => setMenuOpen(false)} className="flex min-h-11 shrink-0 items-center gap-3">
           <img src="/toro-nav-logo.webp" alt="TORO" className="h-8 w-auto object-contain xl:h-10" />
           <span aria-hidden="true" className="hidden text-xl font-semibold tracking-tight text-white sm:inline">
             TORO
@@ -91,8 +106,8 @@ export default function Navbar() {
           {links.map(({ href, label }) => (
             <Link
               key={href}
-              prefetch={false}
               href={href}
+              prefetch
               aria-current={href === pathname ? "page" : undefined}
               onClick={() => setMenuOpen(false)}
               className="flex min-h-11 items-center rounded-lg px-3 font-medium text-white/75 hover:bg-white/5 hover:text-white aria-[current=page]:text-gold xl:min-h-0 xl:rounded-none xl:px-0 xl:hover:bg-transparent"
@@ -124,12 +139,11 @@ export default function Navbar() {
             href={solscanAccountUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-white/75 hover:text-white xl:inline-flex"
+            className="hidden min-h-11 items-center rounded-lg border border-white/15 px-4 text-sm font-medium text-white/75 hover:text-white xl:inline-flex"
           >
             {t.nav.contracts}
           </a>
           <Link
-            prefetch={false}
             href="/explorer"
             onClick={() => setMenuOpen(false)}
             className="inline-flex min-h-11 items-center justify-center rounded-lg bg-ocean px-3 text-center text-sm font-semibold text-deep hover:bg-ocean/90 xl:px-5"

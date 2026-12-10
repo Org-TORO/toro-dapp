@@ -1,0 +1,271 @@
+.contact {
+  --ink: #12283a;
+  --paper: #f5eddb;
+  --rule: #7b8178;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  min-height: 100svh;
+  padding-block: clamp(6rem, 9vw, 8rem) 5rem;
+  background: var(--color-deep);
+  color: var(--ink);
+}
+
+.seascape {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    linear-gradient(#163853 0, transparent 8rem),
+    url("/landing-painted-sky.webp") center 35% / cover,
+    #a1e3e7;
+}
+
+.seascape::before {
+  content: "";
+  position: absolute;
+  inset: 66% 0 0;
+  background: url("/landing-painted-shallows.webp") center top / cover #16436a;
+}
+
+.waves {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wrap {
+  width: min(100% - 2 * clamp(1.25rem, 6vw, 4.5rem), 74rem);
+  margin-inline: auto;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2.5rem, 8vw, 8rem);
+  align-items: start;
+}
+
+.introduction {
+  display: grid;
+  justify-items: start;
+  min-width: 0;
+}
+
+.title {
+  font-size: clamp(3rem, 5.8vw, 6rem);
+  font-weight: 450;
+  line-height: .98;
+  letter-spacing: -.04em;
+}
+
+.brand {
+  color: #ffbf47;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.introduction p {
+  max-width: 36ch;
+  margin-block: 1.125rem .625rem;
+  line-height: 1.65;
+}
+
+.email {
+  display: inline-flex;
+  min-height: 2.75rem;
+  max-width: 100%;
+  align-items: center;
+  gap: .625rem;
+  color: #124859;
+  font-size: .9375rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: #277281;
+  text-underline-offset: .3em;
+}
+
+.email span { overflow-wrap: anywhere; }
+.email svg { flex: none; }
+.email:hover { color: var(--ink); }
+
+.panel {
+  min-width: 0;
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1.25rem, 3.4vw, 3rem);
+  background: #f8f2e4;
+  color: var(--ink);
+  box-shadow: 0 1.25rem 4rem rgb(4 14 24 / 25%);
+}
+
+.panel h2 {
+  margin-block-end: .375rem;
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -.025em;
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.panel[data-reveal-group] > .fieldRow,
+.panel[data-reveal-group] > .fieldRow ~ * {
+  --reveal-offset: 36ms;
+}
+
+.field {
+  display: grid;
+  gap: .125rem;
+  min-width: 0;
+}
+
+.field label { font-size: .875rem; font-weight: 650; }
+
+.field :is(input, textarea) {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 0;
+  border-block-end: 1px solid var(--rule);
+  border-radius: 0;
+  padding: .5rem .375rem;
+  background: transparent;
+  color: inherit;
+  color-scheme: light;
+  caret-color: var(--ink);
+  scroll-margin-block: 6rem 1rem;
+}
+
+.field :is(input, textarea):focus {
+  border-color: var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: -1px;
+  background: #fffaef;
+}
+
+.field textarea { min-height: 5rem; resize: vertical; }
+
+.action {
+  display: inline-flex;
+  min-height: 2.875rem;
+  align-items: center;
+  justify-content: space-between;
+  justify-self: start;
+  gap: 1.5rem;
+  margin-block-start: .25rem;
+  padding: .625rem .875rem;
+  background: var(--ink);
+  color: var(--paper);
+  cursor: pointer;
+  font-size: .9375rem;
+  font-weight: 650;
+}
+
+.action svg { color: var(--color-gold); }
+.action:disabled { opacity: .65; cursor: wait; }
+.action:hover:enabled { background: #204759; }
+
+.email:focus-visible,
+.sample:focus-visible,
+.motion:focus-visible,
+.action:focus-visible,
+.confirmation h2:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.action:focus-visible { outline-color: var(--ink); }
+
+.error {
+  color: #912e2c;
+  font-size: .875rem;
+  overflow-wrap: anywhere;
+}
+
+.confirmation { align-content: center; min-height: 18rem; }
+.confirmation h2 { justify-self: start; }
+.confirmation p { max-width: 40ch; line-height: 1.6; }
+
+.sample {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: .5rem;
+  color: #174653;
+  font-size: .875rem;
+}
+
+.sample:hover { text-decoration: underline; text-underline-offset: .25em; }
+
+.motion {
+  position: absolute;
+  inset-inline-end: clamp(1.25rem, 6vw, 4.5rem);
+  inset-block-end: 1.25rem;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid #78909d;
+  border-radius: 50%;
+  background: var(--color-deep);
+  color: var(--paper);
+  cursor: pointer;
+}
+
+.motion:hover { border-color: var(--color-gold); color: var(--color-gold); }
+
+.skeletonCopy {
+  display: grid;
+  justify-items: start;
+  gap: .625rem;
+}
+
+.skeletonCopy span,
+.skeletonHeading,
+.skeletonField,
+.skeletonAction {
+  display: block;
+  background: rgb(18 40 58 / 16%);
+}
+
+.skeletonCopy span { width: min(100%, 32ch); height: .75rem; }
+.skeletonCopy span:nth-last-child(-n + 2) { width: min(100%, 24ch); }
+.skeletonCopy span.skeletonTitle { width: 90%; height: clamp(2.75rem, 5vw, 5rem); }
+.skeletonCopy span.skeletonTitle:nth-child(2) { width: 65%; margin-block-end: .625rem; }
+.skeletonHeading { width: 55%; height: 1.75rem; }
+.skeletonField { height: 3.625rem; }
+.skeletonMessage { height: 5.875rem; }
+.skeletonAction { width: 8.5rem; height: 2.875rem; }
+
+@media (max-width: 48rem) {
+  .layout {
+    width: min(100% - 2 * clamp(1.25rem, 6vw, 4.5rem), 37rem);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .seascape { background-position: center, 43% 0; }
+}
+
+@media (max-width: 30rem) {
+  .contact { padding-block-start: 5.5rem; }
+  .title { font-size: clamp(2.75rem, 10.5vw, 3.5rem); }
+  .panel, .fieldRow { gap: .75rem; }
+  .fieldRow { grid-template-columns: minmax(0, 1fr); }
+  .field textarea { block-size: 5.5rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .action svg { transition: transform 180ms ease-out; }
+  .action:hover:enabled svg { transform: translateX(.25rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion { display: none; }
+}

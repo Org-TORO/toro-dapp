@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, ArrowUpRight, Check, Pause, Play } from "lucide-react";
+import { RouteLink } from "@/app/RouteTransition";
 import { useT } from "@/src/lib/i18n";
-import styles from "../ocean-pages.module.css";
+import ContactWaves from "./ContactWaves";
+import styles from "./contact.module.css";
 
 const contactEmail = "toro.org.work@gmail.com";
 
@@ -12,6 +14,12 @@ export default function ContactPage() {
   const contact = t.contact;
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const [form, setForm] = useState({ name: "", email: "", company: "", message: "" });
+  const [wavesPaused, setWavesPaused] = useState(false);
+  const confirmation = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (status === "success") confirmation.current?.focus();
+  }, [status]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,32 +45,35 @@ export default function ContactPage() {
 
   return (
     <section className={styles.contact} aria-labelledby="contact-title">
-      <div className={styles.harbor} aria-hidden="true">
-        <div className={styles.harborSky} />
-        <div className={styles.harborWater} />
-        <div className={styles.harborBoat} />
-        <div className={styles.harborWake} />
+      <div className={styles.seascape} aria-hidden="true">
+        <ContactWaves className={styles.waves} paused={wavesPaused} />
       </div>
-      <div className={`${styles.wrap} ${styles.contactLayout}`}>
-        <header className={styles.contactHeader}>
-          <p className={`${styles.eyebrow} font-mono-data`}>{contact.kicker}</p>
+      <div className={`${styles.wrap} ${styles.layout}`}>
+        <header className={styles.introduction} data-reveal-group>
           <h1 id="contact-title" className={`font-display ${styles.title}`}>
-            {contact.titleA} <span>{contact.titleEm}</span>
+            {contact.title} <span className={styles.brand}>TORO</span>
           </h1>
-          <p className={styles.intro}>{contact.body}</p>
-          <a href={`mailto:${contactEmail}`} className={styles.textLink}>
-            {contactEmail} <ArrowUpRight size={16} aria-hidden="true" />
+          <p>{contact.body}</p>
+          <a href={`mailto:${contactEmail}`} className={styles.email}>
+            <span>{contactEmail}</span>
+            <ArrowUpRight size={16} aria-hidden="true" />
           </a>
+          <RouteLink href="/explorer/TORO-01" className={styles.sample}>
+            <span>{contact.sample}</span>
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </RouteLink>
         </header>
 
         {status === "success" ? (
-          <div className={`${styles.glass} ${styles.contactForm}`} role="status">
-            <h2 className="font-display">{contact.success.title}</h2>
+          <div className={`${styles.panel} ${styles.confirmation}`}>
+            <Check size={28} aria-hidden="true" />
+            <h2 ref={confirmation} tabIndex={-1} className="font-display">{contact.success.title}</h2>
             <p>{contact.success.body}</p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className={`${styles.glass} ${styles.contactForm}`}>
-            <div className={styles.fieldRow}>
+          <form onSubmit={handleSubmit} className={styles.panel} aria-labelledby="contact-form-title" data-reveal-group>
+            <h2 id="contact-form-title" className="font-display">{contact.form.title}</h2>
+            <div className={styles.fieldRow} data-reveal-group>
               <div className={styles.field}>
                 <label htmlFor="contact-name">{contact.labels.name}</label>
                 <input
@@ -101,7 +112,7 @@ export default function ContactPage() {
               <textarea
                 id="contact-message"
                 required
-                rows={5}
+                rows={4}
                 value={form.message}
                 onChange={(e) => setForm({ ...form, message: e.target.value })}
               />
@@ -113,11 +124,19 @@ export default function ContactPage() {
 
             <button type="submit" disabled={status === "sending"} className={styles.action}>
               {status === "sending" ? contact.form.sending : contact.form.submit}
-              <ArrowUpRight size={16} aria-hidden="true" />
+              <ArrowRight size={18} aria-hidden="true" />
             </button>
           </form>
         )}
       </div>
+      <button
+        type="button"
+        className={styles.motion}
+        aria-label={wavesPaused ? contact.motion.play : contact.motion.pause}
+        onClick={() => setWavesPaused((paused) => !paused)}
+      >
+        {wavesPaused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+      </button>
     </section>
   );
 }

@@ -115,9 +115,11 @@ export default function LandingOceanScene({
     const shaftMasks = { value: null as THREE.Texture | null };
     const shaftLevels = { value: new Float32Array(paintedShaftCycles.length) };
     const lens = new THREE.Vector2();
+    const skyClearance = { value: 0 };
     const navbar = document.querySelector("body > nav");
     const openingCameraHeight = 0.39;
-    const openingCameraPitch = -0.083;
+    // Frame the horizon at 52% of the opening view to match the hero and fallback.
+    const openingCameraPitch = Math.atan(0.04 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
     const openingCameraZ = 8;
     const worldToBoat = new THREE.Matrix4();
     const paints = new Map<string, THREE.ShaderMaterial>();
@@ -133,7 +135,7 @@ export default function LandingOceanScene({
           ...(surface === "net" && { CAST_NET: 1 }),
           ...(surface === "whale" && { HUMPBACK: 1 }),
         },
-        uniforms: { time, nightPhase, lens: { value: lens }, hullPaint, waterPaint, waterAmbient, shaftMasks, shaftLevels, breachImpact, whaleStroke,
+        uniforms: { time, nightPhase, lens: { value: lens }, skyClearance, hullPaint, waterPaint, waterAmbient, shaftMasks, shaftLevels, breachImpact, whaleStroke,
           pigment: { value: new THREE.Color(color) } },
         vertexShader: paintedVertex,
         fragmentShader: paintedFragment,
@@ -191,7 +193,6 @@ export default function LandingOceanScene({
     let previous = 0;
     let width = 0;
     let height = 0;
-    let skyClearanceSlope = 0;
     let startScroll = 0;
     let catchOffset = 1;
     let underwaterDistance = 1;
@@ -226,7 +227,7 @@ export default function LandingOceanScene({
       lens.set(halfHeight * camera.aspect, halfHeight);
       const clearY = (navbar?.getBoundingClientRect().bottom ?? 0) + 16;
       const clearAngle = Math.atan(halfHeight * (1 - 2 * clearY / height));
-      skyClearanceSlope = Math.tan(clearAngle + openingCameraPitch);
+      skyClearance.value = Math.tan(clearAngle + openingCameraPitch);
       startScroll = (stage?.getBoundingClientRect().top ?? 0) + window.scrollY;
       catchOffset = catchChapter ? catchChapter.getBoundingClientRect().top + window.scrollY - startScroll : height;
       underwaterDistance = Math.max(height, (stage?.clientHeight ?? height) - height - catchOffset - height * 0.45);
@@ -278,13 +279,13 @@ export default function LandingOceanScene({
         * (1 - THREE.MathUtils.smoothstep(catchApproach, 0.16, 0.37));
       camera.position.set(0, openingCameraHeight + surfaceMotion - depth * 6.13 - underwater ** 1.08 * deeperTravel
         + shallowsLift * 1.02, cameraZ);
-      camera.rotation.x = openingCameraPitch + depth * 0.038 - underwater * 0.075;
+      camera.rotation.x = THREE.MathUtils.lerp(openingCameraPitch, -0.045, depth) - underwater * 0.075;
       const wide = THREE.MathUtils.smoothstep(camera.aspect, 0.5, 1.5);
       // Keep the boat and crew at one world scale. Back the composition off only
       // when a narrow frame or short sky would cut off the bow or flag.
       const hullWidthFraction = THREE.MathUtils.lerp(0.77, 0.56, wide);
       const hullDistance = 2.95 * boatScale / (lens.x * hullWidthFraction);
-      const mastDistance = (2.55 * boatScale + 0.19 - openingCameraHeight) / Math.max(0.08, skyClearanceSlope);
+      const mastDistance = (2.55 * boatScale + 0.19 - openingCameraHeight) / Math.max(0.08, skyClearance.value);
       const boatDistance = Math.max(6.05, hullDistance, mastDistance);
       const boatZ = openingCameraZ - boatDistance;
       const boatX = boatDistance * lens.x * THREE.MathUtils.lerp(0.09, 0.25, wide);
@@ -470,7 +471,7 @@ export default function LandingOceanScene({
           uniforms: { skyPaint: { value: skyPaint }, waterPaint, waterAmbient, shaftMasks, shaftLevels,
             depthPaint: { value: depthPaint },
             viewToWorld: { value: camera.matrixWorld }, worldToBoat: { value: worldToBoat },
-            lens: { value: lens }, time, nightPhase, breachImpact,
+            lens: { value: lens }, skyClearance, time, nightPhase, breachImpact,
             whaleGlowCenter: { value: whale.position }, whaleGlowAxis, whaleGlowPower },
           vertexShader: oceanVertex,
           fragmentShader: oceanFragment,

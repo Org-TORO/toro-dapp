@@ -1,7 +1,7 @@
 "use client";
 
 import { ExternalLink } from "lucide-react";
-import Link from "next/link";
+import { RouteLink as Link } from "@/app/RouteTransition";
 import { useT } from "@/src/lib/i18n";
 import { solscanAccountUrl } from "@/src/lib/toro";
 
@@ -34,12 +34,12 @@ export default function Footer() {
           <div>
             <h3 className="text-white font-semibold text-sm mb-4 uppercase tracking-wider">{t.footer.aboutToro}</h3>
             <div className="space-y-3">
-              <a href="/#about" className="block text-white/60 hover:text-white text-sm transition-colors no-underline">
+              <Link href="/#about" className="block text-white/60 hover:text-white text-sm transition-colors no-underline">
                 {t.footer.about}
-              </a>
-              <a href="/#team" className="block text-white/60 hover:text-white text-sm transition-colors no-underline">
+              </Link>
+              <Link href="/#team" className="block text-white/60 hover:text-white text-sm transition-colors no-underline">
                 {t.footer.team}
-              </a>
+              </Link>
               <a href={solscanAccountUrl()} target="_blank" rel="noopener noreferrer" className="block text-white/60 hover:text-ocean text-sm transition-colors no-underline flex items-center gap-1.5">
                 {t.footer.contracts}
                 <ExternalLink className="w-3 h-3" />

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { RouteLink as Link } from "../../RouteTransition";
 import {
   ArrowDown, ArrowUpRight, Check, CircleCheck, Copy, Shield, TestTube,
 } from "lucide-react";
@@ -40,11 +40,13 @@ const shortSig = (s: string, a = 6, b = 6) =>
 const shortKey = (s: string) => shortSig(s, 6, 6);
 const withUnit = (v: string, unit: string) => (v === "…" ? v : v + unit);
 
-export default function TraceDetailClient({ id, product, qrUrl, lookupFailed }: {
+export default function TraceDetailClient({ id, product, qrUrl, lookupFailed, checking, onRetry }: {
   id: string;
   product: ProductLot | null;
   qrUrl: string;
-  lookupFailed: boolean;
+  lookupFailed?: boolean;
+  checking?: boolean;
+  onRetry?: () => void;
 }) {
   const { t, locale } = useT();
   const td = t.trace.detail;
@@ -63,11 +65,12 @@ export default function TraceDetailClient({ id, product, qrUrl, lookupFailed }: 
 
   if (lookupFailed) {
     return (
-      <div className={`${styles.shell} ${styles.detailReveal}`}>
-        <section className={`${styles.wrap} ${styles.detailBody} pb-10 pt-24 sm:pt-28 lg:pt-32`}>
+      <div className={styles.shell}>
+        <section className={`${styles.wrap} ${styles.detailBody} pb-10 pt-24 sm:pt-28 lg:pt-32`} data-reveal>
           <h1 className={`font-display ${styles.title}`}>{t.trace.search.lookupUnavailable}</h1>
           <p className="mt-4 text-slate-300">{t.trace.search.lookupRetry}</p>
-          <BatchLookup initialCode={id} />
+          <BatchLookup initialCode={id} onRetry={onRetry} />
+          {checking && <p className="mt-3 text-sm text-slate-300" role="status">{t.trace.search.lookupLoading}</p>}
         </section>
       </div>
     );
@@ -76,8 +79,8 @@ export default function TraceDetailClient({ id, product, qrUrl, lookupFailed }: 
   if (!product) {
     const uv = td.unverified;
     return (
-      <div className={`${styles.shell} ${styles.detailReveal}`}>
-        <div className={`${styles.wrap} ${styles.detailBody} grid gap-8 pb-10 pt-24 sm:pb-14 sm:pt-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.72fr)] lg:gap-16 lg:pb-20 lg:pt-32`}>
+      <div className={styles.shell}>
+        <div className={`${styles.wrap} ${styles.detailBody} grid gap-8 pb-10 pt-24 sm:pb-14 sm:pt-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.72fr)] lg:gap-16 lg:pb-20 lg:pt-32`} data-reveal-group>
           <section className="min-w-0">
             <h1 className={`font-display ${styles.title}`}>{uv.title}</h1>
             <p className="mt-4 max-w-prose text-base leading-relaxed text-slate-300 wrap-anywhere">{uv.body(id)}</p>
@@ -91,7 +94,8 @@ export default function TraceDetailClient({ id, product, qrUrl, lookupFailed }: 
                 <dd className="mt-1 font-medium text-red-300">{uv.noRecord}</dd>
               </div>
             </dl>
-            <BatchLookup initialCode={id} />
+            <BatchLookup initialCode={id} onRetry={onRetry} />
+            {checking && <p className="mt-3 text-sm text-slate-300" role="status">{t.trace.search.lookupLoading}</p>}
           </section>
           <section className={`${styles.evidence} self-start`}>
             <h2 className="font-display text-2xl">{uv.cautionTitle}</h2>
@@ -151,9 +155,9 @@ export default function TraceDetailClient({ id, product, qrUrl, lookupFailed }: 
     : species;
 
   return (
-    <div className={`${styles.shell} ${styles.detailReveal}`}>
+    <div className={styles.shell}>
       <section className={styles.passportCover}>
-        <div className={`${styles.wrap} ${styles.passportHero}`}>
+        <div className={`${styles.wrap} ${styles.passportHero}`} data-reveal-group>
           <div className="min-w-0">
             <h1 className={`font-display ${styles.title}`}>{title}</h1>
             <p className={styles.passportType}>{(fieldBatch ? tf.heroTitle : td.heroTitle).join(" ")}</p>
@@ -190,7 +194,7 @@ export default function TraceDetailClient({ id, product, qrUrl, lookupFailed }: 
       </section>
 
       <div className={`${styles.wrap} ${styles.detailBody} pb-14`}>
-        <dl className={styles.passportFacts}>
+        <dl className={styles.passportFacts} data-reveal-group>
           {kpi.map((item) => (
             <div key={item.title} className="min-w-0">
               <dt>{item.title}</dt>
@@ -201,7 +205,7 @@ export default function TraceDetailClient({ id, product, qrUrl, lookupFailed }: 
           ))}
         </dl>
         <section className={styles.routeOverview} aria-labelledby="trace-journey">
-          <div className={styles.routeHeading}>
+            <div className={styles.routeHeading} data-reveal>
             <h2 id="trace-journey" className="font-display text-3xl sm:text-4xl">{td.journeyTitle}</h2>
             <a href={fieldBatch ? "#trace-cosign" : "#trace-custody"} className={styles.textLink}>
               {fieldBatch ? tf.cosignSubtitle : td.custodyTitle}<ArrowDown size={14} className="ml-1.5" aria-hidden="true" />
@@ -231,7 +235,7 @@ export default function TraceDetailClient({ id, product, qrUrl, lookupFailed }: 
               </p>
             </div>
           )}
-          <ol className={styles.routeStops} role="list">
+          <ol className={styles.routeStops} role="list" data-reveal-group>
             {td.stages.map((stage, index) => {
               const trace = custody[index].trace;
               return (
@@ -256,8 +260,8 @@ export default function TraceDetailClient({ id, product, qrUrl, lookupFailed }: 
 
         <div className="mt-5 grid items-start gap-8 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,0.52fr)] lg:gap-10">
           <section className="min-w-0" aria-labelledby="trace-stage-records">
-            <h2 id="trace-stage-records" className="font-display text-2xl">{td.stageRecords}</h2>
-            <ol className={styles.journey} role="list">
+              <h2 id="trace-stage-records" className="font-display text-2xl" data-reveal>{td.stageRecords}</h2>
+            <ol className={styles.journey} role="list" data-reveal-group>
               {td.stages.map((stage, index) => {
                 const stageNumber = index + 1;
                 const trace = custody[index].trace;
@@ -349,7 +353,7 @@ export default function TraceDetailClient({ id, product, qrUrl, lookupFailed }: 
             </ol>
           </section>
 
-          <aside className={fieldBatch ? "min-w-0 space-y-6" : "min-w-0 lg:sticky lg:top-6"}>
+          <aside className={fieldBatch ? "min-w-0 space-y-6" : "min-w-0 lg:sticky lg:top-6"} data-reveal-group>
             {fieldBatch && (
               <section className={styles.evidence} aria-labelledby="trace-cosign">
                 <h2 id="trace-cosign" className="font-display text-2xl leading-tight">{tf.cosignSubtitle}</h2>
