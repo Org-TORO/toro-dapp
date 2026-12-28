@@ -1065,3 +1065,103 @@
     height: clamp(13rem, 58svh, 34rem);
   }
 }
+
+/* ═══ ACHIEVEMENTS ═══ */
+
+.achievementLead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--landing-space-6);
+  align-items: center;
+}
+
+.achievementVideo {
+  min-width: 0;
+}
+
+.achievementFrame {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 18%);
+  background: rgb(4 16 32 / 46%);
+}
+
+.achievementFrame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.achievementGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--landing-space-4);
+}
+
+.achievementCard {
+  display: grid;
+  align-content: start;
+  gap: var(--landing-space-1);
+  width: 100%;
+  height: 100%;
+  padding: var(--landing-space-2) var(--landing-space-2) var(--landing-space-3);
+  border: 1px solid rgb(255 255 255 / 18%);
+  background: rgb(4 16 32 / 46%);
+  color: var(--landing-text);
+  text-align: start;
+  cursor: zoom-in;
+  transition: border-color 150ms ease-out;
+}
+
+.achievementCard:is(:hover, :focus-visible) {
+  border-color: var(--landing-highlight);
+}
+
+.achievementCard img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-block-end: var(--landing-space-2);
+  object-fit: cover;
+}
+
+.achievementCard > span:last-child {
+  line-height: 1.35;
+}
+
+.achievementDialog {
+  margin: auto;
+  width: min(72rem, 94vw);
+  max-height: 92svh;
+  padding: var(--landing-space-2);
+  overflow: auto;
+  border: 1px solid rgb(255 255 255 / 18%);
+  background: #071626;
+  color: var(--landing-text);
+}
+
+.achievementDialog::backdrop {
+  background: rgb(2 8 16 / 85%);
+}
+
+.achievementDialog img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.achievementDialogBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--landing-space-4);
+  padding-block-start: var(--landing-space-2);
+}
+
+@media (min-width: 64rem) {
+  .achievementLead {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--landing-space-12);
+  }
+}

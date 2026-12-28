@@ -707,6 +707,79 @@ function Expansion({ map }: { map: ReactNode }) {
   );
 }
 
+/* ═══ ACHIEVEMENTS · awards and recognition ═══ */
+
+const VIDEO_URL = "https://www.facebook.com/share/v/1D1Abp9fiK/";
+const VIDEO_EMBED = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent("https://www.facebook.com/reel/2051468158900000")}&show_text=false`;
+
+function Achievements() {
+  const { t } = useT();
+  const a = t.achievements;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState<(typeof a.items)[number] | null>(null);
+  return (
+    <section id="achievements" aria-labelledby="achievements-title" className={styles.chapterSection}>
+      <div data-landing-center className={`${styles.chapterContent} ${styles.chapterStack}`}>
+        <ChapterHeading id="achievements-title" num="08" kicker={a.kicker}
+          title={<>{a.titleA} <em className={styles.goldEmphasis}>{a.titleEm}</em></>} />
+        <div className={styles.achievementLead}>
+          <p className={styles.chapterBody}>{a.body}</p>
+          <figure className={styles.achievementVideo}>
+            <div className={styles.achievementFrame}>
+              <iframe
+                src={VIDEO_EMBED}
+                title={a.video.title}
+                loading="lazy"
+                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                allowFullScreen
+              />
+            </div>
+            <figcaption className={`${styles.compact} flex items-center justify-between gap-3`}>
+              <span><span className={`${styles.catchAccent} ${styles.metadata} font-mono-data`}>{a.video.label}</span> {a.video.title}</span>
+              <a href={VIDEO_URL} target="_blank" rel="noopener noreferrer" className={`${styles.textLink} inline-flex min-h-11 items-center gap-1.5`}>
+                {a.video.link}<ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+            </figcaption>
+          </figure>
+        </div>
+        <ul className={styles.achievementGrid}>
+          {a.items.map((item, i) => (
+            <li key={item.image}>
+              <button
+                type="button"
+                aria-label={`${item.name} — ${a.open}`}
+                onClick={() => { setOpen(item); dialog.current?.showModal(); }}
+                className={`${styles.achievementCard}`}
+              >
+                <img src={`/achievements/${item.image}.webp`} alt="" width={1920} height={1080} loading="lazy" decoding="async" />
+                <span className={`${styles.catchAccent} ${styles.metadata} font-mono-data`}>{String(i + 1).padStart(2, "0")}</span>
+                <span className={styles.compact}>{item.name}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <dialog
+        ref={dialog}
+        aria-label={open?.name}
+        onClose={() => setOpen(null)}
+        onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }}
+        className={styles.achievementDialog}
+      >
+        {open && (
+          <>
+            <img src={`/achievements/${open.image}.webp`} alt={open.name} />
+            <div className={styles.achievementDialogBar}>
+              <p className={styles.compact}>{open.name}</p>
+              <button type="button" onClick={() => dialog.current?.close()} className={`${styles.textLink} ${styles.compact} min-h-11 shrink-0`}>{a.close}</button>
+            </div>
+          </>
+        )}
+      </dialog>
+    </section>
+  );
+}
+
 /* ═══ PARTNERS ═══ */
 
 const partners = [
@@ -864,6 +937,7 @@ export default function LandingPageClient({ lot, expansionMap }: {
       <ProcessOverview />
       <Voyage />
       <Expansion map={expansionMap} />
+      <Achievements />
       {SHOW_LANDING_EPILOGUE && <Epilogue />}
     </LandingScroll>
   );

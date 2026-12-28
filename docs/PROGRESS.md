@@ -1664,3 +1664,7 @@ active state); `fetchProductLot` is now case-insensitive + trims input. Build
 re-verified.
 
 ## 2026-09-26 — Codebase audit + project memory (session 1)
+
+## 2026-12-28 — Achievements on the landing page
+
+New landing chapter 08 `Achievements` (`app/LandingPageClient.tsx`, styles at the end of `landing-content.module.css`): VTV2 video (Facebook embed) plus six award cards that open a full-size dialog. Strings in `src/locales/achievements.ts` (EN + VI, names from the original file names), images in `public/achievements/` (Thailand photo has contact details blurred). No separate page.
