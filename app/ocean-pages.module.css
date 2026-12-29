@@ -37,8 +37,7 @@
 
 @media (hover: hover) {
   .action:hover:enabled {
-    background: #187468;
-    color: #fff;
+    color: var(--color-deep);
   }
 }
 
@@ -69,7 +68,6 @@
   text-underline-offset: .25em;
 }
 
-.textLink:hover { color: #fff; text-decoration-color: currentColor; }
 
 .graphHero::after {
   position: absolute;

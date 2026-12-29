@@ -210,7 +210,7 @@ export default function TraceDetailClient({ id, product, qrUrl, lookupFailed, ch
         <section className={styles.routeOverview} aria-labelledby="trace-journey">
             <div className={styles.routeHeading} data-reveal>
             <h2 id="trace-journey" className="font-display text-3xl sm:text-4xl">{td.journeyTitle}</h2>
-            <a href={fieldBatch ? "#trace-cosign" : "#trace-custody"} className={styles.textLink}>
+            <a href={fieldBatch ? "#trace-cosign" : "#trace-custody"} className={`${styles.textLink} drift`}>
               {fieldBatch ? tf.cosignSubtitle : td.custodyTitle}<ArrowDown size={14} className="ml-1.5" aria-hidden="true" />
             </a>
           </div>

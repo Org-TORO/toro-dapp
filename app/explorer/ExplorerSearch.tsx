@@ -89,7 +89,7 @@ export default function ExplorerSearch() {
               ) : batches.length === 0 ? (
                 !refreshing && <>
                   <p role="status">{liveFailed ? copy.liveError : copy.liveEmpty}</p>
-                  {liveFailed && <a href="/sandbox" className={styles.textLink}>{copy.trySandbox}</a>}
+                  {liveFailed && <a href="/sandbox" className={`${styles.textLink} drift`}>{copy.trySandbox}</a>}
                 </>
               ) : (
                 <>

@@ -27,6 +27,7 @@
 }
 
 @theme {
+  --font-display: 'Philosopher', 'Be Vietnam Pro', system-ui, sans-serif;
   --color-ocean: #3e96cc;
   --color-deep: #0a1628;
   --color-dark: #0c2c54;
@@ -46,7 +47,7 @@ html, body {
   min-height: 100svh;
   background: #0a1628;
   color: #ffffff;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -67,7 +68,7 @@ html:has(.landing-scroll)::-webkit-scrollbar {
 
 /* ─── Editorial type (loaded via <link> in layout.tsx) ─── */
 .font-display {
-  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+  font-family: var(--font-display);
   font-optical-sizing: auto;
 }
 
@@ -120,6 +121,104 @@ html:has(.landing-scroll)::-webkit-scrollbar {
 
 @keyframes dash-anim {
   to { stroke-dashoffset: -12; }
+}
+
+/* ─── Hover: one sea, a different behaviour for each kind of control ───
+   .buoy   solid buttons   rock once like a float on a swell; the fill never changes
+   .drift  text links      the arrow, or the label itself, is carried by the current
+   .swim   navigation      a small tuna swims in under the label
+   .tide   outlined, empty buttons   water rises inside the outline */
+.swim,
+.tide {
+  position: relative;
+}
+
+.tide {
+  isolation: isolate;
+}
+
+.tide::before {
+  --crest: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='640'%3E%3Cpath d='M0 7Q24 -5 48 7T96 7V640H0Z'/%3E%3C/svg%3E");
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(62 150 204 / 45%);
+  mask: var(--crest) 0 4rem / 96px 640px repeat-x;
+  pointer-events: none;
+}
+
+.swim::after {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(50% + 0.8rem);
+  inset-inline-start: calc(50% - 0.7rem);
+  inline-size: 1.4rem;
+  block-size: 0.6rem;
+  background: var(--color-gold);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 24'%3E%3Cpath d='M58 12C46 1 26 0 13 10L1 1L6 12L1 23L13 14C26 24 46 23 58 12Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .tide:is(:hover, :focus-visible):not(:disabled)::before {
+    mask-position: 0 -14px;
+  }
+
+  .swim:is(:hover, :focus-visible)::after {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .buoy:is(:hover, :focus-visible):not(:disabled) {
+    animation: buoy 1300ms ease-in-out;
+  }
+
+  .drift > svg,
+  .drift > span,
+  .drift:not(:has(> svg, > span)) {
+    transition: translate 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .drift:is(:hover, :focus-visible) > svg:first-child {
+    translate: 3px 0;
+  }
+
+  .drift:is(:hover, :focus-visible) > svg:not(:first-child) {
+    translate: 4px -4px;
+  }
+
+  .drift:not(:has(> svg, > span)):is(:hover, :focus-visible),
+  .drift:not(:has(> svg)):is(:hover, :focus-visible) > span:last-child {
+    translate: 5px 0;
+  }
+
+  .tide::before {
+    transition: mask-position 650ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+
+  .tide:is(:hover, :focus-visible):not(:disabled)::before {
+    mask-position: 192px -14px;
+  }
+
+  .swim::after {
+    translate: -1.6rem 0;
+    transition: translate 600ms cubic-bezier(0.22, 1, 0.36, 1), opacity 250ms ease-out;
+  }
+
+  .swim:is(:hover, :focus-visible)::after {
+    translate: 0 0;
+  }
+}
+
+@keyframes buoy {
+  0%, 100% { transform: none; }
+  20% { transform: translateY(-4px) rotate(-1.6deg); }
+  48% { transform: translateY(2px) rotate(1.2deg); }
+  74% { transform: translateY(-1px) rotate(-0.5deg); }
 }
 
 /* ─── Reduced motion: freeze ambient loops, keep content static ─── */
