@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useOptimistic, useTransition, type ComponentProps, type ReactNode } from "react";
 import { useSmoothScroll } from "@/components/useSmoothScroll";
 import { useT } from "@/src/lib/i18n";
+import PageChange from "./PageChange";
 import ContactLoading from "./contact/loading";
 import PassportSkeleton from "./explorer/[id]/PassportSkeleton";
 import styles from "./route-transition.module.css";
@@ -51,6 +52,7 @@ export function RouteTransition({ children, header, footer }: {
         )}
       </main>
       {footer}
+      <PageChange navigate={navigate} />
       <div className={styles.progress} data-pending={showProgress} aria-hidden="true" />
       <span className="sr-only" role="status">
         {showProgress && (locale === "vi" ? "Đang tải trang" : "Loading page")}
