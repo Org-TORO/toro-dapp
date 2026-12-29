@@ -3,6 +3,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import FooterWrapper from "@/components/FooterWrapper";
 import { I18nProvider } from "@/src/lib/i18n";
+import { RouteTransition } from "./RouteTransition";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://toro-dapp.vercel.app"),
@@ -42,7 +43,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -53,9 +54,9 @@ export default function RootLayout({
       </head>
       <body className="flex flex-col min-h-screen">
         <I18nProvider>
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <FooterWrapper />
+          <RouteTransition header={<Navbar />} footer={<FooterWrapper />}>
+            {children}
+          </RouteTransition>
         </I18nProvider>
       </body>
     </html>

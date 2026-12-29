@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { RouteLink as Link } from "./RouteTransition";
 import { useEffect, useState, useRef, type ReactNode } from "react";
 import { easeInOut, motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, ArrowUpRight, Snowflake, Trophy } from "lucide-react";
@@ -11,6 +11,8 @@ import { CanIllustration } from "@/components/LandingSkeleton";
 import LandingScroll from "@/components/LandingScroll";
 import StampButton from "@/components/StampButton";
 import { useT } from "@/src/lib/i18n";
+import { localizeTraceValue } from "@/src/locales/trace";
+import { SHOW_LANDING_EPILOGUE } from "@/src/lib/landing";
 import type { ProductLot, TraceStage } from "@/src/lib/trace";
 import { PROGRAM_ID, solscanAccountUrl, solscanTxUrl as explorerUrl } from "@/src/lib/toro";
 import ProcessDiagram from "./ProcessDiagram";
@@ -140,18 +142,19 @@ function Hero({ source, animated }: { source: TraceStage | undefined; animated: 
 
 function TheCatch({ lot, source }: { lot: ProductLot | null; source: TraceStage | undefined }) {
   const batch = lot?.batches[0];
-  const { t } = useT();
+  const { t, locale } = useT();
   const { titleA, titleB, body, sigLabel, manifest, spec } = t.landing.catchChapter;
+  const displayValue = (key: string) => localizeTraceValue(locale, key, String(d(source, key)));
   const weight = d(source, "Catch Weight (kg)");
   const fields = [
-    { label: spec.species, value: d(source, "Fish Species"), featured: true },
+    { label: spec.species, value: displayValue("Fish Species"), featured: true },
     { label: spec.weight, value: weight === "." ? weight : `${weight} kg`, featured: true },
-    { label: spec.method, value: d(source, "Fishing Method") },
+    { label: spec.method, value: displayValue("Fishing Method") },
     { label: spec.date, value: d(source, "Catch Date") },
     { label: spec.region, value: d(source, "Region") },
-    { label: spec.area, value: d(source, "Catch Area") },
-    { label: spec.sourceType, value: d(source, "Source Type") },
-    { label: spec.foodSafety, value: d(source, "HACCP Certified") },
+    { label: spec.area, value: displayValue("Catch Area") },
+    { label: spec.sourceType, value: displayValue("Source Type") },
+    { label: spec.foodSafety, value: displayValue("HACCP Certified") },
   ];
 
   return (
@@ -192,7 +195,7 @@ function TheFactory({ lot, inventory, manufacturing }: {
   inventory: TraceStage | undefined;
   manufacturing: TraceStage | undefined;
 }) {
-  const { t } = useT();
+  const { t, locale } = useT();
   const contentRef = useRef<HTMLDivElement>(null);
   const inView = useInView(contentRef, { amount: 0.5 });
   const { title, location, input, output, record, spec, body, sigLabel, videoCaption } = t.landing.factoryChapter;
@@ -200,7 +203,7 @@ function TheFactory({ lot, inventory, manufacturing }: {
   const wastage = d(manufacturing, "Wastage (kg)");
   const fields = [
     [spec.factory, d(manufacturing, "Factory Name")],
-    [spec.storedAt, d(inventory, "Inventory Location")],
+    [spec.storedAt, localizeTraceValue(locale, "Inventory Location", String(d(inventory, "Inventory Location")))],
     [spec.received, d(inventory, "Inventory Received")],
     [spec.productionDate, d(manufacturing, "Production Date")],
     [spec.packagingDate, d(manufacturing, "Packaging Date")],
@@ -704,6 +707,79 @@ function Expansion({ map }: { map: ReactNode }) {
   );
 }
 
+/* ═══ ACHIEVEMENTS · awards and recognition ═══ */
+
+const VIDEO_URL = "https://www.facebook.com/share/v/1D1Abp9fiK/";
+const VIDEO_EMBED = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent("https://www.facebook.com/reel/2051468158900000")}&show_text=false`;
+
+function Achievements() {
+  const { t } = useT();
+  const a = t.achievements;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState<(typeof a.items)[number] | null>(null);
+  return (
+    <section id="achievements" aria-labelledby="achievements-title" className={styles.chapterSection}>
+      <div data-landing-center className={`${styles.chapterContent} ${styles.chapterStack}`}>
+        <ChapterHeading id="achievements-title" num="08" kicker={a.kicker}
+          title={<>{a.titleA} <em className={styles.goldEmphasis}>{a.titleEm}</em></>} />
+        <div className={styles.achievementLead}>
+          <p className={styles.chapterBody}>{a.body}</p>
+          <figure className={styles.achievementVideo}>
+            <div className={styles.achievementFrame}>
+              <iframe
+                src={VIDEO_EMBED}
+                title={a.video.title}
+                loading="lazy"
+                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                allowFullScreen
+              />
+            </div>
+            <figcaption className={`${styles.compact} flex items-center justify-between gap-3`}>
+              <span><span className={`${styles.catchAccent} ${styles.metadata} font-mono-data`}>{a.video.label}</span> {a.video.title}</span>
+              <a href={VIDEO_URL} target="_blank" rel="noopener noreferrer" className={`${styles.textLink} inline-flex min-h-11 items-center gap-1.5`}>
+                {a.video.link}<ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+            </figcaption>
+          </figure>
+        </div>
+        <ul className={styles.achievementGrid}>
+          {a.items.map((item, i) => (
+            <li key={item.image}>
+              <button
+                type="button"
+                aria-label={`${item.name} — ${a.open}`}
+                onClick={() => { setOpen(item); dialog.current?.showModal(); }}
+                className={`${styles.achievementCard}`}
+              >
+                <img src={`/achievements/${item.image}.webp`} alt="" width={1920} height={1080} loading="lazy" decoding="async" />
+                <span className={`${styles.catchAccent} ${styles.metadata} font-mono-data`}>{String(i + 1).padStart(2, "0")}</span>
+                <span className={styles.compact}>{item.name}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <dialog
+        ref={dialog}
+        aria-label={open?.name}
+        onClose={() => setOpen(null)}
+        onClick={(e) => { if (e.target === dialog.current) dialog.current?.close(); }}
+        className={styles.achievementDialog}
+      >
+        {open && (
+          <>
+            <img src={`/achievements/${open.image}.webp`} alt={open.name} />
+            <div className={styles.achievementDialogBar}>
+              <p className={styles.compact}>{open.name}</p>
+              <button type="button" onClick={() => dialog.current?.close()} className={`${styles.textLink} ${styles.compact} min-h-11 shrink-0`}>{a.close}</button>
+            </div>
+          </>
+        )}
+      </dialog>
+    </section>
+  );
+}
+
 /* ═══ PARTNERS ═══ */
 
 const partners = [
@@ -759,10 +835,6 @@ function PartnerStrip() {
 }
 
 /* ═══ EPILOGUE · recognition, crew ═══ */
-
-// Hidden while TORO is in a startup competition that requires the team to stay anonymous
-// (no backers, awards, crew names or social links). Set to true to bring the chapter back.
-const SHOW_EPILOGUE = false;
 
 const team = [
   { name: "Tron", image: "/team-mascot/Blockchain.png", twitter: "https://x.com/Trx_Tra" },
@@ -845,7 +917,8 @@ export default function LandingPageClient({ lot, expansionMap }: {
   expansionMap: ReactNode;
 }) {
   const { state, onReady } = useLandingOcean();
-  const animated = state.mode === "full";
+  const animated = !useReducedMotion();
+  const canAnimateCan = animated && state.mode === "full";
   const batch = lot?.batches[0];
   const source = stageOf(batch?.trace, 1);
   const inventory = stageOf(batch?.trace, 2);
@@ -860,11 +933,12 @@ export default function LandingPageClient({ lot, expansionMap }: {
       <TheCatch source={source} lot={lot} />
       <TheFactory inventory={inventory} manufacturing={manufacturing} lot={lot} />
       <TheProof {...{ source, inventory, manufacturing, warehouse, distribution }} />
-      <YourTurn animated={animated} />
+      <YourTurn animated={canAnimateCan} />
       <ProcessOverview />
       <Voyage />
       <Expansion map={expansionMap} />
-      {SHOW_EPILOGUE && <Epilogue />}
+      <Achievements />
+      {SHOW_LANDING_EPILOGUE && <Epilogue />}
     </LandingScroll>
   );
 }

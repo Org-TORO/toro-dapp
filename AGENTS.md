@@ -17,7 +17,7 @@ components/        Can3D (react-three-fiber), TrustGraphSimulator, TraceTreeAnim
 src/lib/trace.ts   Types + fetchProductLot() over the static JSON index
 src/lib/toro.ts    PROGRAM_ID + Solscan URL helpers — single source of truth
 src/lib/field-batch.ts  Server-only reader for field-app batches on devnet. Used by the
-                   Explorer passport fallback and app/api/field-batches.
+                   field-batches API routes that supply live data to Explorer.
 src/idl/toro.json  COPIES the program IDL. Do not hand-edit; run `pnpm run idl:sync`
 src/data/traceIndex.json  GENERATED FILE — do not hand-edit (see indexer)
 scripts/indexer-solana.ts Crawls devnet events → regenerates traceIndex.json
@@ -39,6 +39,7 @@ pnpm run idl:sync   # copy ../toro-contracts/idl/toro.json → src/idl/toro.json
 
 ## Non-negotiable conventions
 
+- **Git publishing:** Push changes only to `origin/dev`. Never push to `main`.
 - **Data source:** `src/data/traceIndex.json` is generated. After re-seeding
   devnet, re-run the indexer.
 - **IDL is a pinned artifact.** If the program's instructions/events/accounts

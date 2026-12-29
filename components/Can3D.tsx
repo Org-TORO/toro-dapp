@@ -212,6 +212,7 @@ export default function Can3D({ active }: { active: boolean }) {
       <div className="relative h-full w-full cursor-grab active:cursor-grabbing">
         <div className="absolute inset-0" hidden={rendered}><CanIllustration /></div>
         <Canvas
+          data-reveal={rendered ? "" : undefined}
           orthographic
           dpr={[1, 1.5]}
           camera={{ position: [0, 2.35, 5.6] }}

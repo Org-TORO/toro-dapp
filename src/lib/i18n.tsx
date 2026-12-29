@@ -19,11 +19,12 @@ import { en as traceEn, vi as traceVi } from "@/src/locales/trace";
 import { en as graphEn, vi as graphVi } from "@/src/locales/graph";
 import { en as storyEn, vi as storyVi } from "@/src/locales/story";
 import { en as contactEn, vi as contactVi } from "@/src/locales/contact";
+import { en as achievementsEn, vi as achievementsVi } from "@/src/locales/achievements";
 
 export type Locale = "en" | "vi";
 
-const en = { ...landingEn, ...navEn, ...traceEn, ...graphEn, ...storyEn, ...contactEn };
-const vi = { ...landingVi, ...navVi, ...traceVi, ...graphVi, ...storyVi, ...contactVi };
+const en = { ...landingEn, ...navEn, ...traceEn, ...graphEn, ...storyEn, ...contactEn, ...achievementsEn };
+const vi = { ...landingVi, ...navVi, ...traceVi, ...graphVi, ...storyVi, ...contactVi, ...achievementsVi };
 
 export type Dict = typeof en;
 

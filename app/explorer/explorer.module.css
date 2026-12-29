@@ -147,6 +147,28 @@
   gap: 0.5rem;
 }
 
+.suggestionSkeletons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.suggestionSkeletons li {
+  width: min(10.125rem, 100%);
+  flex: none;
+}
+
+.suggestionSkeleton {
+  display: block;
+  width: 100%;
+  height: 2.75rem;
+  border: 1px solid #607987;
+  border-radius: 4px;
+  background: linear-gradient(100deg, #19374b 20%, #2a4b5e 45%, #19374b 70%);
+  background-size: 220% 100%;
+  animation: detail-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
 .suggestions li {
   min-width: 0;
   max-width: 100%;
@@ -171,11 +193,15 @@
 }
 
 .passportCover {
-  padding-block: clamp(1.75rem, 5vw, 4rem);
+  padding-block: clamp(5.5rem, 8vw, 7.5rem) clamp(1.75rem, 5vw, 4rem);
   background:
     linear-gradient(90deg, #091c29 0%, #091c29ba 53%, #091c29e8 100%),
     #0a2635 url("/landing-painted-depth.webp") center 53% / cover no-repeat;
   border-bottom: 1px solid var(--rule);
+}
+
+@keyframes detail-skeleton-shimmer {
+  to { background-position: -220% 0; }
 }
 
 .passportStatus {
@@ -308,7 +334,8 @@
   border-top: 1px solid var(--color-gold);
 }
 
-.routeStops a {
+.routeStops a,
+.skeletonStop {
   position: relative;
   display: grid;
   gap: 0.625rem;
@@ -352,6 +379,26 @@
   border-top: 1px solid var(--rule);
 }
 
+.skeletonBlock {
+  display: block;
+  border-radius: 0.2rem;
+  background: linear-gradient(105deg, #263e4c 44%, #3d5a69 50%, #263e4c 56%);
+  background-size: 250% 100%;
+  animation: passport-skeleton-shimmer 1.8s linear infinite;
+}
+
+.passportFacts .skeletonBlock {
+  background-image: linear-gradient(105deg, #bed3d0 44%, #d6e5e1 50%, #bed3d0 56%);
+}
+
+.routePoint.skeletonBlock {
+  border-radius: 50%;
+}
+
+@keyframes passport-skeleton-shimmer {
+  to { background-position: 100% 0; }
+}
+
 @media (max-width: 47.99rem) {
   .passportHero { grid-template-columns: minmax(0, 1fr) minmax(4rem, 0.36fr); }
 
@@ -379,14 +426,15 @@
 @media (max-width: 35.99rem) {
   .routeStops { grid-template-columns: minmax(0, 1fr); }
 
-  .routeStops a {
+  .routeStops a,
+  .skeletonStop {
     grid-template-columns: var(--point-size) minmax(0, 1fr);
     align-items: center;
     gap: 0.75rem;
     padding: 0;
   }
 
-  .routeStops a > :last-child {
+  .routeStops :is(a, .skeletonStop) > :last-child {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
@@ -405,4 +453,9 @@
     border: 0;
     border-inline-start: 1px solid var(--color-gold);
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .suggestionSkeleton,
+  .skeletonBlock { animation: none; }
 }

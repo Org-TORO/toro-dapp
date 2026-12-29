@@ -11,6 +11,12 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  experimental: {
+    // Reuse recent page payloads on link navigation and retain recent page state.
+    // Live Explorer data refreshes through its own API instead of a route refresh.
+    staleTimes: { dynamic: 300 },
+    routerBFCache: true,
+  },
   // The Toro field app sandbox and its admin site are separate Vercel projects served under this domain.
   // /sandbox/monitor must come before /sandbox.
   async rewrites() {

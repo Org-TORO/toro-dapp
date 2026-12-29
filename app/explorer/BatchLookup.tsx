@@ -1,14 +1,17 @@
 "use client";
 
 import { useId, useState } from "react";
-import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { useT } from "@/src/lib/i18n";
+import { useRouteNavigation } from "../RouteTransition";
 import styles from "./explorer.module.css";
 
-export default function BatchLookup({ initialCode = "" }: { initialCode?: string }) {
+export default function BatchLookup({ initialCode = "", onRetry }: {
+  initialCode?: string;
+  onRetry?: () => void;
+}) {
   const { t } = useT();
-  const router = useRouter();
+  const navigate = useRouteNavigation();
   const id = useId();
   const [query, setQuery] = useState(initialCode);
 
@@ -19,9 +22,9 @@ export default function BatchLookup({ initialCode = "" }: { initialCode?: string
 
     const href = `/explorer/${encodeURIComponent(code)}`;
     if (code === initialCode) {
-      router.refresh();
+      onRetry?.();
     } else {
-      router.push(href);
+      navigate(href);
     }
   }
 
