@@ -1,4 +1,4 @@
-// Achievements page. Item names come from the original file names.
+// Achievements chapter on the landing page. Item names come from the original file names.
 const images = [
   "thai-research-institute",
   "startup-agri-hightech-third",
@@ -10,10 +10,7 @@ const images = [
 
 export const en = {
   achievements: {
-    kicker: "Achievements",
-    titleA: "Recognised",
-    titleEm: "along the way",
-    body: "Awards and activities the TORO team has achieved.",
+    title: "Prizes, and a slot on VTV2.",
     close: "Close",
     open: "View larger",
     video: { label: "VTV2", title: "TORO on VTV2", link: "Watch on Facebook" },
@@ -30,10 +27,7 @@ export const en = {
 
 export const vi: typeof en = {
   achievements: {
-    kicker: "Thành tích",
-    titleA: "Dấu ấn",
-    titleEm: "trên hành trình",
-    body: "Các giải thưởng và hoạt động mà đội ngũ TORO đã đạt được.",
+    title: "Giải thưởng, và lên sóng VTV2.",
     close: "Đóng",
     open: "Xem ảnh lớn",
     video: { label: "VTV2", title: "TORO trên VTV2", link: "Xem trên Facebook" },

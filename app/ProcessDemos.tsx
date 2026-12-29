@@ -35,7 +35,7 @@ export default function ProcessDemos({ copy }: { copy: Dict["landing"]["process"
     <>
       <div className={styles.demoActions}>
         {demos.map((demo) => (
-          <button key={demo} type="button" aria-haspopup="dialog" onClick={(event) => {
+          <button key={demo} type="button" className="drift" aria-haspopup="dialog" onClick={(event) => {
             trigger.current = event.currentTarget;
             setSelected(demo);
           }}>
@@ -73,7 +73,7 @@ export default function ProcessDemos({ copy }: { copy: Dict["landing"]["process"
                 allow="encrypted-media; picture-in-picture; fullscreen"
                 allowFullScreen
               />
-              <a className={styles.demoLink} href={`https://www.youtube.com/watch?v=${demoVideoIds[selected]}`}
+              <a className={`${styles.demoLink} drift`} href={`https://www.youtube.com/watch?v=${demoVideoIds[selected]}`}
                 target="_blank" rel="noopener noreferrer">
                 {copy.youtube}
                 <ArrowUpRight size={15} aria-hidden="true" />
