@@ -47,6 +47,32 @@ call to action.
 - Vietnamese locale (`lang="vi"`) stays; dates render `vi-VN` like the rest
   of the app.
 
+## Current design rules (2026-12-28)
+
+These win over older notes in this file.
+
+- **One chapter, one claim, one picture.** A short plain headline built from TORO-01's record, and a single thing that proves it. No kickers, chapter numbers, italics or slogans, and no fact told twice.
+- **Everything hangs in the water.** No cards, no cream or paper surfaces, no bordered panels on the landing page. Pale rope (`#cbe8e8`) on the dark sea; gold only for what you press or should notice.
+- **Pictures come from fishing:** the five records hang from a longline (TORO-01 was caught by longline), signatures are drawn in the water, the roadmap is a chart course (sailed legs solid, legs ahead dashed), the expansion is a sea map.
+- **Type:** Philosopher Bold for headlines and figures (its curves match the painted sea and the can's label), Be Vietnam Pro for text, JetBrains Mono for signatures. Three sizes per chapter: headline, lead, figures.
+- **Width:** 84rem with one gutter shared by header, chapters and footer. Layouts differ from chapter to chapter and use the edges.
+- **Height:** content sets it, on every screen. No chapter fills the window: the next one is in view before the last one ends (about 430 to 670px each on desktop, headlines up to 3.5rem).
+- **One rope joins the chapters** on wide screens (`components/StoryRope.tsx`): from the boat, behind the phone, along the longline, under the can, past the signatures and the roadmap, home to Quy Nhơn. It never crosses text and never ends in open water.
+- **Roadmap:** one pencilled arrow, "We are here", points at the current phase (`CURRENT_PHASE` in `app/LandingChapters.tsx`). It is the only handwriting (Patrick Hand) on the page.
+- **Scroll:** paced, but gently (`LINGER` 0.4), so it does not stop at each chapter.
+- **Sea life frames the copy.** Two jellyfish stay in the margins; on phones a soft dark shade keeps text readable.
+- **Arrival:** titles start refracted, as if seen through water, and settle clear in about 1s. Blocks rise behind them, once.
+- **Hover depends on the control:**
+  - solid button (`.buoy`): rocks once like a float; its fill never changes
+  - text link (`.drift`): the arrow or label is carried a few pixels
+  - navigation (`.swim`): a small gold tuna swims in under the label
+  - outlined, empty button (`.tide`): water rises inside the outline
+  - record on the longline: the hook is tugged as if something bit
+  - award in the list: the name moves in a little; the selected one is gold
+  - never a brighter colour plus an underline, and never water over a solid button or a text link
+- **Page change:** the painted shallows, then the deep, sweep over the window while the can's own tuna swim past the next page's name. Browser back and forward play it too, from the opposite direction, and return to the earlier scroll position.
+- Reduced motion turns all of this off.
+
 ## Removed from the old page
 
 - Stats bar (fold key facts into chapters)
