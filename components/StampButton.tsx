@@ -2,7 +2,7 @@
 
 /* TORO's signature button: the custody stamp.
    Double-ring border like a passport / chain-of-custody stamp, mono type,
-   a hand-stamped tilt that presses straight on hover.
+   a hand-stamped tilt that straightens as the tide rises inside it.
    Reuse anywhere a primary call-to-action appears. */
 
 import { ReactNode } from "react";
@@ -20,12 +20,12 @@ export default function StampButton({
     <a
       href={href}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className="group inline-flex -rotate-1 hover:rotate-0 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300"
+      className="inline-flex -rotate-1 hover:rotate-0 active:scale-[0.98] transition-transform duration-300"
     >
       {/* outer ring */}
-      <span className="border border-gold/50 rounded-lg p-[3px] group-hover:border-gold/80 transition-colors duration-300">
+      <span className="border border-gold/50 rounded-lg p-[3px]">
         {/* inner ring */}
-        <span className="flex items-center gap-3 border border-gold/25 rounded-[5px] px-7 py-3.5 bg-gold/[0.04] group-hover:bg-gold/10 transition-colors duration-300">
+        <span className="flex items-center gap-3 border border-gold/25 rounded-[5px] px-7 py-3.5 bg-gold/[0.04] tide">
           <span className="font-mono-data text-sm tracking-[0.12em] uppercase text-gold">
             {children}
           </span>

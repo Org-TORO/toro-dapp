@@ -122,7 +122,7 @@ export default function ContactPage() {
               <p className={styles.error} role="alert">{contact.error.body}</p>
             )}
 
-            <button type="submit" disabled={status === "sending"} className={styles.action}>
+            <button type="submit" disabled={status === "sending"} className={`${styles.action} buoy`}>
               {status === "sending" ? contact.form.sending : contact.form.submit}
               <ArrowRight size={18} aria-hidden="true" />
             </button>

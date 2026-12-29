@@ -29,7 +29,7 @@ function PortMarker({ port, home = false }: { port: Port; home?: boolean }) {
 
   return (
     <g fill={color}>
-      {home && <circle cx={x} cy={y} r={9} fill="none" stroke={color} strokeWidth={0.8} opacity={0.55} />}
+      {home && <circle data-rope-in="0.5 0.5" cx={x} cy={y} r={9} fill="none" stroke={color} strokeWidth={0.8} opacity={0.55} />}
       <circle cx={x} cy={y} r={home ? 4.5 : 3.5} />
     </g>
   );

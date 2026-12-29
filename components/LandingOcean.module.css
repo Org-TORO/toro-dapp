@@ -64,13 +64,14 @@
 .nightToggle {
   position: fixed;
   z-index: 35;
-  inset-inline-end: max(1rem, env(safe-area-inset-right));
+  inset-inline-end: max(0.6rem, env(safe-area-inset-right));
   inset-block-end: max(1rem, env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
-  gap: var(--landing-space-2);
+  justify-content: center;
+  width: 44px;
   min-height: 44px;
-  padding: 0 var(--landing-space-3);
+  padding: 0;
   border: 1px solid #bce5ed60;
   border-radius: 999px;
   background: #0a1628eb;
@@ -78,6 +79,10 @@
   font-size: var(--landing-type-compact);
   font-weight: 600;
   cursor: pointer;
+}
+
+.nightToggle span {
+  display: none;
 }
 
 .nightToggle:hover {
@@ -97,13 +102,6 @@
   .nightToggle {
     inset-inline-end: max(0.75rem, env(safe-area-inset-right));
     inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
-    justify-content: center;
-    width: 44px;
-    padding: 0;
-  }
-
-  .nightToggle span {
-    display: none;
   }
 }
 

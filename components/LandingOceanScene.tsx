@@ -16,19 +16,18 @@ import styles from "./LandingOcean.module.css";
 
 const tunaSchools = [
   {
-    y: -6.8, z: -1.8, direction: 1, startX: -7, speed: 2.16,
+    y: -5.9, z: -5.2, direction: 1, startX: -7, speed: 2.16,
     // Stagger each fish by distance behind the leader, height, and depth.
     offsets: [[0, 0, 0], [2.6, -0.36, -1.15], [5.5, 0.2, 0.65]],
   },
   {
-    y: -16, z: -3.2, direction: -1, startX: 12, speed: 2.32,
+    y: -16, z: -6.4, direction: -1, startX: 12, speed: 2.32,
     offsets: [[0, 0, 0], [2.2, 0.48, -1.45], [4.8, -0.34, 0.8], [7.6, 0.08, -0.7]],
   },
 ];
 const fullTurn = 2 * Math.PI;
 const jellyLocations = [
-  [-1.35, -5.5, 0], [1.9, -10.2, -2.6], [-2.2, -16.7, -2.8],
-  [1.7, -22.1, 0.5], [-1.45, -27.7, -1.5], [2.1, -33.2, -3.2],
+  [1.9, -10.2, -2.6], [-1.45, -27.7, -1.5],
 ];
 const deeperTravel = 29;
 
@@ -94,7 +93,7 @@ export default function LandingOceanScene({
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        canvas, antialias: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: true,
+        canvas, antialias: true, powerPreference: "low-power", failIfMajorPerformanceCaveat: true,
       });
     } catch {
       onReady(false);
@@ -210,7 +209,7 @@ export default function LandingOceanScene({
       shown = next;
       onReady(next);
     };
-    let pixelBudget = 1_200_000;
+    let pixelBudget = 2_100_000;
     let sampleFrames = 0;
     let sampleTime = 0;
     let slowWindows = 0;
@@ -218,7 +217,7 @@ export default function LandingOceanScene({
       width = canvas.clientWidth;
       height = canvas.clientHeight;
       if (width === 0 || height === 0) return;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.35, Math.sqrt(pixelBudget / (width * height))));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5, Math.sqrt(pixelBudget / (width * height))));
       renderer.setSize(width, height, false);
       renderHeight.value = canvas.height;
       camera.aspect = width / height;
@@ -376,12 +375,13 @@ export default function LandingOceanScene({
         });
       });
       jellies.forEach(({ jelly, bell, arms }, i) => {
-        const [x, y, z] = jellyLocations[i];
+        const [side, y, z] = jellyLocations[i];
         jelly.visible = camera.position.y < -1 && Math.abs(camera.position.y - y) < 7;
         if (!jelly.visible) return;
         const pulse = (1 + Math.sin(t * 1.45 + i * 1.37)) * 0.5;
-        const spread = Math.min(1, camera.aspect / 0.72);
-        jelly.position.set((x + Math.sin(t * 0.33 + i) * 0.52) * spread, y + Math.sin(t * 0.58 + i) * 0.34, z);
+        // Drift in the margins, so the jellyfish frame the chapters and never cross the text.
+        const edge = lens.x * (camera.position.z - z);
+        jelly.position.set(Math.sign(side) * edge * (0.92 + Math.sin(t * 0.33 + i) * 0.03), y + Math.sin(t * 0.58 + i) * 0.34, z);
         jelly.scale.setScalar((0.82 + (i % 3) * 0.19) * 0.65);
         jelly.rotation.z = Math.sin(t * 0.53 + i) * 0.12;
         const contraction = 1 - pulse * 0.16;

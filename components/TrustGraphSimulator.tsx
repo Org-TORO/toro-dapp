@@ -423,7 +423,7 @@ export default function TrustGraphSimulator({ motionPaused = false }: { motionPa
         {analysisComplete ? (
           <button
             type="button"
-            className={`${ocean.textLink} ${styles.reset}`}
+            className={`${ocean.textLink} drift ${styles.reset}`}
             onClick={() => {
               setScanStage(0);
               setStatus("NORMAL");

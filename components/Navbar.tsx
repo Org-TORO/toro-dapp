@@ -71,7 +71,7 @@ export default function Navbar() {
     { href: "/trustgraph", label: "reviewGraph" },
     { href: "/contact", label: "contact" },
   ];
-  const controlClass = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-white/15 text-white/80 hover:text-white";
+  const controlClass = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-white/15 text-white/80 tide";
 
   return (
     <nav
@@ -82,7 +82,7 @@ export default function Navbar() {
           : "bg-[#0a1628]/45 backdrop-blur-sm"
       }`}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2 sm:px-6 xl:gap-4 xl:px-10 xl:py-5">
+      <div className="mx-auto flex max-w-[84rem] items-center justify-between gap-2 px-3 py-2 sm:px-6 xl:gap-4 xl:px-[clamp(1.25rem,4.5vw,5rem)] xl:py-5">
         <Link href="/" onClick={() => setMenuOpen(false)} className="flex min-h-11 shrink-0 items-center gap-3">
           <img src="/toro-nav-logo.webp" alt="TORO" className="h-8 w-auto object-contain xl:h-10" />
           <span aria-hidden="true" className="hidden text-xl font-semibold tracking-tight text-white sm:inline">
@@ -113,7 +113,7 @@ export default function Navbar() {
               prefetch
               aria-current={href === pathname ? "page" : undefined}
               onClick={() => setMenuOpen(false)}
-              className="flex min-h-11 items-center rounded-lg px-3 font-medium text-white/75 hover:bg-white/5 hover:text-white aria-[current=page]:text-gold xl:min-h-0 xl:rounded-none xl:px-0 xl:whitespace-nowrap xl:hover:bg-transparent"
+              className="flex min-h-11 items-center rounded-lg px-3 font-medium text-white/75 swim aria-[current=page]:text-gold xl:min-h-0 xl:rounded-none xl:px-0 xl:whitespace-nowrap"
             >
               {t.nav[label]}
             </Link>
@@ -123,7 +123,7 @@ export default function Navbar() {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => setMenuOpen(false)}
-            className="flex min-h-11 items-center rounded-lg px-3 font-medium text-white/75 hover:bg-white/5 hover:text-white xl:hidden"
+            className="flex min-h-11 items-center rounded-lg px-3 font-medium text-white/75 drift xl:hidden"
           >
             {t.nav.contracts}
           </a>
@@ -142,14 +142,14 @@ export default function Navbar() {
             href={solscanAccountUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden min-h-11 items-center justify-center rounded-lg border border-white/15 px-4 text-center text-sm font-medium text-white/75 hover:text-white xl:inline-flex"
+            className="hidden min-h-11 items-center justify-center rounded-lg border border-white/15 px-4 text-center text-sm font-medium text-white/75 tide xl:inline-flex"
           >
             {t.nav.contracts}
           </a>
           <Link
             href="/explorer"
             onClick={() => setMenuOpen(false)}
-            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-ocean px-3 text-center text-sm font-semibold text-deep hover:bg-ocean/90 xl:px-5"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-ocean px-3 text-center text-sm font-semibold text-deep buoy xl:px-5"
           >
             {t.nav.startTracing}
           </Link>

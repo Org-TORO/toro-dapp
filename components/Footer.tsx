@@ -11,7 +11,7 @@ export default function Footer() {
   return (
     <footer className="w-full bg-gradient-to-b from-[#0a1628] via-[#091426] to-[#050e1a] border-t border-white/[0.06]">
       {/* Main footer content */}
-      <div className="mx-auto max-w-7xl px-5 py-10 md:px-10 md:py-16">
+      <div className="mx-auto max-w-[84rem] px-[clamp(1.25rem,4.5vw,5rem)] py-10 md:py-16">
         <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-8">
           {/* Left: Logo and CTA */}
           <div className="col-span-2 md:col-span-1">
@@ -35,15 +35,15 @@ export default function Footer() {
           <div>
             <h3 className="text-white font-semibold text-sm mb-4 uppercase tracking-wider">{t.footer.aboutToro}</h3>
             <div className="space-y-3">
-              <Link href="/#about" className="block text-white/60 hover:text-white text-sm transition-colors no-underline">
+              <Link href="/#about" className="block text-white/60 text-sm no-underline drift">
                 {t.footer.about}
               </Link>
               {SHOW_LANDING_EPILOGUE && (
-                <Link href="/#team" className="block text-white/60 hover:text-white text-sm transition-colors no-underline">
+                <Link href="/#team" className="block text-white/60 text-sm no-underline drift">
                   {t.footer.team}
                 </Link>
               )}
-              <a href={solscanAccountUrl()} target="_blank" rel="noopener noreferrer" className="block text-white/60 hover:text-ocean text-sm transition-colors no-underline flex items-center gap-1.5">
+              <a href={solscanAccountUrl()} target="_blank" rel="noopener noreferrer" className="block text-white/60 text-sm no-underline drift flex items-center gap-1.5">
                 {t.footer.contracts}
                 <ExternalLink className="w-3 h-3" />
               </a>
@@ -54,13 +54,13 @@ export default function Footer() {
           <div>
             <h3 className="text-white font-semibold text-sm mb-4 uppercase tracking-wider">{t.footer.social}</h3>
             <div className="space-y-3">
-              <a href="https://www.facebook.com/profile.php?id=61594254938241" target="_blank" rel="noopener noreferrer" className="block text-white/60 hover:text-white text-sm transition-colors no-underline">
+              <a href="https://www.facebook.com/profile.php?id=61594254938241" target="_blank" rel="noopener noreferrer" className="block text-white/60 text-sm no-underline drift">
                 Facebook
               </a>
-              <a href="https://x.com/ToroProtocol" target="_blank" rel="noopener noreferrer" className="block text-white/60 hover:text-white text-sm transition-colors no-underline">
+              <a href="https://x.com/ToroProtocol" target="_blank" rel="noopener noreferrer" className="block text-white/60 text-sm no-underline drift">
                 X
               </a>
-              <a href="https://www.linkedin.com/company/toro-protocol" target="_blank" rel="noopener noreferrer" className="block text-white/60 hover:text-white text-sm transition-colors no-underline">
+              <a href="https://www.linkedin.com/company/toro-protocol" target="_blank" rel="noopener noreferrer" className="block text-white/60 text-sm no-underline drift">
                 LinkedIn
               </a>
             </div>
@@ -72,7 +72,7 @@ export default function Footer() {
       <div className="border-t border-white/[0.06]" />
 
       {/* Copyright */}
-      <div className="max-w-7xl mx-auto px-6 md:px-10 py-8 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-white/40">
+      <div className="max-w-[84rem] mx-auto px-[clamp(1.25rem,4.5vw,5rem)] py-8 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-white/40">
         <p>© {new Date().getFullYear()} TORO. {t.footer.rights}</p>
         <div className="flex items-center gap-4 text-xs">
           <span>Solana Devnet</span>

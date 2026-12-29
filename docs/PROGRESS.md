@@ -1668,3 +1668,12 @@ re-verified.
 ## 2026-12-28 — Achievements on the landing page
 
 New landing chapter 08 `Achievements` (`app/LandingPageClient.tsx`, styles at the end of `landing-content.module.css`): VTV2 video (Facebook embed) plus six award cards that open a full-size dialog. Strings in `src/locales/achievements.ts` (EN + VI, names from the original file names), images in `public/achievements/` (Thailand photo has contact details blurred). No separate page.
+
+## 2026-12-28 — Landing design pass: layout, hover, page change
+
+Production build passes. The rules now in force are in `docs/LANDING-REDESIGN.md`, "Current design rules".
+- **Layout:** chapters live in `app/LandingChapters.tsx` + `app/landing-story.module.css`, one claim and one picture each, rewritten copy in EN and VI. `app/ProcessDiagram.tsx` is removed. A first version with cream logbook panels and Bricolage Grotesque was rejected as off-theme; records now hang from a longline and headings use Philosopher. Chapters no longer fill the screen; one rope (`components/StoryRope.tsx`) runs through them.
+- **Motion:** `components/useSurfacing.ts` (titles settle out of refraction, blocks rise), per-control hovers in `app/globals.css`, painted swell in `app/PageChange.tsx`, also for browser back and forward.
+- **Scene:** two jellyfish in the margins, tuna schools further back, antialiasing on.
+- **Factory video** is a poster that loads YouTube on click.
+- **Scroll** (`components/useSmoothScroll.ts`, `src/lib/scroll-pace.ts`): paced wheel, keys and `#links`; a little slower around a chapter, never snaps. Touch and reduced motion stay native.
