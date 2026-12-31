@@ -56,7 +56,7 @@ export function Catch({ source }: { source?: TraceStage }) {
   const c = t.landing.catchChapter;
   const value = (key: string) => localizeTraceValue(locale, key, detail(source, key));
   return (
-    <section id="catch" data-rope-out="0.72 -0.1, 0.66 0.5" data-landing-center aria-labelledby="catch-title" className={`${styles.chapter} ${styles.catch}`}>
+    <section id="catch" data-rope-out="~0.72 -0.1, ~0.66 0.5" data-landing-center aria-labelledby="catch-title" className={`${styles.chapter} ${styles.catch}`}>
       <h2 id="catch-title">{c.title(value("Fish Species"), value("Fishing Method").toLowerCase(), detail(source, "Region"))}</h2>
       <div id="about" className={styles.foot}>
         <p data-rise="80" className={styles.lead}>{c.body}</p>
@@ -125,7 +125,7 @@ export function Proof({ source, inventory, manufacturing, warehouse, distributio
         <h2 id="proof-title">{c.title}</h2>
         <p data-rise="80" className={styles.lead}>{c.body}</p>
       </header>
-      <div data-rise="160" data-rope-in="1 0" data-rope-out="0 0, -0.022 0.8" className={styles.longline}>
+      <div data-rise="160" data-rope-in="1 0" data-rope-out="0 0, ~-0.022 0.8" className={styles.longline}>
         <svg className={styles.mainline} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 0Q50 200 100 0" />
         </svg>
@@ -204,7 +204,7 @@ export function Process() {
   }, [inView, still]);
   return (
     <section id="process" data-landing-center aria-labelledby="process-title" className={`${styles.chapter} ${styles.process}`}>
-      <div ref={card} data-rise="120" data-rope-in="-0.07 0.1" className={styles.record} aria-hidden="true">
+      <div ref={card} data-rise="120" data-rope-in="~-0.07 0.1" className={styles.record} aria-hidden="true">
         <div key={stage} data-signing={inView && !still} className={styles.recordPage}>
           <p>{c.stages[STAGES[stage]]}</p>
           <ul role="list">
@@ -244,7 +244,7 @@ export function Voyage() {
   return (
     <section id="voyage" data-landing-center aria-labelledby="voyage-title" className={`${styles.chapter} ${styles.voyage}`}>
       <h2 id="voyage-title">{c.title}</h2>
-      <ol ref={chart} role="list" data-rise="120" data-drawn={seen} data-rope-in="0.93 0" className={styles.calendar}>
+      <ol ref={chart} role="list" data-rise="120" data-drawn={seen} data-rope-in="~0.93 0" className={styles.calendar}>
         {c.phases.map((phase, i) => (
           <li
             key={phase.title}

@@ -576,11 +576,10 @@
     block-size: 100%;
     overflow: visible;
     fill: none;
-    stroke: #cbe8e8;
     stroke-width: 2;
     stroke-linecap: round;
+    stroke-linejoin: round;
     pointer-events: none;
-    mask-image: linear-gradient(transparent, #000 10rem);
   }
 
   .chapter {
