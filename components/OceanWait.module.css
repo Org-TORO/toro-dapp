@@ -1,0 +1,79 @@
+/* The deep of the page-change swell (app/PageChange.tsx), so one runs into the other. */
+.water {
+  --crest: 110px;
+  position: fixed;
+  inset: calc(-1 * var(--crest)) 0 0;
+  z-index: 49;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1.25rem;
+  padding-block-start: var(--crest);
+  background: linear-gradient(#0b5468, #06314a 70%);
+  color: #cbe6e8;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='110'%3E%3Cpath d='M0 110L0 66.1L30 73.6L60 79.7L90 84.3L120 87.2L150 88.6L180 88.6L210 87.6L240 85.8L270 83.6L300 81.3L330 79.2L360 77.4L390 76.0L420 75.0L450 74.3L480 73.6L510 72.7L540 71.4L570 69.2L600 66.1L630 61.9L660 56.6L690 50.3L720 43.2L750 35.7L780 28.1L810 20.9L840 14.6L870 9.7L900 6.5L930 5.3L960 6.3L990 9.4L1020 14.5L1050 21.4L1080 29.7L1110 38.8L1140 48.2L1170 57.5L1200 66.1L1200 110Z'/%3E%3C/svg%3E") 0 0 / 1200px var(--crest) repeat-x,
+    linear-gradient(#000 0 0) 0 calc(var(--crest) - 1px) / 100% 100% no-repeat;
+  animation: give-up 0s 15s forwards;
+}
+
+/* The script is running and will say when the scene is ready. */
+.water[data-live] {
+  animation: none;
+}
+
+.water[data-over] {
+  visibility: hidden;
+  translate: 0 100%;
+  pointer-events: none;
+  /* The scene fades in under the water first. */
+  transition: translate 1000ms cubic-bezier(0.6, 0.05, 0.3, 1) 260ms, visibility 0s 1260ms;
+}
+
+@keyframes give-up {
+  to { visibility: hidden; }
+}
+
+.float {
+  inline-size: min(20rem, 70vw);
+  mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+}
+
+.float svg {
+  display: block;
+  inline-size: 100%;
+  stroke: #cbe8e8;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.buoy {
+  transform-origin: 160px 45px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .line {
+    animation: run 2.4s linear infinite;
+  }
+
+  .buoy {
+    animation: bob 2.4s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .water[data-over] {
+    translate: none;
+    opacity: 0;
+    transition: opacity 300ms ease-out 260ms, visibility 0s 560ms;
+  }
+}
+
+@keyframes run {
+  to { transform: translateX(80px); }
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(5px) rotate(-7deg); }
+  50% { transform: translateY(-5px) rotate(7deg); }
+}

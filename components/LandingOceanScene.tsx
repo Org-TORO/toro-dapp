@@ -459,7 +459,7 @@ export default function LandingOceanScene({
       load("/landing-shallows-ambient.webp"),
       load("/landing-shallows-shafts.webp"),
     ])
-      .then(([skyPaint, shallowsPaint, boatPaint, depthPaint, ambientPaint, masks]) => {
+      .then(async ([skyPaint, shallowsPaint, boatPaint, depthPaint, ambientPaint, masks]) => {
         if (!active || !skyPaint || !shallowsPaint || !boatPaint || !depthPaint || !ambientPaint || !masks) return;
         hullPaint.value = boatPaint;
         waterPaint.value = shallowsPaint;
@@ -481,6 +481,9 @@ export default function LandingOceanScene({
         world.renderOrder = -1;
         world.frustumCulled = false;
         scene.add(world);
+        // Built off the main thread where the browser can, so the waiting screen keeps moving.
+        await renderer.compileAsync(scene, camera);
+        if (!active) return;
         assetsReady = true;
         schedule();
       })

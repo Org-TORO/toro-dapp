@@ -26,7 +26,7 @@ const stageOf = (traces: TraceStage[] | undefined, stage: number) =>
 
 /* ═══ CHAPTER 0 · THE CAN ═══ */
 
-function Hero({ source, animated }: { source: TraceStage | undefined; animated: boolean }) {
+function Hero({ source, animated, shown }: { source: TraceStage | undefined; animated: boolean; shown: boolean }) {
   const { t } = useT();
   const heroRef = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
@@ -49,7 +49,7 @@ function Hero({ source, animated }: { source: TraceStage | undefined; animated: 
       <motion.div
         className={styles.heroLayout}
         data-animated={animated}
-        data-in-view={inView}
+        data-in-view={shown && inView}
         style={!animated || reduceMotion ? undefined : { opacity, y: copyY }}
       >
         <div>
@@ -201,7 +201,6 @@ export default function LandingPageClient({ lot, expansionMap }: {
   const story = useRef<HTMLDivElement>(null);
   useSurfacing(story);
   const animated = !useReducedMotion();
-  const canAnimateCan = animated && state.mode === "full";
   const batch = lot?.batches[0];
   const source = stageOf(batch?.trace, 1);
   const inventory = stageOf(batch?.trace, 2);
@@ -212,13 +211,13 @@ export default function LandingPageClient({ lot, expansionMap }: {
   return (
     <LandingScroll animated={animated} className={styles.landing}>
       <LandingOcean state={state} onReady={onReady} />
-      <Hero source={source} animated={animated} />
+      <Hero source={source} animated={animated} shown={state.mode !== "loading"} />
       <div ref={story} className="relative">
       <StoryRope story={story} />
       <Catch source={source} />
       <Factory lot={lot} manufacturing={manufacturing} />
       <Proof {...{ source, inventory, manufacturing, warehouse, distribution }} />
-      <YourTurn code={STORY_LOT_CODE} animated={canAnimateCan} />
+      <YourTurn code={STORY_LOT_CODE} ocean={state.mode === "full" && !animated ? "fallback" : state.mode} />
       <Process />
       <Voyage />
       <Expansion map={expansionMap} />

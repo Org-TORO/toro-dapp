@@ -8,7 +8,6 @@ import { ArrowUpRight, Play } from "lucide-react";
 import { useInView, useReducedMotion } from "framer-motion";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import LazySection from "@/components/LazySection";
 import { CanIllustration } from "@/components/LandingSkeleton";
 import { useT } from "@/src/lib/i18n";
 import { solscanAccountUrl, solscanTxUrl } from "@/src/lib/toro";
@@ -18,10 +17,7 @@ import ProcessDemos, { TORO_DEMO_VIDEO_ID } from "./ProcessDemos";
 import { RouteLink as Link } from "./RouteTransition";
 import styles from "./landing-story.module.css";
 
-const Can3D = dynamic(() => import("@/components/Can3D"), {
-  ssr: false,
-  loading: () => <CanIllustration />,
-});
+const Can3D = dynamic(() => import("@/components/Can3D"), { ssr: false });
 
 const detail = (trace: TraceStage | undefined, key: string) => String(trace?.details[key] ?? "–");
 const shortSignature = (signature: string) => `${signature.slice(0, 4)}…${signature.slice(-4)}`;
@@ -56,7 +52,7 @@ export function Catch({ source }: { source?: TraceStage }) {
   const c = t.landing.catchChapter;
   const value = (key: string) => localizeTraceValue(locale, key, detail(source, key));
   return (
-    <section id="catch" data-rope-out="0.72 -0.1, 0.66 0.5" data-landing-center aria-labelledby="catch-title" className={`${styles.chapter} ${styles.catch}`}>
+    <section id="catch" data-rope-out="~0.72 -0.1, ~0.66 0.5" data-landing-center aria-labelledby="catch-title" className={`${styles.chapter} ${styles.catch}`}>
       <h2 id="catch-title">{c.title(value("Fish Species"), value("Fishing Method").toLowerCase(), detail(source, "Region"))}</h2>
       <div id="about" className={styles.foot}>
         <p data-rise="80" className={styles.lead}>{c.body}</p>
@@ -125,7 +121,7 @@ export function Proof({ source, inventory, manufacturing, warehouse, distributio
         <h2 id="proof-title">{c.title}</h2>
         <p data-rise="80" className={styles.lead}>{c.body}</p>
       </header>
-      <div data-rise="160" data-rope-in="1 0" data-rope-out="0 0, -0.022 0.8" className={styles.longline}>
+      <div data-rise="160" data-rope-in="1 0" data-rope-out="0 0, ~-0.022 0.8" className={styles.longline}>
         <svg className={styles.mainline} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 0Q50 200 100 0" />
         </svg>
@@ -150,8 +146,9 @@ export function Proof({ source, inventory, manufacturing, warehouse, distributio
   );
 }
 
-/* The can itself. */
-export function YourTurn({ code, animated }: { code: string; animated: boolean }) {
+/* The can itself. It starts loading as soon as the ocean is up, long before
+   anyone scrolls here; the flat picture is only for devices without 3D. */
+export function YourTurn({ code, ocean }: { code: string; ocean: "loading" | "full" | "fallback" }) {
   const { t } = useT();
   const c = t.landing.yourTurn;
   const can = useRef<HTMLDivElement>(null);
@@ -160,11 +157,8 @@ export function YourTurn({ code, animated }: { code: string; animated: boolean }
     <section id="your-turn" data-landing-center aria-labelledby="your-turn-title" className={`${styles.chapter} ${styles.turn}`}>
       <h2 id="your-turn-title">{c.title}</h2>
       <div ref={can} data-rope-in="0.5 0.12" data-rope-out="0.5 0.88" className={styles.can}>
-        {animated ? (
-          <LazySection minHeight={0} rootMargin="160px" className="h-full" fallback={<CanIllustration />}>
-            <Can3D active={inView} />
-          </LazySection>
-        ) : <CanIllustration />}
+        {ocean === "full" && <Can3D active={inView} />}
+        {ocean === "fallback" && <CanIllustration />}
       </div>
       <div data-rise="120" className={styles.scan}>
         <img src="/toro-01-qr.png" alt={c.qrAlt(code)} width={256} height={256} loading="lazy" decoding="async" />
@@ -204,7 +198,7 @@ export function Process() {
   }, [inView, still]);
   return (
     <section id="process" data-landing-center aria-labelledby="process-title" className={`${styles.chapter} ${styles.process}`}>
-      <div ref={card} data-rise="120" data-rope-in="-0.07 0.1" className={styles.record} aria-hidden="true">
+      <div ref={card} data-rise="120" data-rope-in="~-0.07 0.1" className={styles.record} aria-hidden="true">
         <div key={stage} data-signing={inView && !still} className={styles.recordPage}>
           <p>{c.stages[STAGES[stage]]}</p>
           <ul role="list">
@@ -244,7 +238,7 @@ export function Voyage() {
   return (
     <section id="voyage" data-landing-center aria-labelledby="voyage-title" className={`${styles.chapter} ${styles.voyage}`}>
       <h2 id="voyage-title">{c.title}</h2>
-      <ol ref={chart} role="list" data-rise="120" data-drawn={seen} data-rope-in="0.93 0" className={styles.calendar}>
+      <ol ref={chart} role="list" data-rise="120" data-drawn={seen} data-rope-in="~0.93 0" className={styles.calendar}>
         {c.phases.map((phase, i) => (
           <li
             key={phase.title}

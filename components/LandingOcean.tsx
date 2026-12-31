@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type ComponentType } from "react";
 import { Moon, Sun } from "lucide-react";
 import { useT } from "@/src/lib/i18n";
+import OceanWait from "./OceanWait";
 import styles from "./LandingOcean.module.css";
 
 type Scene = ComponentType<{ onReady: (ready: boolean) => void; night: boolean }>;
@@ -34,6 +35,8 @@ export function useLandingOcean() {
 
     return () => {
       active = false;
+      // The router keeps a left page's DOM; its 3D is gone, so coming back waits afresh.
+      setState({ mode: "loading" });
     };
   }, [onReady]);
 
@@ -49,6 +52,7 @@ export default function LandingOcean({ state, onReady }: {
   const Scene = state.mode === "fallback" ? undefined : state.Scene;
   return (
     <>
+      <OceanWait over={state.mode !== "loading"} />
       <button
         type="button"
         className={styles.nightToggle}
@@ -61,9 +65,10 @@ export default function LandingOcean({ state, onReady }: {
       </button>
       <div aria-hidden="true" className={styles.backdrop} data-ocean-mode={state.mode} data-night={night}>
         {Scene && <Scene onReady={onReady} night={night} />}
-        {state.mode !== "full" && (
+        {/* Painted flat only where 3D cannot run, never as a stand-in while it loads. */}
+        {state.mode === "fallback" && (
           <>
-            {state.mode === "fallback" && <div className={styles.fallbackSurface} />}
+            <div className={styles.fallbackSurface} />
             <div className={styles.fallbackNight} />
             <div className={styles.fallbackSky}>
               <span className={styles.fallbackSun} />

@@ -52,15 +52,16 @@ call to action.
 These win over older notes in this file.
 
 - **One chapter, one claim, one picture.** A short plain headline built from TORO-01's record, and a single thing that proves it. No kickers, chapter numbers, italics or slogans, and no fact told twice.
-- **Everything hangs in the water.** No cards, no cream or paper surfaces, no bordered panels on the landing page. Pale rope (`#cbe8e8`) on the dark sea; gold only for what you press or should notice.
+- **Everything hangs in the water.** No cards, no cream or paper surfaces, no bordered panels on the landing page. Pale rope (`#cbe8e8`) on the blue sea; gold only for what you press or should notice.
 - **Pictures come from fishing:** the five records hang from a longline (TORO-01 was caught by longline), signatures are drawn in the water, the roadmap is a chart course (sailed legs solid, legs ahead dashed), the expansion is a sea map.
-- **Type:** Philosopher Bold for headlines and figures (its curves match the painted sea and the can's label), Be Vietnam Pro for text, JetBrains Mono for signatures. Three sizes per chapter: headline, lead, figures.
+- **Type:** Philosopher Bold for headlines and figures (its curves match the painted sea and the can's label), Be Vietnam Pro for text, JetBrains Mono for signatures. Three sizes per chapter: headline, lead, figures. Headlines are large and pure white; text is much smaller, regular weight and pale aqua (`#cbe6e8`), so the two never look alike. No yellow headlines.
 - **Width:** 84rem with one gutter shared by header, chapters and footer. Layouts differ from chapter to chapter and use the edges.
-- **Height:** content sets it, on every screen. No chapter fills the window: the next one is in view before the last one ends (about 430 to 670px each on desktop, headlines up to 3.5rem).
-- **One rope joins the chapters** on wide screens (`components/StoryRope.tsx`): from the boat, behind the phone, along the longline, under the can, past the signatures and the roadmap, home to Quy Nhơn. It never crosses text and never ends in open water.
+- **Height:** content sets it, on every screen. Contents stay compact (headlines up to 4.5rem) and stand alone: with one chapter in the middle of a desktop window, its neighbours are out of sight (46% of the window height between two chapters, 16rem on phones).
+- **Only empty sea separates chapters.** No lines, foam, tints, darker layers or transition effects between them; all were tried and rejected.
+- **One rope joins the chapters** on wide screens (`components/StoryRope.tsx`): from the boat, behind the phone, along the longline, under the can, past the signatures and the roadmap, home to Quy Nhơn. It never crosses text and never ends in open water. The current carries it left and right all the time, its parts out of step, and it is held only where it is tied to something.
 - **Roadmap:** one pencilled arrow, "We are here", points at the current phase (`CURRENT_PHASE` in `app/LandingChapters.tsx`). It is the only handwriting (Patrick Hand) on the page.
 - **Scroll:** paced, but gently (`LINGER` 0.4), so it does not stop at each chapter.
-- **Sea life frames the copy.** Two jellyfish stay in the margins; on phones a soft dark shade keeps text readable.
+- **Sea life frames the copy.** Two jellyfish stay in the margins; on phones a soft shadow on the text itself keeps it readable.
 - **Arrival:** titles start refracted, as if seen through water, and settle clear in about 1s. Blocks rise behind them, once.
 - **Hover depends on the control:**
   - solid button (`.buoy`): rocks once like a float; its fill never changes
@@ -71,6 +72,7 @@ These win over older notes in this file.
   - award in the list: the name moves in a little; the selected one is gold
   - never a brighter colour plus an underline, and never water over a solid button or a text link
 - **Page change:** the painted shallows, then the deep, sweep over the window while the can's own tuna swim past the next page's name. Browser back and forward play it too, from the opposite direction, and return to the earlier scroll position.
+- **Loading waits for the 3D** (`components/OceanWait.tsx`): deep water with a bobbing float covers the page until the ocean has drawn its first frame, then drains away. The 3D can loads right after it, off screen. The flat sky, boat and can are only for devices that cannot run 3D; they never stand in while it loads.
 - Reduced motion turns all of this off.
 
 ## Removed from the old page
