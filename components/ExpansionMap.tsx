@@ -14,7 +14,7 @@ const HOME: Port = {
 
 const DESTINATIONS: Port[] = [
   { coords: [4.48, 51.92], label: "Rotterdam", anchor: "start", offset: [12, 0] },
-  { coords: [129.07, 35.18], label: "Busan", anchor: "end", offset: [-10, -12] },
+  { coords: [129.07, 35.18], label: "Busan", anchor: "start", offset: [-4, -13] },
   { coords: [139.69, 35.68], label: "Tokyo", anchor: "start", offset: [8, 10] },
 ];
 

@@ -4,20 +4,24 @@
 .chapter {
   --line: rgb(203 232 232 / 34%);
   --rope: #cbe8e8;
+  --body: #cbe6e8;
   --gutter: clamp(1.25rem, 4.5vw, 5rem);
   --column: clamp(1.5rem, 4vw, 4rem);
   position: relative;
   max-inline-size: 84rem;
   margin-inline: auto;
-  padding: 2.75rem var(--gutter);
+  padding: 8rem var(--gutter);
   color: var(--landing-text);
-  scroll-margin-block-start: 3.5rem;
+  scroll-margin-block-start: -1rem;
 }
 
+/* Titles are large and pure white; text is smaller, lighter and the colour of
+   the rope, so the two never look alike. */
 .chapter h2 {
   max-inline-size: 18ch;
+  color: #fff;
   font-family: var(--font-display);
-  font-size: clamp(2.125rem, 3.7vw, 3.5rem);
+  font-size: clamp(2.5rem, 4.6vw, 4.5rem);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.015em;
@@ -30,7 +34,9 @@
 
 .lead {
   max-inline-size: 34ch;
-  font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
+  color: var(--body);
+  font-weight: 400;
+  font-size: clamp(1.0625rem, 1.25vw, 1.1875rem);
   line-height: 1.4;
   text-wrap: pretty;
 }
@@ -47,7 +53,7 @@
 }
 
 .figures dt {
-  color: var(--landing-text-muted);
+  color: var(--body);
 }
 
 .figures dd {
@@ -73,6 +79,7 @@
   color: var(--color-deep);
   font-size: 1.0625rem;
   font-weight: 600;
+  text-shadow: none;
 }
 
 .link {
@@ -88,6 +95,10 @@
 }
 
 /* ─── Catch ─── */
+.catch {
+  text-shadow: 0 0 1rem rgb(4 62 76 / 60%);
+}
+
 .foot {
   display: grid;
   gap: 2rem;
@@ -543,10 +554,10 @@
   78% { translate: 0; rotate: -3deg; }
 }
 
-/* A phone has no margins for the whale to swim in, so the water behind text is dimmed. */
+/* A phone has no margins for the whale to swim in, so text carries its own shade. */
 @media (max-width: 63.999rem) {
   .chapter {
-    background: linear-gradient(transparent, rgb(5 20 38 / 50%) 5rem calc(100% - 5rem), transparent);
+    text-shadow: 0 0 0.6rem rgb(6 38 58 / 85%);
   }
 }
 
@@ -574,12 +585,11 @@
 
   .chapter {
     display: grid;
-    padding-block: clamp(2.25rem, 5.5svh, 3.5rem);
+    /* Open sea is the only thing between two chapters: with one in the middle
+       of the window, its neighbours are out of sight. */
+    padding-block: clamp(9rem, 23svh, 17rem);
+    scroll-margin-block-start: calc(9rem - clamp(9rem, 23svh, 17rem));
     column-gap: var(--column);
-  }
-
-  .catch {
-    padding-block-start: 6.5rem;
   }
 
   .foot {
@@ -745,7 +755,7 @@
   }
 
   .expansion {
-    grid-template: "title map" 1fr "text map" 1fr / minmax(0, 1fr) minmax(0, 1.9fr);
+    grid-template: "title map" 1fr "text map" 1fr / minmax(0, 1fr) minmax(0, 1.5fr);
     row-gap: 1.25rem;
   }
 
@@ -753,7 +763,9 @@
     align-self: end;
   }
 
+  /* Under the rope, so it is seen to reach Quy Nhơn. */
   .map {
+    z-index: -1;
     grid-area: map;
     align-self: center;
     margin: 0;
