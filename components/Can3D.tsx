@@ -210,15 +210,14 @@ export default function Can3D({ active }: { active: boolean }) {
   return (
     <CanBoundary fallback={<CanIllustration />}>
       <div className="relative h-full w-full cursor-grab active:cursor-grabbing">
-        <div className="absolute inset-0" hidden={rendered}><CanIllustration /></div>
         <Canvas
           data-reveal={rendered ? "" : undefined}
           orthographic
           dpr={[1, 1.5]}
           camera={{ position: [0, 2.35, 5.6] }}
           gl={{ alpha: true, powerPreference: "low-power", failIfMajorPerformanceCaveat: true }}
-          frameloop={active ? "always" : "never"}
-          style={{ visibility: rendered ? "visible" : "hidden" }}
+          frameloop={active || !rendered ? "always" : "never"}
+          style={{ opacity: rendered ? 1 : 0, transition: "opacity 600ms ease-out" }}
           fallback={<CanIllustration />}
         >
           <CanCamera onLost={setLost} />

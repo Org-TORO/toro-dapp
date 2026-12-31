@@ -8,7 +8,6 @@ import { ArrowUpRight, Play } from "lucide-react";
 import { useInView, useReducedMotion } from "framer-motion";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import LazySection from "@/components/LazySection";
 import { CanIllustration } from "@/components/LandingSkeleton";
 import { useT } from "@/src/lib/i18n";
 import { solscanAccountUrl, solscanTxUrl } from "@/src/lib/toro";
@@ -18,10 +17,7 @@ import ProcessDemos, { TORO_DEMO_VIDEO_ID } from "./ProcessDemos";
 import { RouteLink as Link } from "./RouteTransition";
 import styles from "./landing-story.module.css";
 
-const Can3D = dynamic(() => import("@/components/Can3D"), {
-  ssr: false,
-  loading: () => <CanIllustration />,
-});
+const Can3D = dynamic(() => import("@/components/Can3D"), { ssr: false });
 
 const detail = (trace: TraceStage | undefined, key: string) => String(trace?.details[key] ?? "–");
 const shortSignature = (signature: string) => `${signature.slice(0, 4)}…${signature.slice(-4)}`;
@@ -150,8 +146,9 @@ export function Proof({ source, inventory, manufacturing, warehouse, distributio
   );
 }
 
-/* The can itself. */
-export function YourTurn({ code, animated }: { code: string; animated: boolean }) {
+/* The can itself. It starts loading as soon as the ocean is up, long before
+   anyone scrolls here; the flat picture is only for devices without 3D. */
+export function YourTurn({ code, ocean }: { code: string; ocean: "loading" | "full" | "fallback" }) {
   const { t } = useT();
   const c = t.landing.yourTurn;
   const can = useRef<HTMLDivElement>(null);
@@ -160,11 +157,8 @@ export function YourTurn({ code, animated }: { code: string; animated: boolean }
     <section id="your-turn" data-landing-center aria-labelledby="your-turn-title" className={`${styles.chapter} ${styles.turn}`}>
       <h2 id="your-turn-title">{c.title}</h2>
       <div ref={can} data-rope-in="0.5 0.12" data-rope-out="0.5 0.88" className={styles.can}>
-        {animated ? (
-          <LazySection minHeight={0} rootMargin="160px" className="h-full" fallback={<CanIllustration />}>
-            <Can3D active={inView} />
-          </LazySection>
-        ) : <CanIllustration />}
+        {ocean === "full" && <Can3D active={inView} />}
+        {ocean === "fallback" && <CanIllustration />}
       </div>
       <div data-rise="120" className={styles.scan}>
         <img src="/toro-01-qr.png" alt={c.qrAlt(code)} width={256} height={256} loading="lazy" decoding="async" />
